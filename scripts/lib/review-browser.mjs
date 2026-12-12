@@ -7,7 +7,7 @@ import { captureRegressions } from "./review-regressions.mjs";
 
 const routes = ["/", "/talks/kubecon-na-2024/", "/blog/", "/talks/aws-summit-paris-2025/", "/github-stars/"];
 const widths = [390, 768, 1440];
-const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ico": "image/x-icon", ".pdf": "application/pdf" };
 const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
 const attrs = (node) => Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
 const text = (node) => ["script", "style"].includes(node.tagName) ? "" : node.value ?? (node.childNodes ?? []).map(text).join("");

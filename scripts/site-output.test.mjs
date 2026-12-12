@@ -545,13 +545,32 @@ test("The shared search dialog has one keyboard selection and a native full sear
   }
 });
 
-test("Workshop tools and translated decks point to the right resources", async () => {
+test("The workshop links to current installation instructions", () => {
   const links = talk.nodes.filter(node => node.tagName === "a").map(node => attrs(node).href);
   assert.ok(links.includes("https://github.com/cli/cli#installation"));
   assert.ok(links.includes("https://docs.sigstore.dev/cosign/system_config/installation/"));
+});
+
+test("both KubeCon China slide links open the original local PDF in the correct language", async () => {
   const china = await page("talks/kubecon-china-2024/index.html");
   const slides = china.nodes.filter(node => node.tagName === "a" && attrs(node).href?.endsWith(".pdf"));
-  assert.equal(new Set(slides.map(node => attrs(node).href)).size, 2);
-  assert.ok(slides.some(node => /English Slides/.test(text(node)) && attrs(node).href.endsWith("-1.pdf")));
-  assert.ok(slides.some(node => /Chinese Slides \(automatic translation\)/.test(text(node)) && attrs(node).href.endsWith("ledger.pdf")));
+  assert.equal(slides.length, 4, "Both PDFs must be available in the header and the resource list");
+  for (const [lang, label, digest] of [
+    ["en", "English Slides", "5c6e0ad97813d59f2a010454f27b8c0412ca2f4fe5086289a7a9a2b7f27665f0"],
+    ["zh", "Chinese Slides (automatic translation)", "0bf179343bc7f70c42c2408417d478ebe1eb8f91444881c8ec37a3af9f901573"],
+  ]) {
+    const path = `slides/kubecon-china-2024-${lang}.pdf`;
+    for (const section of ["header", "resources"]) {
+      const root = china.nodes.find(n => section === "header"
+        ? attrs(n)["aria-label"] === "Session resources" : attrs(n).id === "resources");
+      const link = walk(root).find(n => n.tagName === "a" && attrs(n).href === `/${path}`);
+      assert.ok(link, `Missing ${label} in ${section}`);
+      assert.ok(text(link).includes(label));
+      assert.equal(attrs(link).type, "application/pdf");
+      assert.ok("data-astro-reload" in attrs(link));
+      assert.equal(attrs(link)["data-astro-prefetch"], "false");
+    }
+    const pdf = await readFile(new URL(path, output));
+    assert.equal(createHash("sha256").update(pdf).digest("hex"), digest, label);
+  }
 });

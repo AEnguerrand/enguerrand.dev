@@ -18,11 +18,11 @@ resources:
     url: "https://www.youtube.com/watch?v=733HXxEnm0I"
   - label: "English Slides"
     language: "English"
-    url: "https://raw.githubusercontent.com/warmchang/KubeCon-CloudNativeCon-OpenSourceSummit-AI_dev-China-2024/e38c35aee26553aa5ed60baa7bc256717415c8c4/2024-08-21/securing-the-supply-chain-a-practical-guide-to-slsa-compliance-from-build-to-runtime-dun-chi-daepai-chan-zha-slsamao-zhi-enguerrand-allamel-ledger-1.pdf"
+    url: "/slides/kubecon-china-2024-en.pdf"
   - label: "Chinese Slides"
     language: "Chinese"
     translation: "automatic"
-    url: "https://raw.githubusercontent.com/warmchang/KubeCon-CloudNativeCon-OpenSourceSummit-AI_dev-China-2024/e38c35aee26553aa5ed60baa7bc256717415c8c4/2024-08-21/securing-the-supply-chain-a-practical-guide-to-slsa-compliance-from-build-to-runtime-dun-chi-daepai-chan-zha-slsamao-zhi-enguerrand-allamel-ledger.pdf"
+    url: "/slides/kubecon-china-2024-zh.pdf"
 ---
 
 ## Talk overview

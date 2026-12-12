@@ -110,6 +110,15 @@ test("talk schema validates the separate language and translation fields", () =>
 });
 
 
+test("talk resources accept public slide PDFs and reject other local paths", () => {
+  const valid = url => schema.safeParse({ ...baseTalk.data, resources: [{ label: "Slides", url }] }).success;
+  assert.ok(valid("/slides/kubecon-china-2024-en.pdf"));
+  assert.ok(valid("https://example.test/slides.pdf"));
+  for (const path of ["/other/deck.pdf", "/slides/../deck.pdf", "/slides/deck.html", "//example.test/deck.pdf"]) {
+    assert.equal(valid(path), false, path);
+  }
+});
+
 test("canonical URLs consolidate topic aliases without changing other routes", () => {
   const site = new URL("https://enguerrand.dev");
   assert.equal(seo.canonicalUrl("/topics/supply-chain?from=nav#talks", site), "https://enguerrand.dev/topics/software-supply-chain-security/");

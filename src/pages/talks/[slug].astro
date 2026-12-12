@@ -17,6 +17,10 @@ const slides = resources.find(resource => /slides/i.test(resource.label));
 const primary = videoEmbedUrl ? {url:"#video",label:"Watch talk"} : slides ? {url:slides.url,label:"View slides"} : {url:"#content",label:contentLabel};
 const secondary = primary.url !== "#content" ? {url:"#content",label:`${contentLabel} ↓`} : resources.length ? {url:"#resources",label:"View sources ↓"} : null;
 const quickResources = resources.filter(resource => /slides|presentation|lab/i.test(resource.label) && resource.url !== primary.url);
+// Let the browser open local PDFs without an Astro transition or hover download.
+const slideAttributes = (url: string) => url.startsWith("/slides/")
+  ? { type: "application/pdf", "data-astro-reload": true, "data-astro-prefetch": "false" }
+  : {};
 const sectionClass = "site-article-section site-section-divider talk-section scroll-mt-40";
 ---
 <BaseLayout title={talk.data.seoTitle ?? talk.data.title} description={talk.data.summary} type="article" publishedTime={`${talk.data.date}T00:00:00.000Z`} structuredData={structuredData}>
@@ -29,9 +33,9 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
       {labGuide && <> <a class="site-inline-link" href={`#${labGuide.slug}`}>{labGuide.text}</a></>}
     </p>}
     <div class="site-action-row" aria-label="Session resources">
-      <a href={primary.url} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{primary.label}</a>
+      <a href={primary.url} {...slideAttributes(primary.url)} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{primary.label}</a>
       {secondary && <a href={secondary.url} class="site-text-link text-sm font-medium">{secondary.label}</a>}
-      {quickResources.map(resource => <a href={resource.url} class="site-text-link font-medium">
+      {quickResources.map(resource => <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link font-medium">
         {labGuide && resource.label.startsWith("Lab:") ? "Lab repository" : resource.displayLabel} ↗
       </a>)}
     </div>
@@ -59,7 +63,7 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
     {resources.length ? <ul class="site-list">{resources.map(resource => (
       <li class="site-list-row py-3">
         <div>
-          <a href={resource.url} class="site-text-link text-sm font-medium">{resource.displayLabel} ↗</a>
+          <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link text-sm font-medium">{resource.displayLabel} ↗</a>
           {resource.language && !resource.displayLabel.toLowerCase().includes(resource.language.toLowerCase()) && (
             <p class="mt-1 text-xs text-muted-foreground">{resource.language}</p>
           )}
