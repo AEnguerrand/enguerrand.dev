@@ -30,7 +30,10 @@ const illustrations: Record<string, string> = {
       </div>
       <Heading class="project-title"><a href={project.url}>{project.title}</a></Heading>
       <p class="project-description">{project.description}</p>
-      {illustrated && projectDetails[project.title] && <p class="project-detail">{projectDetails[project.title]}</p>}
+      {illustrated && projectDetails[project.title] && <p class="project-detail">
+        {projectDetails[project.title]}
+        {project.title === "Foliobruma Scanner" && <> <a class="site-inline-link" href={`${project.url}/blob/main/Resources/Brand/review-demo.gif`}>Watch the page review demo</a></>}
+      </p>}
       <ProjectLink class="project-link" href={project.url} label={project.action} />
     </article>
   ))}

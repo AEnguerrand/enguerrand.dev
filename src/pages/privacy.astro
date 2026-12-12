@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
 
-const lastUpdated = "February 7, 2026";
+const lastUpdated = "December 12, 2026";
 ---
 
 <BaseLayout title="Privacy" description="Privacy notice for enguerrand.dev, including how contact requests, hosting logs, cookies, analytics, and visitor rights are handled.">
@@ -42,11 +42,12 @@ const lastUpdated = "February 7, 2026";
       <h2 class="site-section-title">Third-party requests</h2>
       <div class="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Some pages can load content from third-party services when you visit them:
+          Your browser can contact these services when you use the site.
         </p>
         <ul class="list-disc space-y-2 pl-5">
-          <li>YouTube or Vimeo embeds on talks pages when a talk video is available.</li>
-          <li>External websites when you click outbound links (for example GitHub, LinkedIn, or conference resources).</li>
+          <li>Cloudflare delivers the site and measures page performance when you visit a page.</li>
+          <li>YouTube or Vimeo loads a video player only when you select “Load video” on a talk page.</li>
+          <li>Your browser opens external sites such as GitHub and LinkedIn when you follow their links.</li>
         </ul>
         <p>
           These providers may receive your IP address and standard browser request metadata.
@@ -61,7 +62,7 @@ const lastUpdated = "February 7, 2026";
           Where GDPR applies, processing needed to operate, secure, and deliver the website is based on legitimate interests.
         </p>
         <p>
-          If non-essential analytics or tracking is introduced later, it will be based on consent where required.
+          If additional non-essential analytics or tracking is introduced, it will be based on consent where required.
         </p>
       </div>
     </section>
@@ -82,10 +83,13 @@ const lastUpdated = "February 7, 2026";
       <h2 class="site-section-title">Cookies and analytics</h2>
       <div class="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
-          This site does not currently run first-party analytics scripts and does not set non-essential first-party tracking cookies.
+          Cloudflare Web Analytics measures how quickly pages load and how much the layout moves.
+          Your browser can load a script from static.cloudflareinsights.com and send performance data,
+          the page path, and the referring page to Cloudflare through this site’s /cdn-cgi/rum endpoint.
         </p>
         <p>
-          If analytics is added in the future, this notice will be updated and consent controls will be implemented where required (including GDPR/ePrivacy contexts).
+          The <a class="site-inline-link" href="https://developers.cloudflare.com/web-analytics/get-started/rum-beacon/">Cloudflare measurement script</a>
+          does not use cookies or browser storage. This site does not set first-party tracking cookies.
         </p>
       </div>
     </section>

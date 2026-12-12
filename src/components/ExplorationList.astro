@@ -1,10 +1,10 @@
 ---
-interface Props { items: { title: string; description: string }[] }
+interface Props { items: { title: string; description: string; href?: string }[] }
 const { items } = Astro.props;
 ---
 <exploration-list class="exploration-list">
   {items.map(item => <article class="exploration-item">
-    <h3>{item.title}</h3>
+    <h3>{item.href ? <a class="site-inline-link" href={item.href}>{item.title}</a> : item.title}</h3>
     <p>{item.description}</p>
   </article>)}
 </exploration-list>

@@ -55,6 +55,7 @@ const pages = defineCollection({
         .array(
           z.object({
             title: z.string(),
+            href: z.string().startsWith("/talks/").optional(),
             description: z.string(),
           })
         )

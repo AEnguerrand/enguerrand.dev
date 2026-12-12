@@ -45,8 +45,8 @@ Start with verification. You do not need to publish a package or run a Kubernete
 ## What you need
 
 - **For npm verification:** Node.js and npm, a terminal, and access to the public npm registry. Use a currently supported Node.js LTS release. Work in a new directory to keep the example separate from your projects.
-- **For container verification:** [GitHub CLI](https://cli.github.com/manual/installation), GitHub authentication, and the full digest of the image you want to check. Docker is needed to build or run the image, not for the GitHub CLI verification command.
-- **For the alternative verification steps:** [Cosign](https://docs.sigstore.dev/cosign/installation/), `curl`, and [jq](https://jqlang.org/download/). These are not required for the npm CLI path.
+- **For container verification:** [GitHub CLI](https://github.com/cli/cli#installation), GitHub authentication, and the full digest of the image you want to check. Docker is needed to build or run the image, not for the GitHub CLI verification command.
+- **For the alternative verification steps:** [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/), `curl`, and [jq](https://jqlang.org/download/). These are not required for the npm CLI path.
 
 ## Suggested order
 

@@ -18,7 +18,8 @@ const online = talks.filter((talk) => talk.location === "Online");
 <talk-globe data-journey={journey || undefined}>
   <figure class="talk-globe" aria-label="Talk locations around the world">
     <div class="talk-globe-stage">
-    <GeographicGlobe mode="sphere" />
+    <GeographicGlobe mode="sphere" deferUntilDrag={journey} />
+    {journey && <img class="globe-poster" src="/images/earth/polar.webp" width="829" height="829" alt="" />}
     <svg class="talk-globe-visual" viewBox="0 0 360 360" role="group" aria-label="Interactive globe of talk locations" focusable="false">
       <defs>
         <radialGradient id="talk-ocean" cx="30%" cy="25%" r="80%">
@@ -74,7 +75,8 @@ const online = talks.filter((talk) => talk.location === "Online");
   talk-globe, .talk-globe { display: contents; }
   .talk-globe-stage {position:relative;grid-column:2;grid-row:1 / span 2;width:100%;aspect-ratio:1;}
   .talk-globe-stage :global(geographic-globe) {position:absolute;}
-  .talk-globe-stage:has(:global(geographic-globe[data-ready])) :is(.globe-ocean,.globe-land,.globe-grid,.globe-shade) {opacity:0;}
+  .globe-poster {position:absolute;inset:0;width:100%;height:100%;}
+  .talk-globe-stage:has(.globe-poster[data-loaded], :global(geographic-globe[data-ready])) :is(.globe-ocean,.globe-land,.globe-grid,.globe-shade) {opacity:0;}
   .talk-globe-visual {position:relative; display: block; width: 100%; aspect-ratio: 1; height: auto; margin-inline: auto; overflow: visible; }
   .talk-globe-visual[data-interactive] { cursor: grab; touch-action: pan-y; user-select: none; }
   .talk-globe-visual[data-dragging] { cursor: grabbing; }

@@ -21,7 +21,11 @@ const initialItems = [
   ...items.filter(item => item.kind === "project").slice(0,3),
 ];
 const initialIds = initialItems.map(item => item.id);
-const filters = { all: "All", talk: "Talks", project: "Projects", post: "Posts", topic: "Talk topics", repository: "Repository topics", page: "Pages" };
+const filters = {
+  all: "All", talk: "Talks", project: "Projects",
+  ...(items.some(item => item.kind === "post") ? { post: "Posts" } : {}),
+  topic: "Talk topics", repository: "Repository topics", page: "Pages",
+};
 
 const formatDate = (value?: string) => {
   if (!value) {
@@ -214,7 +218,7 @@ const getPreview = (item: SearchItem) => {
       const content = normalize(item.content);
       const tags = (item.tags ?? []).map((tag) => normalize(tag));
       const event = normalize(item.event);
-      const text = `${title} ${summary} ${tags.join(" ")} ${event} ${content}`;
+      const text = `${title} ${summary} ${tags.join(" ")} ${event} ${content} ${normalize(item.keywords)}`;
 
       let score = 0;
       for (const token of tokens) {
@@ -345,11 +349,10 @@ const getPreview = (item: SearchItem) => {
       );
 
       let renderedItems;
-      let matchCount = 0;
       if (tokens.length === 0) {
         renderedItems = state.filter === "all"
           ? initialIds.map(id => items.find(item => item.id === id)).filter(Boolean)
-          : selectedItems.slice().sort((a, b) => compareByDate(a.date, b.date) || a.title.localeCompare(b.title)).slice(0, 6);
+          : selectedItems.slice().sort((a, b) => compareByDate(a.date, b.date) || a.title.localeCompare(b.title));
       } else {
         renderedItems = selectedItems
           .map((item) => ({ item, score: scoreItem(item, tokens) }))
@@ -361,24 +364,19 @@ const getPreview = (item: SearchItem) => {
               a.item.title.localeCompare(b.item.title)
           )
           .map((entry) => entry.item);
-        matchCount = renderedItems.length;
-        renderedItems = renderedItems.slice(0, 50);
       }
 
       if (tokens.length > 0) {
-        count.textContent = matchCount > renderedItems.length
-          ? `Showing ${renderedItems.length} of ${matchCount} results`
-          : `${matchCount} result${matchCount === 1 ? "" : "s"}`;
+        const matchCount = renderedItems.length;
+        count.textContent = `${matchCount} result${matchCount === 1 ? "" : "s"}`;
       } else {
         count.textContent = state.filter === "all" ? "Selected talks and projects" : `Showing ${renderedItems.length} of ${selectedItems.length} entries`;
       }
 
       results.replaceChildren(...renderedItems.map((item) => createResultItem(item)));
-      empty.textContent = state.filter === "post" && selectedItems.length === 0
-        ? "No posts are published yet. Choose another content type."
-        : state.filter === "all"
-          ? "No matches found. Try another word."
-          : "No matches found. Try another word or choose All.";
+      empty.textContent = state.filter === "all"
+        ? "No matches found. Try another word."
+        : "No matches found. Try another word or choose All.";
       empty.classList.toggle("hidden", renderedItems.length > 0);
       results.classList.toggle("hidden", renderedItems.length === 0);
       setFilterButtonStyles();
@@ -391,7 +389,13 @@ const getPreview = (item: SearchItem) => {
       if (state.filter !== "all") url.searchParams.set("filter", state.filter);
       else url.searchParams.delete("filter");
       url.searchParams.delete("focus");
-      window.history.replaceState(window.history.state, "", url);
+      // A browser can rate-limit history writes during rapid input. Keep results usable.
+      if (url.href === window.location.href) return;
+      try {
+        window.history.replaceState(window.history.state, "", url);
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+      }
     };
 
     for (const button of filterButtons) {

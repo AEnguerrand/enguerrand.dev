@@ -25,61 +25,6 @@
         });
 
         const nav = document.querySelector("[data-site-nav]");
-        const navToggle = document.querySelector("[data-site-nav-toggle]");
-        const navLinks = document.querySelector("[data-site-nav-links]");
-        const mobileNavigation = window.matchMedia("(max-width: 767px)");
-
-        const setNavigationOpen = (open) => {
-          if (!(nav instanceof HTMLElement) || !(navToggle instanceof HTMLButtonElement) || !(navLinks instanceof HTMLElement)) {
-            return;
-          }
-
-          nav.toggleAttribute("data-open", open);
-          navToggle.setAttribute("aria-expanded", String(open));
-          navToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-          document.body.classList.toggle("site-navigation-open", open);
-          navLinks.inert = mobileNavigation.matches && !open;
-          for (const element of document.querySelectorAll("main, .site-page > footer")) {
-            element.inert = open;
-          }
-        };
-
-        const syncNavigationMode = () => {
-          if (!mobileNavigation.matches) {
-            setNavigationOpen(false);
-            if (navLinks instanceof HTMLElement) navLinks.inert = false;
-            return;
-          }
-
-          setNavigationOpen(false);
-        };
-
-        if (navToggle instanceof HTMLButtonElement && nav instanceof HTMLElement) {
-          nav.setAttribute("data-nav-ready", "");
-          nav.addEventListener("keydown", (event) => {
-            if (event.key !== "Tab" || !nav.hasAttribute("data-open")) return;
-            const links = Array.from(nav.querySelectorAll("a[href], button:not([disabled])"))
-              .filter(node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden" && !node.closest("[inert]"));
-            const first = links[0];
-            const last = links[links.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-              event.preventDefault();
-              last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-              event.preventDefault();
-              first.focus();
-            }
-          }, { signal: siteShellController.signal });
-          navToggle.addEventListener("click", () => {
-            setNavigationOpen(!nav.hasAttribute("data-open"));
-          }, { signal: siteShellController.signal });
-        }
-
-        navLinks?.addEventListener("click", (event) => {
-          if (event.target instanceof HTMLAnchorElement) setNavigationOpen(false);
-        }, { signal: siteShellController.signal });
-        mobileNavigation.addEventListener("change", syncNavigationMode, { signal: siteShellController.signal });
-        syncNavigationMode();
 
         document.querySelectorAll("[data-reveal-group]").forEach((group) => {
           group.querySelectorAll("[data-reveal-item]").forEach((item, index) => {
@@ -309,13 +254,6 @@
         };
 
         window.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && nav instanceof HTMLElement && nav.hasAttribute("data-open")) {
-            event.preventDefault();
-            setNavigationOpen(false);
-            navToggle?.focus();
-            return;
-          }
-
           if (nav?.hasAttribute("data-open")) return;
 
           if (updateSecretSequence(event)) {
@@ -337,7 +275,8 @@
 
           event.preventDefault();
 
-          window.dispatchEvent(new CustomEvent("site-command:open"));
+          const unhandled = window.dispatchEvent(new CustomEvent("site-command:open", { cancelable: true }));
+          if (unhandled) window.location.assign("/search/");
         }, { signal: siteShellController.signal });
         };
 

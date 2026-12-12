@@ -6,7 +6,10 @@ export function canonicalUrl(path: string, site: URL): string {
   const url = new URL(path, site);
   url.search = "";
   url.hash = "";
-  if (!/\.[a-z0-9]+$/i.test(url.pathname)) {
+  // Cloudflare serves the top-level 404.html at /404 and redirects /404/ there.
+  if (url.pathname === "/404/" || url.pathname === "/404") {
+    url.pathname = "/404";
+  } else if (!/\.[a-z0-9]+$/i.test(url.pathname)) {
     url.pathname = `${url.pathname.replace(/\/+$/, "")}/`;
   }
   url.pathname = canonicalTopicPath(url.pathname);

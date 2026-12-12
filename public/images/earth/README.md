@@ -8,7 +8,7 @@ https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base
 Colours are graded to sage land and blue-grey oceans; geographic coordinates are unchanged. `earth-elevation.webp` comes from NASA's GEBCO topography image:
 https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_5400x2700.jpg
 
-The Talks sphere uses a maximum radial displacement of 0.6% of its radius. It shares its orientation with the geographic markers, makes a short introductory turn, and turns to selected locations. Cloud height and lighting are artistic, not current weather. Reduced motion retains a still sphere.
+The Talks sphere uses a maximum radial displacement of 0.6% of its radius. The timeline starts with `polar.webp`, an 829 × 829 frame from the local desktop WebGL renderer at rotation `[-40, -90, 0]` and pixel ratio 2. On the first drag, the SVG map follows the markers while the 3D textures load. Cloud height and lighting are artistic, not current weather. Reduced motion retains a still sphere.
 
 Cloud alpha and terrain normal textures come from the Three.js example texture collection:
 https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets

@@ -151,6 +151,13 @@ class TalkGlobe extends HTMLElement {
         }
       }, { signal: abort.signal });
     });
+    const poster = this.querySelector<HTMLImageElement>(".globe-poster");
+    if (poster) {
+      // Keep the SVG map underneath until the exact polar view has loaded.
+      const showPoster = () => poster.toggleAttribute("data-loaded", poster.naturalWidth > 0);
+      if (poster.complete) showPoster();
+      else poster.addEventListener("load", showPoster, { once: true, signal: abort.signal });
+    }
     const sphere = this.querySelector("svg")!;
     sphere.dataset.interactive = "";
     bindGlobeDrag(sphere, {
@@ -159,6 +166,9 @@ class TalkGlobe extends HTMLElement {
         dragRotation = projection.rotate();
       },
       onStart: () => {
+        // The SVG follows the drag immediately, even if WebGL never becomes available.
+        poster?.remove();
+        this.querySelector("geographic-globe")?.dispatchEvent(new Event("globe-drag"));
         suppressClick = true;
         paused = true;
         target = null;

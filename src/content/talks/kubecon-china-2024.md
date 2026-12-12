@@ -18,11 +18,11 @@ resources:
     url: "https://www.youtube.com/watch?v=733HXxEnm0I"
   - label: "English Slides"
     language: "English"
-    url: "https://static.sched.com/hosted_files/kccncossaidevchn2024/91/English%20-%20Securing%20the%20Supply%20Chain%20A%20Practical%20Guide%20to%20SLSA%20Compliance%20from%20Build%20to%20Runtime.pdf"
+    url: "https://raw.githubusercontent.com/warmchang/KubeCon-CloudNativeCon-OpenSourceSummit-AI_dev-China-2024/e38c35aee26553aa5ed60baa7bc256717415c8c4/2024-08-21/securing-the-supply-chain-a-practical-guide-to-slsa-compliance-from-build-to-runtime-dun-chi-daepai-chan-zha-slsamao-zhi-enguerrand-allamel-ledger-1.pdf"
   - label: "Chinese Slides"
     language: "Chinese"
     translation: "automatic"
-    url: "https://static.sched.com/hosted_files/kccncossaidevchn2024/3d/Chinese%20%28Automatic%20Translation%29%20-%20Securing%20the%20Supply%20Chain%20A%20Practical%20Guide%20to%20SLSA%20Compliance%20from%20Build%20to%20Runtime.pdf"
+    url: "https://raw.githubusercontent.com/warmchang/KubeCon-CloudNativeCon-OpenSourceSummit-AI_dev-China-2024/e38c35aee26553aa5ed60baa7bc256717415c8c4/2024-08-21/securing-the-supply-chain-a-practical-guide-to-slsa-compliance-from-build-to-runtime-dun-chi-daepai-chan-zha-slsamao-zhi-enguerrand-allamel-ledger.pdf"
 ---
 
 ## Talk overview

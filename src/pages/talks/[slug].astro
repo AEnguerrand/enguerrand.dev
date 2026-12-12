@@ -69,6 +69,10 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
   .talk-title {margin-top:12px;}
   .talk-page-header .site-lead {max-width:65ch;margin-top:12px;font-size:1rem;line-height:1.7;}
   .talk-page-header .site-action-row {margin-top:20px;gap:12px 20px;}
+  /* Keep the extra resources on stable rows while Space Grotesk loads. */
+  @media (max-width: 410px) {
+    .talk-page-header .site-action-row > a:nth-child(n+3) {flex-basis:100%;}
+  }
   .session-details {margin-top:24px;border-top:1px solid hsl(var(--border));font-size:.875rem;}
   .session-details summary {width:fit-content;min-height:44px;padding-block:12px;cursor:pointer;color:hsl(var(--muted-foreground));}
   .session-details summary:hover,.session-details[open] summary {color:hsl(var(--foreground));}

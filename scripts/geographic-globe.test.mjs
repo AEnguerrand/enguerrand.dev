@@ -43,3 +43,23 @@ test('Talks mode renders a still globe under reduced motion and accepts the shar
 for (const [width, profile] of [[280,'phone'],[500,'desktop']]) {
  test(`Talks at ${width}px uses the ${profile} texture set`,async()=>{const f=fixture(true,false,'sphere',width);await f.visible(true);assert.deepEqual(f.requested,Object.values(responsiveAssets.globe[profile]).map(image=>image.src));assert.equal(f.el.dataset.textureProfile,profile);});
 }
+
+test("a deferred sphere loads once on drag and keeps the latest orientation", async () => {
+  const f = fixture(true, false, "sphere", 280);
+  f.el.setAttribute("data-defer-until-drag", "");
+  await f.visible(true);
+  f.media.matches = false;
+  f.media.fire("change");
+  await f.flush();
+  assert.equal(f.loads(), 0);
+  assert.equal(f.renderer(), undefined);
+  f.el.fire("globe-drag");
+  f.el.fire("globe-orientation", { detail: [120, -65, 0] });
+  await f.flush();
+  f.el.fire("globe-drag");
+  await f.flush();
+  assert.deepEqual(f.requested, Object.values(responsiveAssets.globe.phone).map(image => image.src));
+  assert.ok(Math.abs(f.el.mesh.rotation.y - Math.PI / 6) < 1e-10);
+  assert.ok(Math.abs(f.el.earth.rotation.x - 65 * Math.PI / 180) < 1e-10);
+  f.el.disconnectedCallback();
+});

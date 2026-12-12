@@ -207,6 +207,14 @@ export async function captureRegressions(browser, origin, output, candidate) {
           if (test.width < 768) await page.getByLabel("Content type").selectOption(value);
           else await page.locator(`[data-search-filter="${value}"]`).click();
         };
+        if (candidate) {
+          await input.fill("");
+          await filter("repository");
+          const topics = await page.locator("[data-search-results] a").count();
+          assert.ok(topics > 0);
+          assert.equal(await page.locator("[data-search-count]").innerText(), `Showing ${topics} of ${topics} entries`);
+          await input.fill("slsa");
+        }
         await filter("project");
         await expectCount(0);
         assert.equal(new URL(page.url()).searchParams.get("filter"), "project");
@@ -243,6 +251,11 @@ export async function captureRegressions(browser, origin, output, candidate) {
           await document.fonts.ready;
           await Promise.all([...document.images].map(image => { image.loading = "eager"; return image.decode(); }));
         });
+        if (candidate) {
+          await globe.locator(".globe-poster[data-loaded]").waitFor();
+          assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+            .some(entry => entry.name.includes("/three.module."))), false, "WebGL stays deferred before drag");
+        }
         metrics.layout = await page.evaluate(() => {
           const levels = [...document.querySelectorAll("main h1,main h2,main h3")].map(node => Number(node.tagName.slice(1)));
           const ids = [...document.querySelectorAll("[id]")].map(node => node.id);

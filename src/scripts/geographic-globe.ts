@@ -30,14 +30,22 @@ class GeographicGlobe extends HTMLElement {
     const {signal}=this.controller;
     this.addEventListener('globe-orientation',((event:CustomEvent<number[]>)=>this.orient(event.detail)) as EventListener,{signal});
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const loadIfNeeded = () => {
+      if (this.hasAttribute("data-defer-until-drag") || !this.visible) return;
+      if (!this.reduced?.matches || this.dataset.mode === "sphere") void this.initialize(signal);
+    };
+    this.addEventListener("globe-drag", () => {
+      this.removeAttribute("data-defer-until-drag");
+      loadIfNeeded();
+    }, { once: true, signal });
     this.observer=new IntersectionObserver(entries=>{
       this.visible=entries[0].isIntersecting;
-      if(this.visible && (!this.reduced?.matches || this.dataset.mode==='sphere')) void this.initialize(signal);
+      loadIfNeeded();
       this.sync();
     },{threshold:.05});
     this.observer.observe(this);
     this.reduced.addEventListener('change',()=>{
-      if(!this.reduced?.matches && this.visible) void this.initialize(signal);
+      loadIfNeeded();
       this.sync();
     },{signal});
     document.addEventListener('visibilitychange',()=>this.sync(),{signal});

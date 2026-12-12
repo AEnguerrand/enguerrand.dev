@@ -17,6 +17,7 @@
     --popover-foreground: 201 100% 14.3%;
 
     --primary: 211 68% 44%;
+    --primary-emphasis: 211 68% 38%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 211 44% 91%;
@@ -63,6 +64,7 @@
     --popover-foreground: 210 36% 90%;
 
     --primary: 211 88% 66%;
+    --primary-emphasis: 211 88% 78%;
     --primary-foreground: 201 100% 14.3%;
 
     --secondary: 203 32% 26%;
@@ -304,6 +306,9 @@
 .site-text-link:hover,
 .home-link:hover { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 4px; }
 
+.site-inline-link { color: hsl(var(--primary-emphasis)); text-decoration: underline; text-underline-offset: .18em; }
+.site-inline-link:hover { color: hsl(var(--accent)); }
+
 /* Shared navigation and footer keep every route in the same visual system. */
 .site-header { position: sticky; top: 16px; z-index: 40; padding-top: 16px; }
 .site-nav { position: relative; display: flex; width: fit-content; max-width: 100%; align-items: center; justify-content: center; gap: 32px; margin-inline: auto; padding: 4px 12px; border: 1px solid hsl(var(--border) / .82); border-radius: var(--radius-2xl); background: hsl(var(--card) / .88); box-shadow: 0 12px 32px hsl(var(--foreground) / .07); backdrop-filter: blur(16px) saturate(.9); transition: background-color var(--motion-color) var(--motion-curve), border-color var(--motion-color) var(--motion-curve), box-shadow var(--motion-color) var(--motion-curve); }
@@ -349,6 +354,9 @@
 .command-dialog-header { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 0 16px; border-bottom: 1px solid hsl(var(--border)); }
 .command-dialog-icon { flex: 0 0 auto; color: hsl(var(--primary)); }
 .command-dialog-header input { min-width: 0; flex: 1; border: 0; background: transparent; color: hsl(var(--foreground)); font-size: 1rem; outline: 0; }
+.command-dialog-header input:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 2px; }
+.command-dialog-more { align-self: flex-start; margin: 0 20px; }
+.command-dialog-more[hidden] { display: none; }
 .command-dialog-header input::placeholder { color: hsl(var(--muted-foreground)); opacity: .82; }
 .command-dialog-close { display: inline-flex; min-height: 40px; align-items: center; gap: 4px; padding: 8px 12px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); color: hsl(var(--muted-foreground)); font-size: 12px; transition: border-color var(--motion-color) var(--motion-curve), color var(--motion-color) var(--motion-curve), background-color var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve); }
 .command-dialog-close:hover { border-color: hsl(var(--primary) / .55); background: hsl(var(--primary) / .07); color: hsl(var(--primary)); }
@@ -359,10 +367,9 @@
 .command-dialog-result > span:first-child { min-width: 0; font-weight: 600; }
 .command-dialog-result > span:last-child { flex: 0 0 auto; color: hsl(var(--muted-foreground)); font-size: 12px; letter-spacing: .02em; }
 .command-dialog-result:hover,
-.command-dialog-result[data-active] { background: hsl(var(--primary) / .085); color: hsl(var(--primary)); }
+.command-dialog-result[data-active] { background: hsl(var(--primary) / .085); color: hsl(var(--primary-emphasis)); }
 .command-dialog-result:hover > span:last-child,
-.command-dialog-result[data-active] > span:last-child { color: hsl(var(--primary)); }
-.command-dialog-empty { padding: 28px 12px 32px; color: hsl(var(--muted-foreground)); text-align: center; }
+.command-dialog-result[data-active] > span:last-child { color: hsl(var(--primary-emphasis)); }
 .command-dialog-help { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 10px 16px; border-top: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); font-size: 11px; }
 body:has(.command-dialog[open]) { overflow: hidden; }
 @keyframes command-dialog-in {
@@ -432,14 +439,14 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
   .site-nav[data-open] .site-nav-links a:nth-child(3) { transition-delay: 80ms; }
   .site-nav[data-open] .site-nav-links a:nth-child(4) { transition-delay: 120ms; }
   .site-nav[data-open] .site-nav-links a:nth-child(5) { transition-delay: 160ms; }
-  html:not(.js) .site-nav { flex-wrap: wrap; }
-  html:not(.js) .site-nav .site-nav-toggle { display: none; }
-  html:not(.js) .site-nav .site-nav-links {
+  .site-nav:not([data-nav-ready]) { flex-wrap: wrap; }
+  .site-nav:not([data-nav-ready]) .site-nav-toggle { display: none; }
+  .site-nav:not([data-nav-ready]) .site-nav-links {
     position: static; height: auto; flex-flow: row wrap; gap: 0 16px;
     padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none;
     opacity: 1; visibility: visible; transform: none;
   }
-  html:not(.js) .site-nav .site-nav-links a {
+  .site-nav:not([data-nav-ready]) .site-nav-links a {
     min-height: 44px; font: inherit; opacity: 1; transform: none; border: 0;
   }
   .site-nav[data-open] .site-nav-links { overflow-y: auto; }

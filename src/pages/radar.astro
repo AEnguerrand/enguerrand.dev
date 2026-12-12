@@ -1,4 +1,5 @@
 ---
+import { signals } from "@/lib/radar";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
@@ -39,33 +40,6 @@ const featuredGroups = featuredSlugs
   .map((slug) => starsGroups.find((group) => group.slug === slug))
   .filter((group) => group !== undefined);
 
-const signalDefinitions = [
-  {
-    fullName: "sigstore/cosign",
-    category: "Software supply chain",
-    note: "A practical standard for signing and verifying software artifacts.",
-  },
-  {
-    fullName: "microsoft/playwright-mcp",
-    category: "Agent tooling",
-    note: "A useful bridge between agent workflows and real browser behaviour.",
-  },
-  {
-    fullName: "astral-sh/uv",
-    category: "Developer experience",
-    note: "Fast, focused Python tooling with a simple project workflow.",
-  },
-];
-const allRepositories = starsGroups.flatMap((group) => group.repos);
-const signals = signalDefinitions.flatMap((definition) => {
-  const repository = allRepositories.find((repo) => repo.full_name === definition.fullName);
-  return repository ? [{
-    category: definition.category,
-    href: repository.html_url,
-    note: definition.note,
-    title: repository.full_name,
-  }] : [];
-});
 const topicIcons = {
   security: ShieldCheck,
   kubernetes: Cube,
@@ -139,7 +113,7 @@ const topicIcons = {
     <h2 id="radar-search-title" class="site-eyebrow">Site search</h2>
     <button
       type="button"
-      data-command-palette-open
+      data-command-palette-open hidden
       class="radar-search-trigger"
     >
       <MagnifyingGlass size={20} className="shrink-0 text-primary" aria-hidden="true" />
@@ -160,6 +134,7 @@ const topicIcons = {
   .radar-topic-title {color:hsl(var(--primary));font-family:var(--font-display);font-size:20px;font-weight:500;line-height:1.4;}
   .radar-topic-list a {transition:background-color 180ms ease;}
   .radar-topic-list a:hover,.radar-topic-list a:focus-visible {background:hsl(var(--primary)/.035);}
+  .radar-search-trigger[hidden] {display:none;}
   .radar-search-page {display:inline-flex;margin-top:12px;font-size:14px;}
   @media(max-width:600px){.radar-signal {gap:8px;padding:20px 0;}.radar-signal-note {max-width:none;}}
   @media(prefers-reduced-motion:reduce){.radar-topic-list a {transition:none;}}

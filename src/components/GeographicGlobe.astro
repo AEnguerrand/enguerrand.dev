@@ -1,8 +1,8 @@
 ---
-interface Props { texture?: string; fallback?: string; speed?: number; mode?: "horizon" | "sphere" }
-const { texture='/images/earth/natural-earth.webp', fallback='/images/earth/natural-horizon.webp', speed=.004, mode="horizon" }=Astro.props;
+interface Props { deferUntilDrag?: boolean; texture?: string; fallback?: string; speed?: number; mode?: "horizon" | "sphere" }
+const { deferUntilDrag = false, texture='/images/earth/natural-earth.webp', fallback='/images/earth/natural-horizon.webp', speed=.004, mode="horizon" }=Astro.props;
 ---
-<geographic-globe data-texture={texture} data-speed={speed} data-mode={mode}>
+<geographic-globe data-defer-until-drag={deferUntilDrag || undefined} data-texture={texture} data-speed={speed} data-mode={mode}>
   <div class="earth-viewport" aria-hidden="true">
     <img class="earth-fallback" hidden={mode === "sphere"} src={fallback} alt="" width="1800" height="675" loading="lazy" decoding="async" />
     <canvas class="earth-canvas"></canvas>

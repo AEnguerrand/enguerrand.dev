@@ -333,7 +333,7 @@ test("SEO: every indexed page has unique metadata, a matching canonical, and a s
     const description = meta(nodes, "description");
     assert.ok(title && description, `${file}: missing metadata`);
     const url = canonical(nodes);
-    const expectedPath = file === "404.html" ? "/404/" : file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`;
+    const expectedPath = file === "404.html" ? "/404" : file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`;
     const expectedCanonical = expectedPath === "/topics/supply-chain/" ? "/topics/software-supply-chain-security/" : expectedPath;
     assert.equal(url, `https://enguerrand.dev${expectedCanonical}`, file);
     if (expectedPath !== expectedCanonical)
@@ -507,7 +507,7 @@ test("Review fixes keep the concise Home introduction, talks list, and search st
   const search = await page("search/index.html");
   assert.equal(search.nodes.filter(n => attrs(n)["aria-pressed"] === "true").length, 1);
   assert.deepEqual(search.nodes.filter(n => "data-search-filter" in attrs(n)).map(n => attrs(n)["data-search-filter"]),
-    ["all", "talk", "project", "post", "topic", "repository", "page"]);
+    ["all", "talk", "project", ...(hasPosts ? ["post"] : []), "topic", "repository", "page"]);
   assert.ok(search.nodes.some(n => attrs(n).role === "status" && attrs(n)["aria-live"] === "polite"));
   for (const current of builtPages.filter(p => p.file.startsWith("talks/") && p.file !== "talks/index.html")) {
     assert.ok(!graph(current.nodes).some(n => n["@type"] === "VideoObject"), "Do not publish recording metadata with an unverified upload date");
@@ -521,4 +521,33 @@ test("Review fixes keep the concise Home introduction, talks list, and search st
       assert.ok(actionLinks.some(n => attrs(n).href === attrs(link).href), `Missing direct resource action: ${text(link)}`);
     }
   }
+});
+
+test("The shared search dialog has one keyboard selection and a native full search link", () => {
+  for (const { file, nodes } of builtPages) {
+    const list = nodes.find(node => attrs(node).id === "command-dialog-results");
+    assert.ok(attrs(list)["aria-label"], file);
+    const options = walk(list).filter(node => attrs(node).role === "option");
+    assert.ok(options.length, file);
+    assert.equal(options.filter(node => attrs(node)["aria-selected"] === "true").length, 1, file);
+    for (const option of options) {
+      assert.equal(attrs(option.parentNode).role, "none", file);
+      assert.equal(attrs(option).tabindex, "-1", file);
+    }
+    assert.ok(nodes.some(node => "data-command-more" in attrs(node) && attrs(node).href === "/search/"), file);
+    const target = nodes.find(node => attrs(node).id === "main-content");
+    assert.equal(attrs(target).tabindex, "-1", file);
+    assert.equal(attrs(target)["aria-label"], undefined, file);
+  }
+});
+
+test("Workshop tools and translated decks point to the right resources", async () => {
+  const links = talk.nodes.filter(node => node.tagName === "a").map(node => attrs(node).href);
+  assert.ok(links.includes("https://github.com/cli/cli#installation"));
+  assert.ok(links.includes("https://docs.sigstore.dev/cosign/system_config/installation/"));
+  const china = await page("talks/kubecon-china-2024/index.html");
+  const slides = china.nodes.filter(node => node.tagName === "a" && attrs(node).href?.endsWith(".pdf"));
+  assert.equal(new Set(slides.map(node => attrs(node).href)).size, 2);
+  assert.ok(slides.some(node => /English Slides/.test(text(node)) && attrs(node).href.endsWith("-1.pdf")));
+  assert.ok(slides.some(node => /Chinese Slides \(automatic translation\)/.test(text(node)) && attrs(node).href.endsWith("ledger.pdf")));
 });

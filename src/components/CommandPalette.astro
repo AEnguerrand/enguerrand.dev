@@ -30,9 +30,10 @@ const initialItems = items.slice(0, 8);
         aria-expanded="false"
       />
       <form method="dialog">
-        <button type="submit" class="command-dialog-close" aria-label="Close search">
+        <button type="submit" class="command-dialog-close" aria-keyshortcuts="Escape">
           <X size={18} aria-hidden="true" />
           <span class="hidden sm:inline">Esc</span>
+          <span class="sr-only"> Close search</span>
         </button>
       </form>
     </header>
@@ -40,14 +41,15 @@ const initialItems = items.slice(0, 8);
     <p class="command-dialog-status" data-command-status role="status" aria-live="polite">
       Quick links
     </p>
-    <ul id="command-dialog-results" class="command-dialog-results" data-command-results role="listbox">
+    <ul id="command-dialog-results" class="command-dialog-results" data-command-results role="listbox" aria-label="Search results">
       {initialItems.map((item, index) => (
-        <li>
+        <li role="none">
           <a
             id={`command-result-${index}`}
             href={item.href}
             class="command-dialog-result"
             role="option"
+            tabindex="-1"
             aria-selected={index === 0 ? "true" : "false"}
             data-active={index === 0 ? true : undefined}
           >
@@ -57,6 +59,7 @@ const initialItems = items.slice(0, 8);
         </li>
       ))}
     </ul>
+    <a class="command-dialog-more site-text-link" data-command-more hidden href="/search/">Search all pages →</a>
     <p class="command-dialog-help"><span>↑↓ Navigate</span><span>↵ Open</span><span>Esc Close</span></p>
   </div>
 </dialog>
