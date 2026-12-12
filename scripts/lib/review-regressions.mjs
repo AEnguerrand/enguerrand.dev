@@ -113,6 +113,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
   const cases = [
     { name: "text-scaling-320", width: 320, kind: "text" },
     { name: "video-activation-390", width: 390, kind: "video" },
+    ...[340, 390].map(width => ({ name: `talk-fonts-${width}`, width, kind: "fonts" })),
     ...[390, 1440].map(width => ({ name: `radar-history-${width}`, width, kind: "radar" })),
     ...[320, 390, 767].map(width => ({ name: `navigation-${width}`, width, kind: "navigation" })),
     { name: "navigation-motion-390", width: 390, kind: "navigation", motion: "no-preference" },
@@ -159,6 +160,28 @@ export async function captureRegressions(browser, origin, output, candidate) {
         metrics = await checkTextScaling(page, origin);
       } else if (test.kind === "video") {
         metrics = await checkVideoActivation(page, origin, navigate);
+      } else if (test.kind === "fonts") {
+        const fonts = Promise.withResolvers();
+        await page.route("**/*.woff2", async route => {
+          await fonts.promise;
+          await route.fallback();
+        });
+        const positions = () => page.locator(".talk-page-header .site-action-row a")
+          .evaluateAll(links => links.map(link => link.offsetTop));
+        let before;
+        try {
+          await page.goto(`${origin}/talks/kubecon-na-2024/`, { waitUntil: "domcontentloaded" });
+          before = await positions();
+        } finally {
+          fonts.resolve();
+        }
+        await page.evaluate(() => document.fonts.ready);
+        const after = await positions();
+        metrics = { before, after };
+        assert.equal(before.length, 4);
+        assert.equal(after.length, before.length);
+        assert.ok(after.every((top, i) => Math.abs(top - before[i]) <= 1),
+          "Talk actions must stay in position when fonts load");
       } else if (test.kind === "radar") {
         metrics = await checkRadarHistory(page, origin, navigate);
         if (candidate) {

@@ -61,8 +61,10 @@ try {
     const destination = join(output, label);
     await mkdir(destination);
     const pageCount = await snapshotOutput(dist, destination);
-    console.log(`Capturing ${label}: ${pageCount} built pages, 30 browser views`);
-    report[label === "base" ? "baseline" : label] = { pageCount, ...await captureBrowser(dist, destination, label === "candidate") };
+    console.log(`Capturing ${label}: ${pageCount} built pages`);
+    const capture = await captureBrowser(dist, destination, label === "candidate");
+    report[label === "base" ? "baseline" : label] = { pageCount, ...capture };
+    console.log(`Captured ${capture.results.length} browser checks for ${label}`);
   }
   const diff = spawnSync("git", ["diff", "--no-index", "--text", "--", join(output, "base/text-and-links.json"), join(output, "candidate/text-and-links.json")], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
   if (![0, 1].includes(diff.status)) throw new Error(`Text diff failed: ${diff.stderr}`);
