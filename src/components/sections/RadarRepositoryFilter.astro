@@ -152,24 +152,34 @@ const { languages, pageNumber, slug, total } = Astro.props;
       return article;
     };
 
-    const updateUrl = (query, language, status) => {
+    let pendingUrl;
+    const cancelUrl = () => clearTimeout(pendingUrl);
+    controller.signal.addEventListener("abort", cancelUrl, { once: true });
+    const updateUrl = () => {
+      cancelUrl();
+      if (!isCurrentRoute()) return;
       const url = new URL(window.location.href);
-      const values = { q: query, language, status };
+      const values = { q: queryInput.value.trim(), language: languageSelect.value, status: statusSelect.value };
       for (const [key, value] of Object.entries(values)) {
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
       }
-      history.replaceState(history.state, "", url);
+      if (url.href === location.href) return;
+      try {
+        history.replaceState(history.state, "", url);
+      } catch (error) {
+        // Keep the filters usable if the browser rate-limits history writes.
+        if (error.name !== "SecurityError") throw error;
+      }
     };
 
-    const render = async (updateHistory = false) => {
+    const render = async () => {
       if (!isCurrentRoute()) return;
       const version = ++renderVersion;
       const query = normalize(queryInput.value);
       const language = languageSelect.value;
       const status = statusSelect.value;
       const isFiltering = Boolean(query || language || status);
-      if (updateHistory) updateUrl(queryInput.value.trim(), language, status);
 
       defaultList.hidden = isFiltering;
       if (pagination instanceof HTMLElement) pagination.hidden = isFiltering;
@@ -216,6 +226,7 @@ const { languages, pageNumber, slug, total } = Astro.props;
     };
 
     const readUrl = () => {
+      cancelUrl();
       const parameters = new URLSearchParams(window.location.search);
       queryInput.value = parameters.get("q") ?? "";
       languageSelect.value = parameters.get("language") ?? "";
@@ -230,12 +241,20 @@ const { languages, pageNumber, slug, total } = Astro.props;
       render();
     }, { signal: controller.signal });
 
-    form.addEventListener("input", () => render(true), { signal: controller.signal });
-    form.addEventListener("change", () => render(true), { signal: controller.signal });
+    queryInput.addEventListener("input", () => {
+      cancelUrl();
+      pendingUrl = setTimeout(updateUrl, 350);
+      render();
+    }, { signal: controller.signal });
+    form.addEventListener("change", event => {
+      updateUrl();
+      if (event.target !== queryInput) render();
+    }, { signal: controller.signal });
     form.addEventListener("submit", (event) => event.preventDefault(), { signal: controller.signal });
     clearButton.addEventListener("click", () => {
       form.reset();
-      render(true);
+      updateUrl();
+      render();
       queryInput.focus();
     }, { signal: controller.signal });
 

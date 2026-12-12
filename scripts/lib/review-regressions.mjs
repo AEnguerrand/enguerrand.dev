@@ -4,6 +4,23 @@ import { checkTextScaling } from "./review-text-scaling.mjs";
 import { checkVideoActivation } from "./review-video.mjs";
 import { checkGlobeLabelBounds } from "./review-globe-labels.mjs";
 
+// Some browsers stop accepting history writes after a burst of keystrokes.
+async function checkQueryHistory(page, input, query) {
+  const deferred = await input.evaluate((field, text) => {
+    const before = location.href;
+    field.value = "";
+    for (const character of text) {
+      field.value += character;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      if (location.href !== before) return false;
+    }
+    return true;
+  }, query);
+  assert.ok(deferred, "Rapid typing should not write each keystroke to the URL");
+  await page.waitForURL(url => url.searchParams.get("q") === query);
+  assert.equal(await input.inputValue(), query);
+}
+
 // Use native links between valid routes to cover history without a directory detour.
 export async function checkRadarHistory(page, origin, navigate) {
   const states = [];
@@ -144,6 +161,11 @@ export async function captureRegressions(browser, origin, output, candidate) {
         metrics = await checkVideoActivation(page, origin, navigate);
       } else if (test.kind === "radar") {
         metrics = await checkRadarHistory(page, origin, navigate);
+        if (candidate) {
+          await checkQueryHistory(page, page.locator("[data-radar-query]"), "kube");
+          await page.locator("[data-radar-clear]").click();
+          assert.equal(new URL(page.url()).searchParams.has("q"), false);
+        }
       } else if (test.kind === "navigation") {
         await page.goto(origin, { waitUntil: "networkidle" });
         const toggle = page.locator("[data-site-nav-toggle]");
@@ -208,6 +230,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
           else await page.locator(`[data-search-filter="${value}"]`).click();
         };
         if (candidate) {
+          await checkQueryHistory(page, input, "github cli");
           await input.fill("");
           await filter("repository");
           const topics = await page.locator("[data-search-results] a").count();

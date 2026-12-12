@@ -382,7 +382,14 @@ const getPreview = (item: SearchItem) => {
       setFilterButtonStyles();
     };
 
+    // Update the results on every keystroke, but write only settled queries to history.
+    const pathname = location.pathname;
+    let pendingUrl;
+    const cancelUrl = () => clearTimeout(pendingUrl);
+    signal.addEventListener("abort", cancelUrl, { once: true });
     const syncUrl = () => {
+      cancelUrl();
+      if (signal.aborted || pathname !== location.pathname) return;
       const url = new URL(window.location.href);
       if (state.query) url.searchParams.set("q", state.query);
       else url.searchParams.delete("q");
@@ -415,11 +422,14 @@ const getPreview = (item: SearchItem) => {
 
     input.addEventListener("input", (event) => {
       state.query = event.currentTarget?.value ?? "";
-      syncUrl();
+      cancelUrl();
+      pendingUrl = setTimeout(syncUrl, 350);
       render();
     }, { signal });
+    input.addEventListener("change", syncUrl, { signal });
 
     const readUrl = () => {
+      cancelUrl();
       const params = new URLSearchParams(window.location.search);
       state.query = params.get("q") ?? "";
       const filter = params.get("filter") ?? "all";
