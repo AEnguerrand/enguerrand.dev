@@ -42,8 +42,10 @@
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
     --radius: var(--radius-lg);
-    --font-sans: "Space Grotesk Variable", "Avenir Next", "Segoe UI", sans-serif;
-    --font-display: "Fraunces Variable", "Iowan Old Style", "Times New Roman", serif;
+    --font-sans-face: "Space Grotesk Variable";
+    --font-display-face: "Fraunces Variable";
+    --font-sans: var(--font-sans-face), "Avenir Next", "Segoe UI", sans-serif;
+    --font-display: var(--font-display-face), "Iowan Old Style", "Times New Roman", serif;
     --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-color: 300ms;
     --motion-layout: 500ms;

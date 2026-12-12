@@ -132,6 +132,7 @@ export async function captureBrowser(dist, output, candidate) {
               const input = page.locator("#command-dialog-input");
               await input.fill("cosign");
               await page.locator('#command-dialog-results a[href="/talks/kubecon-na-2024/"]').waitFor();
+              await page.locator('#command-dialog-results a[href="/talks/kubecon-china-2024/"]').waitFor();
               await page.locator('#command-dialog-results a[href="/radar/"]').waitFor();
               await page.keyboard.press("ArrowDown");
               const selected = page.locator('#command-dialog-results [aria-selected="true"]');
