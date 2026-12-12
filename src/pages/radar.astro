@@ -40,6 +40,10 @@ const featuredGroups = featuredSlugs
   .map((slug) => starsGroups.find((group) => group.slug === slug))
   .filter((group) => group !== undefined);
 
+const introduction = signals.length
+  ? `Explore ${signals.length} selected ${signals.length === 1 ? "tool" : "tools"} or browse GitHub bookmarks by topic.`
+  : "Browse GitHub bookmarks by topic.";
+
 const topicIcons = {
   security: ShieldCheck,
   kubernetes: Cube,
@@ -53,7 +57,7 @@ const topicIcons = {
 ---
 
 <BaseLayout title="Technical Radar" description="Three selected technical signals and a library of GitHub bookmarks organized by topic.">
-  <PageIntro title="Radar" eyebrow="Selected signals and bookmarks" description={`${signals.length} selected signals, plus a broader library of GitHub bookmarks.`} art="/images/illustrations/field-guide.webp" artSize="large" class="radar-header">
+  <PageIntro title="Radar" eyebrow="Selected tools and bookmarks" description={introduction} art="/images/illustrations/field-guide.webp" artSize="large" class="radar-header">
     <p class="site-page-meta">
       <span>{starsGroups.length} topics</span>
       <span aria-hidden="true">·</span>

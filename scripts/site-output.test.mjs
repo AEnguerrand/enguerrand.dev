@@ -149,6 +149,10 @@ test("Talk keeps source resources, full structured title, and a stable calendar 
     /November 15, 2024/,
   );
   const topResources = talk.nodes.find((n) => attrs(n)["aria-label"] === "Session resources");
+  const intro = talk.nodes.find(n => attrs(n).class?.split(" ").includes("talk-page-header"));
+  assert.ok(walk(intro).some(n => attrs(n).href === "#start-with-the-lab" && text(n) === "Start with the lab"));
+  assert.ok(walk(topResources).some(n => text(n).includes("Lab repository") &&
+    attrs(n).href === "https://github.com/AEnguerrand/kubecon-cloudnativecon-na-2024-supply-chain-security-lab"));
   assert.ok(
     walk(topResources).some(
       (n) =>

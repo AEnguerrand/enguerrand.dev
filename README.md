@@ -35,6 +35,8 @@ The command runs the required site checks, builds the base revision in a tempora
 
 GitHub Actions runs the same command for pull requests and uploads the review package, including failed-check logs. The package is evidence for the recorded revisions and source hash. A new source change needs a new run.
 
+After a trusted local build, run `npm run check:talk-links` to check external HTTPS links in talk pages. To check specific hosts, run `npm run check:talk-links -- github.com docs.sigstore.dev`. This optional command sends a GET request to each distinct destination and checks the first bytes of PDF files. Review redirects, errors, slide content, anchors and video playback manually. Network results do not affect the site tests or CI.
+
 ## Content
 
 - Homepage copy and projects: `src/content/pages/home.md`
