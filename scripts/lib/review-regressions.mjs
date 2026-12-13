@@ -250,8 +250,15 @@ export async function captureRegressions(browser, origin, output, candidate) {
           assert.ok(first && close && first.y >= close.y + close.height, "The close button must not cover the first link");
         }
         await page.setViewportSize({ width: 768, height: 900 });
-        await page.waitForFunction(() => !document.querySelector("[data-site-nav-links]").inert);
+        // Links are active in both the open dialog and the desktop navigation.
+        // Wait for the breakpoint handler to close the dialog before resizing again.
+        await page.waitForFunction(() =>
+          document.querySelector("[data-site-nav-toggle]").getAttribute("aria-expanded") === "false" &&
+          !document.querySelector("[data-site-nav-links]").inert);
+        assert.equal(await toggle.isVisible(), false, "Hide the menu button on desktop");
+        assert.equal(await lastNavLink.isVisible(), true, "Show the desktop links");
         await page.setViewportSize({ width: test.width, height: 900 });
+        await page.waitForFunction(() => document.querySelector("[data-site-nav-links]").inert);
         await assertClosed();
         await navigate(() => page.locator(".site-brand").click(), `${origin}/`);
         await assertClosed();
