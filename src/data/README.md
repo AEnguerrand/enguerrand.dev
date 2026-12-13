@@ -26,8 +26,19 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFT
 
 `ground` is an estimate of the terrain height in metres. It does not give the height of a cabin or the cable. To check it, sample [Mapzen terrain tile 12/647/1400](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/647/1400.png) at each node. Decode the [Terrarium RGB values](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium) with `256 × R + G + B / 256 − 32768`, interpolate between adjacent pixel centres in Web Mercator and round to the nearest metre. [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) contain information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). See the [terrain data credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 
-The painting uses a layout projected from near the upper terminal, looking from 123° to 248° clockwise from north. The layout used shoreline, land cover and roads at zoom 11, downtown building footprints and display heights at zoom 14, and terrain at zoom 12. Map source, retrieved in December 2026, was [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). The projection guided the illustration. Individual buildings, trees, ships and distant ridges are artistic details.
+The first map layout used the area between 123° and 248° from a point near the upper terminal. The source layers were shoreline, land cover and roads at zoom 11, downtown building footprints and display heights at zoom 14, and terrain at zoom 12. Map source, retrieved in December 2026, was [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright).
 
-At build time `src/lib/skyride.ts` calculates the horizontal position of each marker from its bearing. The vertical positions match the painting. Each distance is a straight line from the viewing point to a representative point at the landmark, rounded to a kilometre. The animation uses the distance along the mapped route and the relative elevation of each support. It enlarges the foreground tram, changes the viewing angle and shortens the trip. The cable sag and speed are illustrative.
+The summer panorama covers 116.5° to 252.5° clockwise from north. `src/lib/skyride.ts` measures the bearings and horizontal distances from the mapped upper terminal. Both supports are on the same line of sight, about 84 m and 681 m downhill. The small differences in bearing are from the mapped coordinates.
 
-The [resort's Red Skyride page](https://www.grousemountain.com/skyride) and [2026 cabin announcement](https://www.grousemountain.com/press_releases/grouse-mountain-s-iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) describe the panoramic cabins. The illustrations are original. The site sends no visitor requests to maps, imagery providers or the resort.
+| Point | Bearing | Horizontal distance |
+| --- | ---: | ---: |
+| Downtown Vancouver | 195.71° | 10.82 km |
+| Stanley Park | 206.77° | 9.74 km |
+| Lions Gate Bridge | 209.66° | 8.28 km |
+| Skyride valley terminal | 234.16° | 1.38 km |
+
+The build sets each marker's horizontal position from its bearing. The marker heights match the painting. The guide rounds distances to the nearest kilometre. The panorama, pins and tram share one crop. The view enlarges the skyline and cabins. The trees, ships and individual buildings are artistic details.
+
+The two cabins move in opposite directions along the mapped route. The model uses the terrain height at each support. It adds an assumed cable height and a 40 m perspective offset to keep the near cabin in view. The ropes converge toward the valley with a minimum separation for small screens. Cable heights, sag, scale and the 36-second trip are illustration choices. The animation does not show live positions.
+
+See the [resort's Red Skyride page](https://www.grousemountain.com/skyride), its [2026 cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and [views of the route from the upper station](https://www.rexby.com/Sebpic/ttd/outdoor-adventure-and-beauty-at-grouse-mountain). The illustrations are original. The site sends no visitor requests to maps, imagery providers or the resort.

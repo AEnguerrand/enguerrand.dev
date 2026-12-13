@@ -133,7 +133,7 @@
   padding-top: var(--section-inset);
   border-top: 1px solid hsl(var(--border));
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: var(--scene-width) minmax(0, 1fr);
   gap: clamp(40px, 6vw, 80px);
   align-items: start;
 }
@@ -178,9 +178,9 @@
   }
   .explore-intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-columns: minmax(0, 1fr) var(--scene-width);
     align-items: center;
-    gap: 12px;
+    column-gap: var(--scene-gap);
   }
   .explore-intro .summer-scene {
     margin: 0;

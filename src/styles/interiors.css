@@ -56,14 +56,14 @@ body:not(.home-page) .site-main .prose :where(h2, h3, h4) {
 /* A reading column and an illustration alongside it. Keep the resource row full width. */
 .article-intro {
   display:grid;
-  grid-template-columns:minmax(0,1fr) 35%;
-  column-gap:clamp(24px,4vw,52px);
+  grid-template-columns:minmax(0,1fr) var(--scene-width);
+  column-gap:var(--scene-gap);
+  padding-top:var(--scene-inset);
 }
 .article-intro > * {grid-column:1;}
-.article-intro > .summer-scene {grid-column:2;grid-row:1 / span 4;align-self:center;}
+.article-intro > .summer-scene {grid-column:2;grid-row:1 / span 4;align-self:start;}
 .article-intro :is(.site-action-row,.session-details,.blog-post-tags) {grid-column:1 / -1;}
 @media(max-width:850px) {
-  .article-intro {grid-template-columns:minmax(0,1fr) min(43%, 240px);column-gap:12px;padding-top:32px;}
   .article-intro > * {grid-column:1 / -1;}
   .article-intro > .site-back-link {grid-column:1;align-self:center;justify-self:start;}
   .article-intro > .summer-scene {grid-column:2;grid-row:1;}

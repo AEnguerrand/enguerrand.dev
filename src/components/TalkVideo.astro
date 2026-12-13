@@ -60,7 +60,7 @@ const provider = new URL(embedUrl).hostname.includes("vimeo.com") ? "Vimeo" : "Y
   .video-frame {container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;border:1px solid hsl(var(--border) / .7);border-radius:12px;background:hsl(var(--muted) / .45);}
   /* The spacer sets a 16:9 minimum height. The placeholder can grow with its text. */
   .video-frame::before {content:"";grid-area:1 / 1;padding-top:56.25%;pointer-events:none;}
-  .video-placeholder {grid-area:1 / 1;display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:10% 22% 15%;text-align:center;overflow-wrap:anywhere;background:#ffefd9 url("../assets/summer/cinema.webp") center / 100% 100% no-repeat;}
+  .video-placeholder {grid-area:1 / 1;display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:10% 22% 15%;text-align:center;overflow-wrap:anywhere;background:hsl(var(--background)) url("../assets/summer/cinema.webp") center / 100% 100% no-repeat;}
   .video-placeholder button {min-height:44px;gap:8px;white-space:normal;max-width:100%;}
   .video-placeholder button[hidden] {display:none;}
   .video-placeholder p {max-width:38ch;color:hsl(var(--foreground));font-size:.875rem;line-height:1.5;text-wrap:balance;}

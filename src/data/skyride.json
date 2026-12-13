@@ -6,7 +6,7 @@
     { "node": 1337859133, "lat": 49.3792545, "lon": -123.0843976, "ground": 1066 },
     { "node": 473408840, "lat": 49.3796959, "lon": -123.083459, "ground": 1096 }
   ],
-  "view": { "lat": 49.3795, "lon": -123.08295, "left": 123, "sweep": 125 },
+  "view": { "left": 116.5, "sweep": 136 },
   "landmarks": [
     { "name": "Downtown Vancouver", "lat": 49.286, "lon": -123.1239, "y": 0.477 },
     { "name": "Stanley Park", "lat": 49.3015, "lon": -123.144, "y": 0.575 },

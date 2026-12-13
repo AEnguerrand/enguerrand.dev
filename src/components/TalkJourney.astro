@@ -44,9 +44,9 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 </div>
 <style>
 /* Keep the page within the same content grid and type scale as Home. */
-.talk-journey {position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:48px;margin-top:var(--page-start);}
+.talk-journey {position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:48px;margin-top:var(--scene-inset);}
 .journey-intro {grid-column:1;grid-row:1;align-self:start;}
-.journey-intro :global(.summer-scene) {width:min(100%,26rem);margin-top:16px;}
+.journey-intro :global(.summer-scene) {width:min(100%,var(--scene-limit));margin-top:16px;}
 .journey-intro h1 {margin:0;line-height:1.08;letter-spacing:-.035em;}
 .journey-intro p {margin-top:12px;max-width:42ch;font-size:1rem;line-height:1.6;color:hsl(var(--muted-foreground));}
 .journey-globe {position:relative;grid-column:2;grid-row:1 / span 3;align-self:start;width:100%;max-width:480px;margin:0 auto;}
@@ -83,8 +83,8 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 .journey-resources a {color:hsl(var(--primary));white-space:nowrap;text-decoration:underline;text-underline-offset:3px;}
 @media(max-width:850px){
   .talk-journey{display:block;}
-  .journey-intro{display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:0 12px;padding:0;}
-  .journey-intro :global(.summer-scene){width:100%;grid-row:1;grid-column:2;margin:0;}
+  .journey-intro{display:grid;grid-template-columns:minmax(0,1fr) var(--scene-width);align-items:center;column-gap:var(--scene-gap);padding:0;}
+  .journey-intro :global(.summer-scene){width:100%;grid-row:1;grid-column:2;align-self:start;margin:0;}
   .journey-intro p{grid-column:1/-1;}
   .journey-globe{width:min(100%,340px);margin:12px auto 20px;}
   .journey-year,.journey-year:first-child{margin:28px 0 0;}

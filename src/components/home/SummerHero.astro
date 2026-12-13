@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import wide from "@/assets/summer/grouse.webp";
 import small from "@/assets/summer/grouse-small.webp";
-import { sights } from "@/lib/skyride";
+import { axis, sights } from "@/lib/skyride";
 import data from "@/data/skyride.json";
 import Skyride from "./Skyride.astro";
 import Flight from "../Flight.astro";
@@ -42,26 +42,28 @@ import Flight from "../Flight.astro";
     </div>
     <div class="forest" data-motion-story>
       <div class="painting">
-        <picture>
-          <source media="(max-width: 800px)" srcset={small.src} />
-          <img
-            src={wide.src}
-            width={wide.width}
-            height={wide.height}
-            alt="A summer view from Grouse Mountain across Burrard Inlet to downtown Vancouver, with the red Skyride above the forest."
-            fetchpriority="high"
-          />
-        </picture>
-        <div class="markers" aria-hidden="true">
-          {
-            sights.map(({ x, y }, i) => (
-              <span style={{ left: x + "%", top: y + "%" }}>
-                <b>{i + 1}</b>
-              </span>
-            ))
-          }
+        <div class="panorama" style={{ "--lift-axis": axis / 16 + "%" }}>
+          <picture>
+            <source media="(max-width: 800px)" srcset={small.src} />
+            <img
+              src={wide.src}
+              width={wide.width}
+              height={wide.height}
+              alt="A summer view from Grouse Mountain across Burrard Inlet to downtown Vancouver, with the red Skyride above the forest."
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="markers" aria-hidden="true">
+            {
+              sights.map(({ x, y }, i) => (
+                <span style={{ left: x + "%", top: y + "%" }}>
+                  <b>{i + 1}</b>
+                </span>
+              ))
+            }
+          </div>
+          <div class="lift"><Flight delay={-8} /><Skyride /></div>
         </div>
-        <div class="lift"><Flight delay={-8} /><Skyride /></div>
       </div>
     </div>
     <label class="ride-switch">
@@ -78,8 +80,9 @@ import Flight from "../Flight.astro";
     </summary>
     <div class="guide-body">
       <p>
-        Looking south from the <a class="site-inline-link" href="https://www.grousemountain.com/skyride"
-          >Red Skyride</a
+        Looking south and southwest from the <a
+          class="site-inline-link"
+          href="https://www.grousemountain.com/skyride">Red Skyride</a
         > upper station. Distances are approximate, in a straight line.
       </p>
       <ol>
@@ -92,12 +95,11 @@ import Flight from "../Flight.astro";
         }
       </ol>
       <p class="sources">
-        The painting enlarges the skyline and brings the tram closer. The two cabins follow a shortened ride along
-        the <a href={`https://www.openstreetmap.org/way/${data.way}`}>mapped route</a>. Map data © <a
-          href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a
-        > via <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/"
-          >OpenMapTiles</a
-        >.{" "}
+        The painting enlarges the skyline and the tram. The cabins follow a shortened ride along the <a
+          href={`https://www.openstreetmap.org/way/${data.way}`}>mapped route</a
+        >. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a
+          href="https://openfreemap.org/">OpenFreeMap</a
+        > © <a href="https://openmaptiles.org/">OpenMapTiles</a>.{" "}
         <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain</a> includes data under the <a
           href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a
         >.
@@ -194,6 +196,15 @@ import Flight from "../Flight.astro";
     height: 100%;
     isolation: isolate;
   }
+  /* Keep the painting, pins and tram on the same bearing at every crop. */
+  .panorama {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 100%;
+    aspect-ratio: 2014 / 781;
+    transform: translateY(-50%);
+  }
   picture,
   .markers {
     position: absolute;
@@ -228,10 +239,11 @@ import Flight from "../Flight.astro";
     --birds-left: 54%;
     --birds-top: 18%;
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
+    left: var(--lift-axis);
+    top: 50%;
+    width: min(100%, 1520px);
+    aspect-ratio: 1600 / 620;
+    transform: translate(calc(-1 * var(--lift-axis)), -50%);
   }
   .forest[data-motion-active] {
     --ride-state: running;
@@ -260,7 +272,7 @@ import Flight from "../Flight.astro";
     display: none;
     position: absolute;
     right: 0;
-    bottom: 12px;
+    bottom: 4px;
     width: 40px;
     height: 40px;
   }
@@ -275,7 +287,7 @@ import Flight from "../Flight.astro";
     display: flex;
     position: absolute;
     right: 48px;
-    top: -52px;
+    top: -44px;
     min-height: 40px;
     width: fit-content;
     max-width: calc(100% - 48px);
@@ -349,13 +361,13 @@ import Flight from "../Flight.astro";
     width: 2px;
     height: 46px;
     background: white;
-    box-shadow: 0 0 3px #164665;
+    box-shadow: 0 0 3px hsl(var(--harbour-ink));
   }
   .markers span b {
     position: absolute;
     bottom: 40px;
     left: -14px;
-    box-shadow: 0 2px 6px #16466566;
+    box-shadow: 0 2px 6px hsl(var(--harbour-ink) / 0.4);
   }
   .markers span:nth-child(2)::before {
     height: 94px;
@@ -391,25 +403,11 @@ import Flight from "../Flight.astro";
     visibility: hidden;
   }
   @media (min-width: 1550px) {
-    picture,
-    .markers {
-      height: auto;
-      aspect-ratio: 2014/781;
-      top: 56%;
-      transform: translateY(-56%);
-    }
     picture::after {
       mask-image: linear-gradient(black 56%, rgb(0 0 0 / 84%) calc(56% + 96px), transparent calc(56% + 228px));
     }
     .forest {
       mask-image: linear-gradient(transparent, black 17%, black 76%, transparent);
-    }
-    .lift {
-      width: 1450px;
-      height: 562px;
-      left: 50%;
-      bottom: 0;
-      transform: translateX(-50%);
     }
   }
   @media (min-width: 768px) and (max-width: 1080px) {
@@ -419,28 +417,24 @@ import Flight from "../Flight.astro";
     .intro {
       padding-block: 40px 86px;
     }
-    .painting {
-      width: 118%;
-      left: -9%;
-      height: 87%;
-      top: 13%;
-    }
-    .lift {
-      right: 5%;
+    .panorama {
+      width: max(100%, 900px);
+      top: 53%;
     }
     picture::after {
-      background: linear-gradient(97deg, var(--paper) 38%, hsl(var(--background) / 0.92) 46%, transparent 58%);
-      mask-image: linear-gradient(black 63%, rgb(0 0 0 / 84%) 72%, transparent 96%);
+      background: linear-gradient(97deg, var(--paper) 43%, hsl(var(--background) / 0.95) 54%, transparent 61%);
+      mask-image: linear-gradient(black 66%, rgb(0 0 0 / 88%) 77%, transparent 96%);
     }
   }
   @media (max-width: 767px) {
     .summer-hero {
       --landscape-height: clamp(244px, 54vw, 352px);
+      --guide-space: 24px;
     }
     .intro {
       min-height: auto;
       display: block;
-      padding-block: 32px calc(var(--landscape-height) + 10px);
+      padding-block: 32px calc(var(--landscape-height) + var(--guide-space) + 10px);
     }
     .copy {
       width: 100%;
@@ -471,23 +465,18 @@ import Flight from "../Flight.astro";
       font-size: 0.8125rem;
     }
     .forest {
+      /* Leave room below the distant cabin for the guide and pause button. */
+      bottom: var(--guide-space);
       height: var(--landscape-height);
     }
-    .painting {
-      width: max(138%, 602px);
-      left: 50%;
-      transform: translateX(-62%);
+    .panorama {
+      width: clamp(630px, 139%, 908px);
     }
     picture::after {
       display: none;
     }
     picture {
       mask-image: linear-gradient(transparent, black 26%, black 75%, transparent 99%);
-    }
-    .lift {
-      width: 91%;
-      right: 8%;
-      bottom: 0;
     }
     .ride-switch {
       bottom: 0;

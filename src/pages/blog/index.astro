@@ -2,14 +2,13 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
 import { ArrowRight } from "@phosphor-icons/react";
-import SummerScene from "@/components/SummerScene.astro";
 import { formatPostDate, getPosts, isPublishedPost, postHref } from "@/lib/posts";
 
 const posts = await getPosts({ includeUnpublished: import.meta.env.DEV });
 ---
 
 <BaseLayout noindex={import.meta.env.DEV || !posts.some((post) => isPublishedPost(post.data))} title="Blog" description="Notes on platform security, software delivery, and practical tools by Enguerrand Allamel.">
-  <PageIntro scene={posts.length > 0 ? "journal" : undefined} title="Blog" />
+  <PageIntro scene="journal" title="Blog" />
 
   <section class="site-section-divider blog-index" aria-label="Blog posts" data-reveal>
     {posts.length > 0 ? (
@@ -39,14 +38,11 @@ const posts = await getPosts({ includeUnpublished: import.meta.env.DEV });
       </>
     ) : (
       <div class="blog-empty-state">
-        <div>
-          <h2>No posts yet</h2>
-          <div class="blog-empty-actions">
-            <a class="site-link" href="/talks/">Browse talks <ArrowRight size={18} className="motion-arrow" aria-hidden="true" /></a>
-            <a class="site-link" href="/radar/">Explore the radar <ArrowRight size={18} className="motion-arrow" aria-hidden="true" /></a>
-          </div>
+        <h2>No posts yet</h2>
+        <div class="blog-empty-actions">
+          <a class="site-link" href="/talks/">Browse talks <ArrowRight size={18} className="motion-arrow" aria-hidden="true" /></a>
+          <a class="site-link" href="/radar/">Explore the radar <ArrowRight size={18} className="motion-arrow" aria-hidden="true" /></a>
         </div>
-        <SummerScene scene="journal" />
       </div>
     )}
   </section>
@@ -66,13 +62,11 @@ const posts = await getPosts({ includeUnpublished: import.meta.env.DEV });
   .blog-post-title a:focus-visible {outline:2px solid hsl(var(--ring));outline-offset:5px;}
   .blog-post-description {max-width:62ch;margin-top:8px;color:hsl(var(--muted-foreground));font-size:.9375rem;line-height:1.7;}
   .blog-tags {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;color:hsl(var(--muted-foreground));font-size:.75rem;line-height:1.6;}
-  .blog-empty-state {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:32px;}
   .blog-empty-state h2 {font-size:1.5rem;line-height:1.4;}
   .blog-empty-actions {margin-top:14px;}
   .blog-empty-actions a {min-height:44px;font-size:.9375rem;}
   @media(max-width:600px) {
     .blog-entry {grid-template-columns:1fr;gap:8px;}
-    .blog-empty-state {grid-template-columns:minmax(0,1fr);gap:24px;}
     .blog-empty-actions {gap:0 20px;}
   }
   @media(prefers-reduced-motion:reduce) {.blog-post-title a {transition:none;}}

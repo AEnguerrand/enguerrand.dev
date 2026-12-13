@@ -197,6 +197,11 @@ export async function captureRegressions(browser, origin, output, candidate) {
           assert.equal(await toggle.getAttribute("aria-expanded"), "false");
           assert.equal(await toggle.getAttribute("aria-label"), "Open navigation");
           assert.equal(await page.locator("main").evaluate(node => node.inert), false);
+          if (candidate) {
+            assert.equal(await page.locator("[data-site-menu]:modal").count(), 0);
+            assert.equal(await page.getByRole("main").count(), 1);
+            assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+          }
           assert.equal((await page.locator(".site-brand").textContent()).trim(), "Enguerrand Allamel");
           assert.equal(await page.locator(".site-brand").isVisible(), new URL(page.url()).pathname !== "/",
             "The name is hidden only on Home");
@@ -204,6 +209,13 @@ export async function captureRegressions(browser, origin, output, candidate) {
         await toggle.click();
         const lastNavLink = page.locator("[data-site-nav-links] a").last();
         await lastNavLink.waitFor({ state: "visible" });
+        if (candidate) {
+          const menu = page.getByRole("dialog", { name: "Site menu", exact: true });
+          assert.equal(await menu.evaluate(node => node.matches(":modal")), true, "Navigation must open as a native modal");
+          assert.equal(await menu.getByRole("navigation").count(), 1, "Use the shared navigation inside the dialog");
+          await page.locator(".site-skip-link").evaluate(link => link.focus());
+          assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Background focus must stay blocked");
+        }
         await lastNavLink.focus();
         await page.keyboard.press("Tab");
         assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Home menu wraps past its hidden brand");
@@ -226,6 +238,17 @@ export async function captureRegressions(browser, origin, output, candidate) {
         await assertClosed();
         assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Escape returns focus");
         await toggle.click();
+        if (candidate && test.width === 767) {
+          await page.setViewportSize({ width: 767, height: 240 });
+          await lastNavLink.focus();
+          const last = await lastNavLink.boundingBox();
+          assert.ok(last && last.y + last.height <= 240, "The focused link must fit in a short landscape viewport");
+          await toggle.focus();
+          await page.keyboard.press("Tab");
+          const first = await page.locator("[data-site-nav-links] a").first().boundingBox();
+          const close = await toggle.boundingBox();
+          assert.ok(first && close && first.y >= close.y + close.height, "The close button must not cover the first link");
+        }
         await page.setViewportSize({ width: 768, height: 900 });
         await page.waitForFunction(() => !document.querySelector("[data-site-nav-links]").inert);
         await page.setViewportSize({ width: test.width, height: 900 });

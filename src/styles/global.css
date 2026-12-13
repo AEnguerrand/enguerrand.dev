@@ -7,24 +7,28 @@
 
 @layer base {
   :root {
+    /* Vancouver Harbour. Use the footer's deep blue for ink and a darker
+       shade of the water for readable links on the pale sky background. */
+    --harbour-ink: 201 56% 19%;
+    --harbour-blue: 207;
     --background: 210 42% 95%;
-    --foreground: 201 100% 14.3%;
+    --foreground: var(--harbour-ink);
 
     --card: 210 50% 98%;
-    --card-foreground: 201 100% 14.3%;
+    --card-foreground: var(--foreground);
 
-    --popover: 210 50% 98%;
-    --popover-foreground: 201 100% 14.3%;
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
 
-    --primary: 211 68% 44%;
-    --primary-emphasis: 211 68% 38%;
+    --primary: var(--harbour-blue) 55% 38%;
+    --primary-emphasis: var(--harbour-blue) 56% 31%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 211 44% 91%;
-    --secondary-foreground: 201 100% 14.3%;
+    --secondary: var(--harbour-blue) 40% 91%;
+    --secondary-foreground: var(--foreground);
 
-    --muted: 212 36% 92%;
-    --muted-foreground: 211 42% 38%;
+    --muted: 210 36% 92%;
+    --muted-foreground: var(--harbour-blue) 34% 35%;
 
     --accent: 356 82.9% 41.4%;
     --accent-foreground: 210 40% 98%;
@@ -32,9 +36,14 @@
     --destructive: 356 82.9% 41.4%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214 26% 80%;
-    --input: 214 26% 80%;
-    --ring: 211 68% 45%;
+    --border: var(--harbour-blue) 30% 79%;
+    --input: var(--border);
+    --ring: var(--primary);
+
+    --scene-inset: clamp(36px, 4.5vw, 56px);
+    --scene-limit: 24rem;
+    --scene-width: min(38%, var(--scene-limit));
+    --scene-gap: clamp(24px, 4vw, 52px);
 
     --radius-sm: 0.125rem;
     --radius-md: 0.375rem;
@@ -53,6 +62,14 @@
     --section-space: 48px;
     --section-inset: 32px;
     --list-gap: 24px;
+  }
+
+  @media (max-width: 850px) {
+    :root {
+      --scene-inset: 32px;
+      --scene-width: min(37%, 15rem);
+      --scene-gap: 12px;
+    }
   }
 
   .dark {
@@ -354,7 +371,7 @@
 }
 .command-dialog[open] { animation: command-dialog-in 300ms var(--motion-curve); }
 .command-dialog::backdrop {
-  background: hsl(201 100% 8% / .46);
+  background: hsl(var(--harbour-ink) / .58);
   backdrop-filter: blur(9px) saturate(.85);
 }
 .command-dialog-shell { display: flex; max-height: min(76vh, 42rem); flex-direction: column; }
@@ -430,7 +447,21 @@ body[data-motion="static"] :is(.site-action, .site-action-button, .site-link) { 
 body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :active) { transform: none; }
 @media (max-width: 767px) {
   :root { --page-start: 48px; --section-space: 40px; --section-inset: 24px; }
-  .site-header { top: 8px; padding-top: 8px; }
+  .site-header { min-height: 64px; }
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 24px 0 0;
+    overflow: visible;
+    border: 0;
+    color: inherit;
+    background: transparent;
+  }
+  .site-menu::backdrop { background: hsl(var(--background)); }
   .site-nav { width: 100%; justify-content: space-between; gap: 16px; padding: 4px 12px; }
   .site-brand,
   .site-nav-toggle { position: relative; z-index: 2; }
@@ -438,9 +469,21 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
   .site-nav-toggle-line { display: block; width: 18px; height: 2px; border-radius: 999px; background: currentColor; transition: transform var(--motion-color) var(--motion-curve); }
   .site-nav[data-open] .site-nav-toggle-line:first-child { transform: translateY(4px) rotate(45deg); }
   .site-nav[data-open] .site-nav-toggle-line:last-child { transform: translateY(-4px) rotate(-45deg); }
-  .site-nav-links { position: fixed; inset: -8px -16px auto; height: 100dvh; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 104px 32px 32px; border: 1px solid hsl(var(--border)); background: hsl(var(--background) / .97); box-shadow: 0 24px 64px hsl(var(--foreground) / .16); backdrop-filter: blur(20px); opacity: 0; transform: translateY(-16px); visibility: hidden; transition: opacity var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve), visibility var(--motion-color) var(--motion-curve); }
-  .site-nav[data-open] .site-nav-links { opacity: 1; transform: translateY(0); visibility: visible; }
-  .site-nav-links a { min-height: 56px; padding: 0 4px; border-bottom: 1px solid hsl(var(--border)); font-family: var(--font-display); font-size: 1.875rem; font-weight: 600; line-height: 2.25rem; opacity: 0; transform: translateY(-8px); transition: color var(--motion-color) var(--motion-curve), opacity var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve); }
+  /* Scroll the links below the header so the close button stays clear of focus. */
+  .site-nav-links {
+    position: fixed;
+    inset: 76px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 28px 32px max(24px, env(safe-area-inset-bottom));
+    scroll-padding-block: 8px;
+    background: hsl(var(--background));
+    visibility: hidden;
+  }
+  .site-nav[data-open] .site-nav-links { visibility: visible; overflow-y: auto; overscroll-behavior: contain; }
+  .site-nav-links a { flex: none; min-height: 56px; padding: 0 4px; border-bottom: 1px solid hsl(var(--border)); font-family: var(--font-display); font-size: 1.875rem; font-weight: 600; line-height: 2.25rem; opacity: 0; transform: translateY(-8px); transition: color var(--motion-color) var(--motion-curve), opacity var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve); }
   .site-nav[data-open] .site-nav-links a { opacity: 1; transform: translateY(0); }
   .site-nav[data-open] .site-nav-links a:nth-child(2) { transition-delay: 40ms; }
   .site-nav[data-open] .site-nav-links a:nth-child(3) { transition-delay: 80ms; }
@@ -456,7 +499,15 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
   .site-nav:not([data-nav-ready]) .site-nav-links a {
     min-height: 44px; font: inherit; opacity: 1; transform: none; border: 0;
   }
-  .site-nav[data-open] .site-nav-links { overflow-y: auto; }
+  @starting-style {
+    .site-nav[data-open] .site-nav-links a { opacity: 0; transform: translateY(-8px); }
+    .site-nav[data-open] .site-nav-toggle-line { transform: none; }
+  }
+  .site-nav[data-open] .site-nav-links a:focus-visible { transition: none; }
+  @media (max-height: 390px) {
+    .site-nav-links { padding-block: 8px max(12px, env(safe-area-inset-bottom)); }
+    .site-nav-links a { min-height: 44px; font-size: 1.5rem; }
+  }
   body.site-navigation-open { overflow: hidden; }
   .site-footer { padding-top: 22px; }
   .site-footer-bottom { align-items: flex-start; }
@@ -530,7 +581,7 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
 .site-brand { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -.025em; }
 /* Keep navigation aligned; the homepage introduction already identifies the author. */
 .home-page .site-brand { visibility: hidden; pointer-events: none; }
-@media(max-width:767px) { .site-brand { font-size: 1.2rem; } .site-nav-links { inset: 0; } }
+@media(max-width:767px) { .site-brand { font-size: 1.2rem; } }
 
 /* Local scenic artwork sits behind the compact page introduction. */
 .site-main {position:relative;isolation:isolate;}

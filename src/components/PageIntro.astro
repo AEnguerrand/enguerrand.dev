@@ -12,11 +12,9 @@ interface Props {
 const { title, eyebrow, description, scene, still, class: className } = Astro.props;
 ---
 
-<header
-  class:list={["site-page-header page-intro", { "with-scene": scene, "long-title": title.length > 15 }, className]}
-  data-reveal
->
+<header class:list={["site-page-header page-intro", { "with-scene": scene }, className]} data-reveal>
   <div class="page-intro-copy">
+    <slot name="breadcrumb" />
     {eyebrow && <p class="site-eyebrow">{eyebrow}</p>}
     <h1 class="site-page-title">{title}</h1>
     {description && <p class="site-lead">{description}</p>}
@@ -30,10 +28,13 @@ const { title, eyebrow, description, scene, still, class: className } = Astro.pr
   }
   .with-scene {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-columns: minmax(0, 1fr) var(--scene-width);
     align-items: center;
-    gap: clamp(24px, 5vw, 64px);
-    padding-block: clamp(36px, 4.5vw, 56px) var(--section-inset);
+    column-gap: var(--scene-gap);
+    padding-top: var(--scene-inset);
+  }
+  .with-scene :global(.summer-scene) {
+    align-self: start;
   }
   .with-scene h1:first-child {
     margin-top: 0;
@@ -42,35 +43,20 @@ const { title, eyebrow, description, scene, still, class: className } = Astro.pr
     max-width: 50ch;
     text-wrap: pretty;
   }
-  @media (max-width: 690px) {
-    .with-scene {
-      grid-template-columns: minmax(0, 1fr) 37%;
-      gap: 0 14px;
-      padding-top: 32px;
-    }
+  @media (max-width: 850px) {
     .with-scene .page-intro-copy {
       display: contents;
     }
     .with-scene .page-intro-copy > :global(*) {
       grid-column: 1 / -1;
     }
-    .with-scene .page-intro-copy > :first-child {
+    .with-scene .page-intro-copy > :global(:first-child) {
       grid-column: 1;
       grid-row: 1;
     }
     .with-scene :global(.summer-scene) {
       grid-column: 2;
       grid-row: 1;
-    }
-    .with-scene.long-title:not(:has(.site-eyebrow)) {
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-    }
-    .with-scene.long-title:not(:has(.site-eyebrow)) :global(.summer-scene) {
-      width: min(68%, 240px);
-      align-self: flex-end;
-      margin-top: 10px;
     }
   }
   @media print {
