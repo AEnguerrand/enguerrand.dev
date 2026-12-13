@@ -75,35 +75,41 @@ import Flight from "../Flight.astro";
   <details class="view-guide">
     <summary>
       <Mountains size={22} weight="duotone" aria-hidden="true" />
-      <span>Grouse Mountain, BC</span>
+      <span>Grouse Mountain<span class="sr-only"> landmarks</span></span>
       <CaretDown size={14} aria-hidden="true" />
     </summary>
     <div class="guide-body">
-      <p>
-        Looking south and southwest from the <a
-          class="site-inline-link"
-          href="https://www.grousemountain.com/skyride">Red Skyride</a
-        > upper station. Distances are approximate, in a straight line.
-      </p>
-      <ol>
+      <ol aria-label="Landmarks and approximate distances from Grouse Mountain">
         {
           sights.map(({ name, km }, i) => (
             <li>
-              <b aria-hidden="true">{i + 1}</b> {name} <span>{km} km</span>
+              <b aria-hidden="true">{i + 1}</b> {name} <span>≈{km} km</span>
             </li>
           ))
         }
       </ol>
-      <p class="sources">
-        The painting enlarges the skyline and the tram. The cabins follow a shortened ride along the <a
-          href={`https://www.openstreetmap.org/way/${data.way}`}>mapped route</a
-        >. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a
-          href="https://openfreemap.org/">OpenFreeMap</a
-        > © <a href="https://openmaptiles.org/">OpenMapTiles</a>.{" "}
-        <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain</a> includes data under the <a
-          href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a
-        >.
-      </p>
+      <details class="sources">
+        <summary>Credits <CaretDown size={14} aria-hidden="true" /></summary>
+        <p>
+          Illustrated <a href="https://www.grousemountain.com/skyride">Red Skyride</a> ·{" "}
+          <a href={`https://www.openstreetmap.org/way/${data.way}`}>Route</a> ©{" "}
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via{" "}
+          <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a
+          >.{" "}
+          <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain</a> includes data under the{" "}
+          <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.{
+            " "
+          }
+          <a
+            href="https://open-data-portal-metrovancouver.hub.arcgis.com/datasets/metrovancouver::north-vancouver-area-classified-lidar-2022"
+            >2022 LiDAR</a
+          >.{" "}
+          Contains information licensed under the{" "}
+          <a href="https://open-data-portal-metrovancouver.hub.arcgis.com/pages/Open%20Government%20Licence"
+            >Open Government Licence – Metro Vancouver</a
+          >.
+        </p>
+      </details>
     </div>
   </details>
 </section>
@@ -251,15 +257,18 @@ import Flight from "../Flight.astro";
   .intro:has(input:checked) .forest {
     --ride-state: paused;
   }
-  .intro:not(:has([data-motion-ready])) + .view-guide summary {
+  .intro:not(:has([data-motion-ready])) + .view-guide > summary {
     right: 0;
     max-width: 100%;
   }
   .ride-switch,
   summary {
     align-items: center;
-    justify-content: center;
     cursor: pointer;
+  }
+  .ride-switch,
+  .view-guide > summary {
+    justify-content: center;
     color: hsl(var(--foreground));
     border-radius: 999px;
     background: hsl(var(--card) / 0.92);
@@ -286,16 +295,18 @@ import Flight from "../Flight.astro";
   summary {
     display: flex;
     position: absolute;
+    min-height: 40px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    list-style: none;
+  }
+  .view-guide > summary {
     right: 48px;
     top: -44px;
-    min-height: 40px;
     width: fit-content;
     max-width: calc(100% - 48px);
     padding: 6px 14px;
     gap: 8px;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    list-style: none;
   }
   summary::-webkit-details-marker {
     display: none;
@@ -312,24 +323,26 @@ import Flight from "../Flight.astro";
   }
   .ride-switch:hover,
   summary:hover,
-  details[open] summary {
+  details[open] > summary {
     background: var(--paper);
     color: hsl(var(--primary-emphasis));
   }
-  details[open] summary :global(svg:last-child) {
+  details[open] > summary :global(svg:last-child) {
     transform: rotate(180deg);
   }
   .guide-body {
-    padding: 24px 0;
+    position: relative;
+    padding-block: 8px;
     border-bottom: 1px solid hsl(var(--border));
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
   .guide-body ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 32px;
-    margin-block: 16px;
+    min-height: 40px;
+    margin-right: 5.5rem;
+    gap: 6px clamp(1rem, 3vw, 2.5rem);
   }
   .guide-body li {
     display: flex;
@@ -337,12 +350,32 @@ import Flight from "../Flight.astro";
     gap: 8px;
     font-weight: 500;
   }
+  .guide-body li b {
+    flex-shrink: 0;
+    width: 23px;
+    height: 23px;
+    font-size: 0.75rem;
+    border: 0;
+  }
+  .guide-body li span {
+    white-space: nowrap;
+  }
   .guide-body li span,
   .sources {
     color: hsl(var(--muted-foreground));
     font-size: 0.8125rem;
   }
-  .sources a {
+  .sources summary {
+    top: 8px;
+    right: 0;
+    gap: 4px;
+    color: hsl(var(--primary-emphasis));
+  }
+  .sources p {
+    padding-block: 6px;
+  }
+  .sources a,
+  .sources summary:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -392,15 +425,27 @@ import Flight from "../Flight.astro";
     border: 2px solid white;
     font-size: 0.875rem;
   }
-  .summer-hero:has([open]) .markers {
+  .summer-hero:has(.view-guide[open]) .markers {
     display: block;
   }
-  .summer-hero:has([open]) .lift {
-    visibility: hidden;
-    --ride-state: paused;
+  @media (max-width: 52rem) {
+    .guide-body ol {
+      display: grid;
+      width: fit-content;
+      margin-right: 0;
+    }
+    .guide-body li span {
+      margin-left: auto;
+    }
+    .sources summary {
+      min-height: 30px;
+    }
   }
-  .summer-hero:has([open]) .ride-switch {
-    visibility: hidden;
+  @media (max-width: 23rem) {
+    .sources summary {
+      position: static;
+      width: fit-content;
+    }
   }
   @media (min-width: 1550px) {
     picture::after {
@@ -481,7 +526,7 @@ import Flight from "../Flight.astro";
     .ride-switch {
       bottom: 0;
     }
-    summary {
+    .view-guide > summary {
       top: -40px;
     }
     .markers span:nth-child(2)::before {
@@ -495,7 +540,7 @@ import Flight from "../Flight.astro";
     .intro:has([data-motion-ready]) .ride-switch {
       display: none;
     }
-    summary {
+    .view-guide > summary {
       right: 0;
       max-width: 100%;
     }

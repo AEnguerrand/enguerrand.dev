@@ -107,6 +107,47 @@ export async function checkRadarHistory(page, origin, navigate) {
   return { crossTopicHistory: true, paginatedHistory: true, queryHistory: true, clear: true, states };
 }
 
+async function checkViewGuide(page, origin) {
+  await page.goto(origin, { waitUntil: "networkidle" });
+  const guide = page.locator(".view-guide > summary");
+  assert.equal(await guide.count(), 1, "Home has a landmark guide");
+  const toggle = page.getByRole("checkbox", { name: "Pause Skyride animation" });
+  const scene = page.locator(".lift");
+  const control = page.locator(".ride-switch");
+  await control.waitFor({ state: "visible" });
+  await toggle.press("Space");
+  assert.equal(await toggle.isChecked(), true);
+  // The compositor finishes the pending pause on the next animation frame.
+  await scene.evaluate(async node => {
+    await Promise.all(node.getAnimations({ subtree: true }).map(a => a.ready));
+  });
+  const bounds = await scene.boundingBox();
+  const button = await control.boundingBox();
+  const frames = () => scene.locator(".car").evaluateAll(cars =>
+    cars.map(car => getComputedStyle(car).transform));
+  const paused = await frames();
+  assert.equal(paused.length, 2);
+  await guide.press("Enter");
+  assert.equal(await page.locator(".markers b:visible").count(), 3);
+  assert.equal(await page.locator(".guide-body li:visible").count(), 3);
+  assert.equal(await page.locator(".sources p").isVisible(), false);
+  assert.equal(await scene.isVisible(), true, "Markers must not replace the mountain scene");
+  assert.equal(await control.isVisible(), true);
+  assert.deepEqual(await scene.boundingBox(), bounds);
+  assert.deepEqual(await control.boundingBox(), button);
+  assert.deepEqual(await frames(), paused, "Opening the guide must preserve the paused frame");
+  const credits = page.locator(".sources summary");
+  await credits.press("Enter");
+  assert.equal(await page.locator(".sources p").isVisible(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await credits.press("Enter");
+  await toggle.press("Space");
+  assert.equal(await toggle.isChecked(), false);
+  assert.equal(await scene.locator(".car").first().evaluate(car =>
+    getComputedStyle(car).animationPlayState), "running", "The ride can run with the guide open");
+  return { landmarks: 3, scene: bounds, pause: button };
+}
+
 // Follow real links: a direct page load cannot detect stale transition state.
 export async function captureRegressions(browser, origin, output, candidate) {
   const results = [];
@@ -117,6 +158,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
     ...[390, 1440].map(width => ({ name: `radar-history-${width}`, width, kind: "radar" })),
     ...[320, 390, 767].map(width => ({ name: `navigation-${width}`, width, kind: "navigation" })),
     { name: "navigation-motion-390", width: 390, kind: "navigation", motion: "no-preference" },
+    ...[390, 1440].map(width => ({ name: `view-guide-${width}`, width, kind: "guide", motion: "no-preference" })),
     ...[390, 1440].map(width => ({ name: `search-return-${width}`, width, kind: "search" })),
     ...[320, 390, 768, 916, 1440, 3440].map(width => ({ name: `talk-globe-${width}`, width, kind: "globe" })),
     { name: "scenery-home-motion-3440", width: 3440, kind: "scenery", page: "home", motion: "no-preference" },
@@ -158,6 +200,8 @@ export async function captureRegressions(browser, origin, output, candidate) {
     try {
       if (test.kind === "text") {
         metrics = await checkTextScaling(page, origin);
+      } else if (test.kind === "guide") {
+        metrics = await checkViewGuide(page, origin);
       } else if (test.kind === "video") {
         metrics = await checkVideoActivation(page, origin, navigate);
       } else if (test.kind === "fonts") {

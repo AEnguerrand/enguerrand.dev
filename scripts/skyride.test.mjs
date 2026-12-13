@@ -29,17 +29,59 @@ test("The view guide follows the Vancouver skyline from Grouse Mountain", () => 
 
 const numbers = (s) => s.match(/-?[\d.]+/g).map(Number);
 
+// Distances from the upper terminal, in metres. Check the two saddles
+// and independent intermediate returns from the 2022 survey.
+test("Both lanes follow the measured grades and the lower tower's downhill lean", () => {
+  const focal = 1600 / ((136 * Math.PI) / 180);
+  const samples = [
+    [68, 1093.56],
+    [84, 1090.5],
+    [94.5, 1084.8],
+    [306, 945.5],
+    [509, 824.0],
+    [582, 783.4],
+    [695.5, 722.5],
+    [892, 589.3],
+    [1069, 480.0],
+    [1234, 385.9],
+  ];
+  for (const { path, side } of model.tracks) {
+    const [start, ...parts] = path.split("Q").map(numbers);
+    for (const [downhill, height] of samples) {
+      const depth = downhill - 30;
+      const x = model.axis + (side * focal * 4.8) / depth;
+      const index = parts.findIndex(([, , end]) => side * (end - x) >= -0.00001);
+      assert.ok(index >= 0);
+      const [x0, y0] = index ? parts[index - 1].slice(-2) : start;
+      const [, cy, x1, y1] = parts[index];
+      const u = (x - x0) / (x1 - x0);
+      const y = (1 - u) ** 2 * y0 + 2 * u * (1 - u) * cy + u ** 2 * y1;
+      const elevation = 1096.7 - depth * Math.tan((y - 169) / focal);
+      assert.ok(Math.abs(elevation - height) < 1.5, `Cable at ${downhill} m is at ${elevation} m`);
+    }
+  }
+  const [lower, upper] = model.towers;
+  assert.ok(Math.abs(30 + (focal * 4.8) / lower.radius - 695.5) < 0.1);
+  assert.ok(Math.abs(30 + (focal * 4.8) / upper.radius - 84) < 0.1);
+  assert.ok(lower.y > model.ridge && upper.y < model.ridge);
+});
+
 test("Both cabins run on the drawn cables, from one station over two supports to the other", () => {
   assert.equal(model.tracks.length, 2);
   assert.equal(model.towers.length, 2);
   for (const { path, extension, pose, side } of model.tracks) {
     const [first, ...curves] = path.split("Q").map(numbers);
-    assert.equal(curves.length, 3);
+    const supports = curves.filter(([, , x, y]) =>
+      model.towers.some(
+        (tower) => Math.abs(x - tower.x - side * tower.radius) < 0.001 && Math.abs(y - tower.y) < 0.001
+      )
+    );
+    assert.equal(supports.length, 2, "The three spans must join at both saddles");
     // Beyond the upper stop the rope must continue along the same tangent.
     const [cx, cy, x, y] = curves.at(-1);
     const [endX, endY] = numbers(extension);
     assert.equal(endY, 0);
-    assert.ok(endX > 0 && endX < 1600 && side * (endX - x) > 0);
+    assert.ok(endX > 0 && endX < model.drawingWidth && side * (endX - x) > 0);
     assert.ok(Math.abs((endY - y) / (endX - x) - (y - cy) / (x - cx)) < 0.001);
     let previous = -Infinity;
     let previousScale = 0;
@@ -79,16 +121,15 @@ test("The static scene and the first animated frame agree", () => {
 
 test("The station faces southwest with both ropes seated on the same two crossarms", () => {
   const bearing = 116.5 + (model.axis * 136) / 1600;
-  assert.ok(Math.abs(bearing - 234.16) < 0.02);
+  assert.ok(Math.abs(bearing - 234.24) < 0.02);
   assert.ok(model.axis > model.sights.at(-1).x * 16);
   assert.deepEqual(
     model.tracks.map((track) => track.side),
     [1, -1]
   );
   for (const track of model.tracks) {
-    const spans = track.path.split("Q").slice(1).map(numbers);
-    for (const [i, tower] of model.towers.entries()) {
-      const [x, y] = spans[i].slice(-2);
+    for (const tower of model.towers) {
+      const [x, y] = numbers(track.pose(tower.fraction).car);
       assert.ok(Math.abs(x - tower.x - tower.radius * track.side) < 0.001);
       assert.ok(Math.abs(y - tower.y) < 0.001);
     }

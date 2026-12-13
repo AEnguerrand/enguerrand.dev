@@ -22,27 +22,51 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFT
 
 ## Red Skyride and Vancouver
 
-`skyride.json` records the four nodes of the [Red Skyride](https://www.openstreetmap.org/way/456237945), in order from the valley to the upper terminal. The second and third nodes are the supports. Coordinates are in degrees. The route data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and available under the Open Database License (ODbL) 1.0.
+The Home illustration looks southwest along the [Red Skyride](https://www.grousemountain.com/skyride). It shows two cars on one reversible tramway. The [resort's 2024 filming guide, page 6](https://files.grousemountain.com/Web/Filming%20Brochure%202024-compressed.pdf#page=6) lists the separate gondola with 14 towers.
 
-`ground` is an estimate of the terrain height in metres. It does not give the height of a cabin or the cable. To check it, sample [Mapzen terrain tile 12/647/1400](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/647/1400.png) at each node. Decode the [Terrarium RGB values](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium) with `256 × R + G + B / 256 − 32768`, interpolate between adjacent pixel centres in Web Mercator and round to the nearest metre. [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) contain information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). See the [terrain data credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+### Route and heights
 
-The first map layout used the area between 123° and 248° from a point near the upper terminal. The source layers were shoreline, land cover and roads at zoom 11, downtown building footprints and display heights at zoom 14, and terrain at zoom 12. Map source, retrieved in December 2026, was [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright).
+`skyride.json` stores the four [OpenStreetMap nodes](https://www.openstreetmap.org/way/456237945) in order from the valley to the upper station. The node coordinates locate the stations and tower bases. The cable rests on a curved support called a saddle at the top of each tower. `downhill` is the horizontal distance along the line to the **cable** position, measured from the upper station. The lower tower leans downhill.
 
-The summer panorama covers 116.5° to 252.5° clockwise from north. `src/lib/skyride.ts` measures the bearings and horizontal distances from the mapped upper terminal. Both supports are on the same line of sight, about 84 m and 681 m downhill. The small differences in bearing are from the mapped coordinates.
+| Point | Mapped position downhill | Ground near node | Cable position downhill | Cable elevation |
+| --- | ---: | ---: | ---: | ---: |
+| Upper station | 0 m | 1,090 m | 0 m | 1,105.1 m |
+| Upper tower | 84 m | 1,062 m | 84 m | 1,090.5 m |
+| Lower tower | 682 m | 668 m | 695.5 m | 722.5 m |
+| Valley station | 1,386 m | 292 m | 1,386.3 m | 305.5 m |
 
-| Point | Bearing | Horizontal distance |
+These are estimates from [Metro Vancouver, North Vancouver Area Classified LiDAR 2022](https://open-data-portal-metrovancouver.hub.arcgis.com/datasets/metrovancouver::north-vancouver-area-classified-lidar-2022) ([catalogue and survey metadata](https://data.urbandatacentre.ca/catalogue/metro-vancouver-open-data-portal-bc462d-north-vancouver-area-classified-lidar-2022)). To check the estimates:
+
+1. Use the LAS tiles `493500_5469000`, `492000_5469000` and `492000_5467500`. The survey uses NAD83(CSRS) UTM zone 10N (EPSG:3157) and the CGVD28GVRD2018 vertical datum.
+2. Project each point onto the horizontal line between the station nodes. For `ground`, average the 20 closest class 2 returns to each node and round to metres. The upper station roof hides the ground, so the nearest ground samples are about 10 m away.
+3. Inspect the two rows of high returns about 9.6 m apart across the line. The upper saddle bends between about 79 m and 94.5 m downhill. The lower saddle sits about 14 m beyond its mapped base. Use the rope traces next to the stations to estimate the cable height under each roof.
+4. Fit the long spans to the sparse returns near the ropes. Some isolated points are classified as noise. They are useful only where they agree with the line and the surrounding profile. `scripts/skyride.test.mjs` checks ten profile samples, including the supports, against both drawn ropes. The sag estimates vary with the assumed load and are approximate.
+
+The three spans descend at average angles of about 10°, 31° and 31°. The model follows about 1,607 m of inclined cable with a drop of about 800 m. The [BC ski lift archive](https://skiingbcarchive.skimap.org/pages/lifts-6152) lists 1,615 m and 801 m for the Red Skyride.
+
+### View and motion
+
+The panorama covers 116.5° to 252.5° clockwise from north. At the upper station, the adjacent building and trees interrupt the downtown view at platform height. The painting uses a **virtual viewpoint** 30 m downhill between the tracks, at 1,096.7 m elevation. This is about 13 m above the local ground. It does not represent a public viewing platform.
+
+| Direction | Bearing | Horizontal distance |
 | --- | ---: | ---: |
-| Downtown Vancouver | 195.71° | 10.82 km |
-| Stanley Park | 206.77° | 9.74 km |
-| Lions Gate Bridge | 209.66° | 8.28 km |
-| Skyride valley terminal | 234.16° | 1.38 km |
+| Downtown Vancouver | 195.67° | 10.80 km |
+| Stanley Park | 206.78° | 9.72 km |
+| Lions Gate Bridge | 209.66° | 8.26 km |
+| Valley station | 234.24° | 1.36 km |
 
-The build sets each marker's horizontal position from its bearing. The marker heights match the painting. The guide rounds distances to the nearest kilometre. The panorama, pins and tram share one crop. The view enlarges the skyline and cabins. The trees, ships and individual buildings are artistic details.
+The landmark directions clear the main obstructions in the 2022 survey near the station. Individual trees, buildings and later construction can change the view. At 95 m downhill, the sightline to the lower saddle is about 1,060 m high. Surface returns in the corridor reach about 1,064 m. The upper tower and foreground trees hide the lower tower and the valley station. Bare ground alone would not hide the lower saddle from this height.
 
-The model keeps both supports on the route. Only the upper tower is visible from this viewpoint. With an eye height of 1,098 m and an assumed lower saddle height of 715 m, the line of sight to the lower saddle crosses the upper tower at about 1,051 m. The estimated ground there is 1,066 m. The forested ridge therefore hides the lower tower and the valley station in the illustration.
+`src/lib/skyride.ts` uses the bearings for horizontal placement. The painting sets the marker heights. The skyline and cabins are enlarged. The guide rounds distances to the nearest kilometre and adds the markers over the same scene.
 
-The two cabins move in opposite directions. Each takes 90 seconds to travel one way. The model eases each cabin into the station and matches its apparent speed on both sides of the upper tower. A 40 m perspective offset keeps the near cabin in view. The ropes converge toward the valley with a minimum separation for small screens. Cable heights, sag, cabin size and timing are illustration choices. The animation does not show live positions.
+The two cars travel opposite ways. The model fits the approach to the upper station into the visible rope starting 24 m in front of the viewer. The 90-second leg eases at each end and compresses travel behind the trees. The resort lists a maximum speed of 8 m/s, so a real trip takes longer. The illustration does not track live operations.
 
-The cabin illustration uses the [installation photos by Doppelmayr Canada](https://dailyhive.com/vancouver/grouse-mountain-red-skyride-cabin-replacement-installation) as a reference for the three main end windows and the smaller panes above them.
+See the [upper station photos](https://www.rexby.com/Sebpic/ttd/outdoor-adventure-and-beauty-at-grouse-mountain), the [2026 cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and the [installation photos by Doppelmayr Canada](https://dailyhive.com/vancouver/grouse-mountain-red-skyride-cabin-replacement-installation) for the upper tower, the three end windows and the smaller panes above them. The illustrations are original. The site loads no external map or survey data in the browser.
 
-See the [resort's Red Skyride page](https://www.grousemountain.com/skyride), its [2026 cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and [views of the route from the upper station](https://www.rexby.com/Sebpic/ttd/outdoor-adventure-and-beauty-at-grouse-mountain). The illustrations are original. The site sends no visitor requests to maps, imagery providers or the resort.
+### Data credits
+
+Contains information licensed under the [Open Government Licence – Metro Vancouver](https://open-data-portal-metrovancouver.hub.arcgis.com/pages/Open%20Government%20Licence).
+
+The route is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The original panorama layout used shoreline, land cover and roads at zoom 11, downtown buildings at zoom 14 and terrain at zoom 12. Map source, December 2026, was [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/) with OpenStreetMap data.
+
+[Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) contain information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). See the [terrain data credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) and [Terrarium encoding](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium).

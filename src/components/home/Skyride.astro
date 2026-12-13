@@ -2,29 +2,22 @@
 import cabin from "@/assets/summer/skyride.webp";
 import treeline from "@/assets/summer/ridge.webp";
 import support from "@/assets/summer/support.webp";
-import { axis, cabinBox, towers, tracks, travel, tripSeconds } from "@/lib/skyride";
+import { axis, cabinBox, drawingWidth, ridge, towers, tracks, travel, tripSeconds } from "@/lib/skyride";
 
 // The upper tower's cable saddles are 210 pixels either side of (561, 178)
 // in the 1122 × 1402 illustration. Keep its footings and trees on that same plane.
 const tower = towers[1];
-const towerScale = tower.radius / 210;
-const crossarm = tower.y + 380 * towerScale;
-const ridge = tower.y + 990 * towerScale;
+const towerWidth = tower.radius / 210;
+const towerHeight = (tower.foot - tower.y) / 990;
+const crossarm = tower.y + 380 * towerHeight;
+const forestWidth = 600;
 ---
 
 <link rel="stylesheet" data-motion-href="/styles/skyride.css" />
-<img
-  class="treeline"
-  src={treeline.src}
-  width={treeline.width}
-  height={treeline.height}
-  alt=""
-  style={{ left: tower.x / 16 + "%", top: (ridge - 75) / 6.2 + "%" }}
-/>
 <svg
-  viewBox="0 0 1600 620"
+  viewBox={`0 0 ${drawingWidth} 620`}
   class="skyride"
-  style={{ "--trip": tripSeconds + "s" }}
+  style={{ "--trip": tripSeconds + "s", width: drawingWidth / 16 + "%" }}
   aria-hidden="true"
   focusable="false"
 >
@@ -48,14 +41,18 @@ const ridge = tower.y + 990 * towerScale;
     </linearGradient>
     <mask id="ridge-sides"><rect width="1122" height="1402" fill="url(#forest-edges)"></rect></mask>
     <mask id="ridge-base"><rect width="1122" height="1402" fill="url(#forest-floor)"></rect></mask>
-    <g id="pylon" transform={`translate(${tower.x} ${tower.y}) scale(${towerScale}) translate(-561 -178)`}>
+    <mask id="tree-edges"><rect width={forestWidth} height="200" fill="url(#forest-edges)"></rect></mask>
+    <g
+      id="pylon"
+      transform={`translate(${tower.x} ${tower.y}) scale(${towerWidth} ${towerHeight}) translate(-561 -178)`}
+    >
       <g mask="url(#ridge-sides)">
         <image href={support.src} width="1122" height="1402" mask="url(#ridge-base)" />
       </g>
     </g>
     <clipPath id="gantry"><rect width="1600" height={crossarm}></rect></clipPath>
     <clipPath id="foreground"><rect y={crossarm} width="1600" height={620 - crossarm}></rect></clipPath>
-    <clipPath id="above-ridge"><rect width="1600" height={ridge}></rect></clipPath>
+    <clipPath id="above-ridge"><rect width={drawingWidth} height={ridge}></rect></clipPath>
     {
       /* Let the moving view show through the glass above the passengers.
         Trace only the six end panes in the 472 × 378 cabin illustration. */
@@ -138,26 +135,16 @@ const ridge = tower.y + 990 * towerScale;
     }
   </g>
   {/* The cabin passes in front of the crossarm, then behind the legs and treetops. */}
+  <g transform={`translate(${tower.x - 370} ${ridge - 94})`} mask="url(#tree-edges)">
+    <image href={treeline.src} width={forestWidth} height="200" />
+  </g>
   <use href="#pylon" clip-path="url(#foreground)"></use>
 </svg>
 <style>
-  /* Extend the forest out to the hillside even when the tram has reached its maximum size. */
-  .treeline {
-    position: absolute;
-    width: max(35%, 19vw);
-    max-width: none;
-    height: 35%;
-    transform: translateX(-61%);
-    mask-image:
-      linear-gradient(to right, transparent, black 24%, black 76%, transparent),
-      linear-gradient(black 70%, transparent);
-    mask-composite: intersect;
-  }
   .skyride {
     display: block;
     position: absolute;
     inset: 0;
-    width: 100%;
     height: 100%;
     /* Fade to sky and forest at the same edges as the landscape. */
     mask-image: linear-gradient(transparent, black 9%, black 91%, transparent);
