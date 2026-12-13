@@ -56,6 +56,24 @@ const ridge = tower.y + 990 * towerScale;
     <clipPath id="gantry"><rect width="1600" height={crossarm}></rect></clipPath>
     <clipPath id="foreground"><rect y={crossarm} width="1600" height={620 - crossarm}></rect></clipPath>
     <clipPath id="above-ridge"><rect width="1600" height={ridge}></rect></clipPath>
+    {
+      /* Let the moving view show through the glass above the passengers.
+        Trace only the six end panes in the 472 × 378 cabin illustration. */
+    }
+    <linearGradient id="window-tint" x2="0" y2="1">
+      <stop stop-color="#bbb"></stop>
+      <stop offset=".45" stop-color="#eee"></stop>
+      <stop offset=".74" stop-color="white"></stop>
+    </linearGradient>
+    <mask id="cabin-windows" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="white"></rect>
+      <g transform={`scale(${1 / 472} ${1 / 378})`}>
+        <path fill="#ccc" d="M113 138H209V165H106Z M218 138H313V165H218Z M323 138H415L424 165H323Z"></path>
+        <path
+          fill="url(#window-tint)"
+          d="M106 176H209V297H105Q99 232 106 176 M218 176H314V297H218Z M324 176H425Q430 232 425 297H324Z"></path>
+      </g>
+    </mask>
     <g id="roller-bank" stroke="#203444">
       <path d="M-24 -2H24L19 5H-19Z" fill="url(#steel)" stroke-width="1.8"></path>
       {
@@ -67,12 +85,13 @@ const ridge = tower.y + 990 * towerScale;
       <path d="M-19 -6H19" stroke="#e3e6e1" stroke-width="1.2"></path>
     </g>
     <g id="tram-body">
-      <image href={cabin.src} {...cabinBox} />
+      <image href={cabin.src} {...cabinBox} mask="url(#cabin-windows)" />
       <g fill="url(#steel)" stroke="#324759" stroke-width="1.6" stroke-linejoin="round">
         <path d="M-5 2L6 -6L18 12V67Q18 80 11 89L-9 115H-24L-1 82Q5 74 5 66V17Z"></path>
         <path d="M5 18H17M11 20V67Q11 78 5 86L-17 114" fill="none" stroke="#f5f3ec"></path>
         <path d="M-4 0L-14 4V22L5 20M-14 12L3 10M0 3V20" fill="none"></path>
-        <path d="M-35 136V119H22V143M-22 144V127H31V148" fill="none" stroke-width="4"></path>
+        <path d="M-35 141V119H22V145M-22 149V127H31V153" fill="none" stroke-width="4"></path>
+        <path d="M-39 141H-31M18 145H26M-26 149H-18M27 153H35" fill="none" stroke-width="2.5"></path>
         <path d="M-37 115L17 114L32 123H-22Z"></path>
         <path d="M-23 123H32V129H-23Z"></path>
         <path d="M-23 115L-9 96L-1 116Z" fill="#536a7e"></path>

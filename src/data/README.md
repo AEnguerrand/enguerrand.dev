@@ -43,4 +43,6 @@ The model keeps both supports on the route. Only the upper tower is visible from
 
 The two cabins move in opposite directions. Each takes 90 seconds to travel one way. The model eases each cabin into the station and matches its apparent speed on both sides of the upper tower. A 40 m perspective offset keeps the near cabin in view. The ropes converge toward the valley with a minimum separation for small screens. Cable heights, sag, cabin size and timing are illustration choices. The animation does not show live positions.
 
+The cabin illustration uses the [installation photos by Doppelmayr Canada](https://dailyhive.com/vancouver/grouse-mountain-red-skyride-cabin-replacement-installation) as a reference for the three main end windows and the smaller panes above them.
+
 See the [resort's Red Skyride page](https://www.grousemountain.com/skyride), its [2026 cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and [views of the route from the upper station](https://www.rexby.com/Sebpic/ttd/outdoor-adventure-and-beauty-at-grouse-mountain). The illustrations are original. The site sends no visitor requests to maps, imagery providers or the resort.
