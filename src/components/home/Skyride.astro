@@ -1,0 +1,143 @@
+---
+import cabin from "@/assets/summer/skyride.webp";
+import { towers, tracks } from "@/lib/skyride";
+---
+
+<link rel="stylesheet" data-motion-href="/styles/skyride.css" />
+<svg viewBox="0 0 1600 620" class="skyride" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#415468"></stop>
+      <stop offset=".27" stop-color="#bdcdd4"></stop>
+      <stop offset=".45" stop-color="#fff8e6"></stop>
+      <stop offset=".74" stop-color="#8e9fac"></stop>
+      <stop offset="1" stop-color="#394859"></stop>
+    </linearGradient>
+    <linearGradient id="line">
+      <stop stop-color="#0c303e" stop-opacity=".2"></stop>
+      <stop offset=".32" stop-color="#192f45" stop-opacity=".7"></stop>
+      <stop offset="1" stop-color="#102840"></stop>
+    </linearGradient>
+    <linearGradient id="tower-fade" x2="0" y2="1">
+      <stop offset=".55" stop-color="white"></stop>
+      <stop offset="1" stop-color="white" stop-opacity="0"></stop>
+    </linearGradient>
+    <mask id="foothills">
+      <rect x="-100" y="-50" width="200" height="300" fill="url(#tower-fade)"></rect>
+    </mask>
+
+    <g id="pylon" fill="none" stroke="#304758" stroke-linejoin="round" mask="url(#foothills)">
+      <path d="M-29 239 -6 56 -33 -13 34 13 6 56 29 239 M-6 56H6 M-27 3 26 23 M-16 30 17 42" stroke-width="4"
+      ></path>
+      <path d="M-29 239 -7 56 -34 -13 M-33 -15 34 11 M6 56 28 239" stroke="#d3dddf" stroke-width="1.65"></path>
+      <path
+        d="M-32 -12 15 39 -6 56 28 231 M33 12 -17 30 6 56 -28 231 M-32 -13 -24 -28 38 -4 32 13 M-19 -24 -4 -1 8 -14 30 10"
+        stroke-width="1.6"></path>
+      <path d="M0 53V227 M-10 91H10 M-12 112H12 M-16 142H16 M-21 181H21" stroke-width="2"></path>
+      <path
+        d="M-7 55 9 72 -10 90 13 112 -17 142 22 181 -26 222 M7 55 -9 72 10 90 -13 112 17 142 -22 181 26 222"
+        stroke-width="1.8"></path>
+      <path d="M-5 55 -7 73 9 91 -12 112 16 142 -21 181 25 222" stroke="#fff5d6" stroke-width="1"></path>
+      <path d="m-46 -3 26 -20 M20 23 47 2" stroke-width="5"></path>
+    </g>
+
+    <g id="roller-bank" stroke="#243649">
+      <path d="M-47 -3H47L34 4H-34Z" fill="url(#steel)" stroke-width="2"></path>
+      {
+        [-40, -30, -18, -8, 8, 18, 30, 40].map((cx) => (
+          <circle cx={cx} cy="-4" r="4.3" fill="#899fa9" stroke-width="2.5" />
+        ))
+      }
+      <path d="M-34 -9H34L13 3H-13Z" fill="url(#steel)" stroke-width="1.5"></path>
+      <path d="M-30 -10H30" stroke="#e7eef0" stroke-width="2"></path>
+    </g>
+
+    <g id="tram-body">
+      <g fill="url(#steel)" stroke="#293e54" stroke-width="1.8">
+        <path d="M-8 -5H8V47Q8 68 21 79L7 86Q-8 70 -8 48Z"></path>
+        <path d="M-8 4 -18 8V32L-8 35 M-17 12H-8M-17 19H-8M-17 26H-8" fill="none"></path>
+        <path d="M2 76 20 74 54 96 48 101 14 90 -27 103 -37 100Z" fill="#ab2d26"></path>
+        <path d="M-36 98 -36 110 M49 93V105" stroke-width="5"></path>
+        <path d="M8 76 20 75 36 86" stroke="#efb357" fill="none"></path>
+        <circle r="7" fill="#7f909b"></circle>
+        <circle r="3" fill="#fdf1d4"></circle>
+      </g>
+      <image href={cabin.src} x="-110" y="88" width="220" height="98" />
+    </g>
+  </defs>
+
+  {/* The upper saddle is above the frame. Its coordinates still set the cable slope. */}
+  {
+    towers
+      .filter((tower) => tower.y > 0)
+      .map(({ x, y, scale }) => (
+        <use href="#pylon" transform={`translate(${x} ${y}) scale(${scale})`} opacity=".8" />
+      ))
+  }
+  {
+    tracks.map(({ path }) => (
+      <g fill="none" stroke="url(#line)">
+        <path d={path} stroke-width="2.4" />
+        <path d={path} transform="translate(0 4)" stroke-width="1.25" />
+        <path d={path} transform="translate(0 -5)" stroke-width=".85" />
+      </g>
+    ))
+  }
+  {
+    tracks.map(({ pose }, lane) => {
+      const still = pose(lane ? 2 / 9 : 7 / 9);
+      return (
+        <g class:list={["track", { "track-front": lane === 1 }]}>
+          <g class="car" style={{ transform: still.car, animationName: `skyride-car-${lane}` }}>
+            <use class="hanger" href="#tram-body" />
+            <g class="wheels" style={{ transform: still.wheels, animationName: `skyride-wheels-${lane}` }}>
+              <use href="#roller-bank" />
+            </g>
+          </g>
+        </g>
+      );
+    })
+  }
+</svg>
+<style>
+  .skyride {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .car,
+  .wheels {
+    animation-duration: 36s;
+    animation-delay: -9s;
+    animation-timing-function: linear;
+    animation-direction: alternate-reverse;
+    animation-iteration-count: infinite;
+    animation-play-state: var(--ride-state, paused);
+  }
+  .track-front :is(.car, .wheels) {
+    animation-direction: alternate;
+  }
+  .hanger {
+    animation: balance 5.6s ease-in-out infinite alternate;
+    animation-play-state: var(--ride-state, paused);
+  }
+  @keyframes balance {
+    from {
+      transform: rotate(-0.55deg);
+    }
+    to {
+      transform: rotate(0.55deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .car,
+    .wheels,
+    .hanger {
+      animation: none !important;
+    }
+  }
+</style>

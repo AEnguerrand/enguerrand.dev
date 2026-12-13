@@ -1,0 +1,80 @@
+---
+interface Props {
+  delay?: number;
+}
+const { delay = 0 } = Astro.props;
+---
+
+<svg class="flight" viewBox="0 0 200 80" aria-hidden="true" focusable="false" style={{ "--delay": delay + "s" }}>
+  {
+    [
+      [100, 22, 1],
+      [143, 50, 0.75],
+      [58, 31, 0.58],
+    ].map(([x, y, s], i) => (
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <g class="wings" style={{ animationDelay: -0.51 * i + "s" }}>
+          <path d="M-19 -8Q-10 -13 0 -3Q8 -14 19 -9Q8 -9 0 1Q-9 -8 -19 -8Z" fill="#1b4764" />
+          <path d="M-18 -8Q-9 -12 0 -2Q10 -13 18 -9" fill="none" stroke="#f5fffb" stroke-width="1.6" />
+        </g>
+      </g>
+    ))
+  }
+</svg>
+<style>
+  .flight {
+    position: absolute;
+    width: var(--birds-width, 22%);
+    left: var(--birds-left, 20%);
+    top: var(--birds-top, 13%);
+    overflow: visible;
+    pointer-events: none;
+    animation: across 23s linear var(--delay) infinite both;
+    animation-play-state: var(--scene-state, paused);
+  }
+  .wings {
+    transform-origin: 0 0;
+    animation: soar 3.8s ease-in-out infinite;
+    animation-play-state: var(--scene-state, paused);
+  }
+  @keyframes across {
+    0% {
+      opacity: 0;
+      transform: translate(-55%, 42%) scale(0.7);
+    }
+    7% {
+      opacity: 0.84;
+    }
+    50% {
+      opacity: 0.94;
+      transform: translate(40%, -22%) scale(0.93);
+    }
+    82% {
+      opacity: 0.8;
+    }
+    95%,
+    100% {
+      opacity: 0;
+      transform: translate(185%, 25%) scale(0.64);
+    }
+  }
+  @keyframes soar {
+    0%,
+    30%,
+    55%,
+    78%,
+    100% {
+      transform: scaleY(0.72);
+    }
+    43%,
+    66% {
+      transform: scaleY(-0.5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flight,
+    .wings {
+      animation: none;
+    }
+  }
+</style>

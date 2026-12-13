@@ -13,6 +13,8 @@
     toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
     document.body.classList.toggle("site-navigation-open", open);
     links.inert = mobile.matches && !open;
+    // WebKit can leave focus on the body when the menu opens with a tap.
+    if (open) toggle.focus({ preventScroll: true });
     for (const element of document.querySelectorAll("main, .site-page > footer")) {
       element.inert = open;
     }
@@ -33,12 +35,12 @@
     if (event.key !== "Tab") return;
     const controls = Array.from(nav.querySelectorAll("a[href], button:not([disabled])"))
       .filter(node => node.getClientRects().length && getComputedStyle(node).visibility !== "hidden" && !node.closest("[inert]"));
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (document.activeElement === (event.shiftKey ? first : last)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    }
+    // Keep all links reachable when the browser skips links in its default tab order.
+    const current = controls.indexOf(document.activeElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const direction = event.shiftKey ? -1 : 1;
+    controls[(current + direction + controls.length) % controls.length].focus();
   });
   mobile.addEventListener("change", () => setOpen(false));
   document.addEventListener("astro:before-swap", () => setOpen(false));

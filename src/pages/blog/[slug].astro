@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import SummerScene from "@/components/SummerScene.astro";
 import { canonicalUrl, socialImagePath } from "@/lib/seo";
 import { formatPostDate, getPosts, isPublishedPost } from "@/lib/posts";
 
@@ -35,8 +36,9 @@ const structuredData = published ? {
 
 <BaseLayout noindex={!published} title={post.data.title} description={post.data.description} type="article" publishedTime={published ? `${publishDate}T00:00:00.000Z` : undefined} structuredData={structuredData}>
   <article class="blog-article">
-    <header class="site-page-header blog-post-header">
+    <header class="site-page-header blog-post-header article-intro">
       <a href="/blog/" class="site-back-link">← Back to blog</a>
+      <SummerScene scene="journal" />
       {!published && <p class="mb-3 text-sm font-semibold text-primary">Local preview · {post.data.draft ? "Draft" : "Scheduled"}</p>}
       {publishDate && <p class="site-page-meta"><time datetime={publishDate}>{formatPostDate(publishDate)}</time><span>· By Enguerrand Allamel</span></p>}
       <h1 class="site-page-title break-words">{post.data.title}</h1>
@@ -54,7 +56,6 @@ const structuredData = published ? {
 </BaseLayout>
 
 <style>
-  .blog-article {max-width:48rem;}
   .blog-post-header {border-bottom:1px solid hsl(var(--border));}
   .blog-post-header .site-page-title {max-width:26ch;line-height:1.2;}
   .blog-post-header .site-page-meta {margin-top:8px;margin-bottom:14px;}

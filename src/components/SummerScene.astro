@@ -1,0 +1,322 @@
+---
+import { Pause, Play } from "@phosphor-icons/react";
+import inlet from "@/assets/summer/inlet.webp";
+import journal from "@/assets/summer/journal.webp";
+import lookout from "@/assets/summer/lookout.webp";
+import meadow from "@/assets/summer/meadow.webp";
+import workshop from "@/assets/summer/workshop.webp";
+import paris from "@/assets/summer/paris.webp";
+import hongKong from "@/assets/summer/hk.webp";
+import saltLake from "@/assets/summer/salt-lake.webp";
+import Flight from "./Flight.astro";
+
+const paintings = {
+  inlet,
+  journal,
+  lookout,
+  meadow,
+  workshop,
+  paris,
+  "hong-kong": hongKong,
+  "salt-lake-city": saltLake,
+};
+export type Scene = keyof typeof paintings;
+interface Props {
+  scene: Scene;
+  still?: boolean;
+  lazy?: boolean;
+}
+const { scene, still = false, lazy = false } = Astro.props;
+const painting = paintings[scene];
+const sea = ["inlet", "lookout", "hong-kong"].includes(scene);
+const shore = scene === "journal" || scene === "workshop";
+const flowers = scene === "meadow" || scene === "salt-lake-city";
+const steam = scene === "journal" ? "translate(652 138)" : "translate(563 62)";
+---
+
+<div class:list={["summer-scene", scene]} data-motion-story={!still || undefined}>
+  <img
+    src={painting.src}
+    width={painting.width}
+    height={painting.height}
+    loading={lazy ? "lazy" : "eager"}
+    decoding="async"
+    alt=""
+  />
+  {
+    !still && (
+      <>
+        {!shore && <Flight delay={-6} />}
+        <svg class="details" viewBox="0 0 800 291" aria-hidden="true" focusable="false">
+          {sea && (
+            <g class="sail">
+              <path d="M-58 2Q-3 -2 53 0M-44 6H-13M12 5H34" stroke="#edfaf8" stroke-width="2.5" opacity=".82" />
+              <g class="hull">
+                <path d="M0 -61V-6" stroke="#264e62" stroke-width="2" />
+                <path
+                  d="M-2 -59Q-11 -27 -29 -15L-2 -12Z"
+                  fill={scene === "hong-kong" ? "#c82c23" : "#fff2d0"}
+                  stroke="#8b8077"
+                />
+                <path d="M3 -52Q20 -39 27 -13L3 -12Z" fill={scene === "hong-kong" ? "#f04419" : "white"} />
+                <path d="M-31 -10L37 -11L26 -1L-22 0Z" fill="#174964" stroke="#062e48" />
+                <path d="M-30 -9L35 -10" stroke="#f9f6de" stroke-width="4" />
+                <path d="M1 -61L-16 -58L1 -54Z" fill="#dc3015" />
+              </g>
+            </g>
+          )}
+          {scene === "lookout" && <circle class="lantern" cx="509" cy="80" r="8" fill="#fff8b5" />}
+          {shore && (
+            <g transform={steam} stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round">
+              {[0, 1, 2].map((i) => (
+                <path class="steam" style={{ animationDelay: -1.6 * i + "s" }} d="M0 -5 C-21 -25 20 -27 -2 -53" />
+              ))}
+            </g>
+          )}
+          {flowers ? (
+            <g class="butterfly">
+              <g class="flutter" fill="#ffb124" stroke="#5b241b" stroke-width="2">
+                <path d="M0 0C-42 -41 -31 2 -15 2C-22 16 -5 17 0 0ZM0 0C39 -42 31 4 14 2C23 18 4 13 0 0Z" />
+                <path d="M0 9V-8L-5 -14M0 -8L5 -14" fill="none" />
+              </g>
+            </g>
+          ) : (
+            <g transform={shore ? "translate(85 209)" : "translate(137 244)"} fill="white">
+              {[
+                [0, 0],
+                [66, 13],
+                [119, -4],
+                [92, 2],
+                [35, -6],
+                [14, 7],
+              ].map(([x, y], i) => (
+                <path
+                  class="glint"
+                  style={{ animationDelay: -i * 0.87 + "s" }}
+                  transform={`translate(${x} ${y})`}
+                  d="M-10 0L-1 -1L0 -6L1 -1L11 0L1 1L0 6L-1 1Z"
+                />
+              ))}
+            </g>
+          )}
+        </svg>
+        <label class="scene-control">
+          <input type="checkbox" aria-label="Pause illustration animation" />
+          <span>
+            <>
+              <Pause size={13} weight="fill" aria-hidden="true" />
+              <Play size={13} weight="fill" aria-hidden="true" />
+            </>
+          </span>
+        </label>
+      </>
+    )
+  }
+</div>
+<style>
+  .summer-scene {
+    position: relative;
+    width: 100%;
+    isolation: isolate;
+  }
+  .summer-scene[data-motion-active]:not(:has(input:checked)) {
+    --scene-state: running;
+  }
+  .summer-scene img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .details,
+  .scene-control,
+  .scene-control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .details {
+    overflow: visible;
+  }
+  .glint {
+    animation: glimmer 3.8s ease-in-out infinite;
+  }
+  .steam {
+    animation: waft 4.8s ease-out infinite;
+    opacity: 0;
+  }
+  .lantern {
+    animation: glimmer 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px #fff6c5);
+  }
+  .sail {
+    transform: translate(210px, 231px);
+    animation: cross 28s linear -9s infinite;
+  }
+  .lookout .sail {
+    animation-name: cove;
+    transform: translate(120px, 213px);
+  }
+  .hull {
+    animation: bob 2.7s ease-in-out infinite alternate;
+  }
+  .butterfly {
+    transform: translate(245px, 174px);
+    animation: drift 14s ease-in-out infinite;
+  }
+  .flutter {
+    animation: flap 0.34s ease-in-out alternate infinite;
+  }
+  .details :is(.glint, .steam, .lantern, .sail, .hull, .butterfly, .flutter) {
+    animation-play-state: var(--scene-state, paused);
+  }
+  @keyframes glimmer {
+    0%,
+    55%,
+    100% {
+      opacity: 0;
+    }
+    74% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 0.14;
+    }
+  }
+  @keyframes waft {
+    from {
+      transform: translateY(2px) scale(0.5);
+      opacity: 0;
+    }
+    33% {
+      opacity: 0.78;
+    }
+    to {
+      transform: translate(-18px, -54px) scale(1.1);
+      opacity: 0;
+    }
+  }
+  @keyframes cross {
+    from {
+      transform: translate(46px, 213px) scale(0.65);
+      opacity: 0;
+    }
+    8%,
+    82% {
+      opacity: 1;
+    }
+    98%,
+    100% {
+      transform: translate(520px, 244px) scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes cove {
+    from {
+      transform: translate(24px, 211px) scale(0.55);
+      opacity: 0;
+    }
+    10%,
+    79% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      transform: translate(301px, 240px) scale(0.83);
+      opacity: 0;
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(-1px) rotate(-3deg);
+    }
+    to {
+      transform: translateY(2px) rotate(2deg);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(230px, 165px) rotate(-19deg) scale(0.57);
+    }
+    24% {
+      transform: translate(143px, 133px) rotate(-8deg) scale(0.75);
+    }
+    42% {
+      transform: translate(220px, 94px) rotate(20deg) scale(0.65);
+    }
+    64% {
+      transform: translate(309px, 143px) rotate(-10deg) scale(0.55);
+    }
+    80% {
+      transform: translate(300px, 156px) rotate(-20deg) scale(0.56);
+    }
+  }
+  @keyframes flap {
+    0% {
+      transform: scaleX(0.14);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  .scene-control {
+    display: none;
+    cursor: pointer;
+  }
+  .scene-control input {
+    cursor: pointer;
+    opacity: 0;
+    margin: 0;
+  }
+  .scene-control span {
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    color: hsl(var(--primary-emphasis));
+    background: hsl(var(--card) / 0.94);
+    border-radius: 50%;
+    border: 1px solid hsl(var(--border));
+    opacity: 0;
+  }
+  .scene-control input:not(:checked) + span :global(svg:last-child),
+  .scene-control input:checked + span :global(svg:first-child) {
+    display: none;
+  }
+  .scene-control:hover span,
+  .scene-control input:is(:checked, :focus-visible) + span {
+    opacity: 1;
+  }
+  .scene-control input:focus-visible + span {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js body:not([data-motion="static"])) .scene-control {
+      display: block;
+    }
+  }
+  @media (hover: none) {
+    .scene-control span {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .details * {
+      animation: none;
+    }
+    .glint {
+      opacity: 0.38;
+    }
+  }
+  @media print {
+    .summer-scene {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,532 @@
+---
+import {
+  CaretDown,
+  EnvelopeSimple,
+  GithubLogo,
+  LinkedinLogo,
+  Mountains,
+  Pause,
+  Play,
+} from "@phosphor-icons/react";
+import wide from "@/assets/summer/grouse.webp";
+import small from "@/assets/summer/grouse-small.webp";
+import { sights } from "@/lib/skyride";
+import data from "@/data/skyride.json";
+import Skyride from "./Skyride.astro";
+import Flight from "../Flight.astro";
+---
+
+<section class="summer-hero" aria-label="Introduction" data-hero-motion>
+  <div class="intro">
+    <div class="copy" data-hero-item>
+      <h1>Hi, I'm <span class="home-name">Enguerrand.</span></h1>
+      <p class="mission">I build secure and reliable cloud platforms.</p>
+      <p class="role">
+        I'm a <a
+          class="site-inline-link"
+          href="/resume/"
+          aria-label="Senior Platform Security Engineer — read my resume">Senior Platform Security Engineer</a
+        > at Procurify, based in Vancouver. Here I share talks, notes, and side projects.
+      </p>
+      <div id="contact" class="home-contact" aria-label="Contact links">
+        <a class="site-action site-action-primary" href="mailto:hello@enguerrand.dev"
+          ><EnvelopeSimple size={20} aria-hidden="true" />hello@enguerrand.dev</a
+        >
+        <a class="social" href="https://github.com/AEnguerrand" aria-label="GitHub"
+          ><GithubLogo size={24} aria-hidden="true" /></a
+        >
+        <a class="social" href="https://www.linkedin.com/in/enguerrandallamel/" aria-label="LinkedIn"
+          ><LinkedinLogo size={24} aria-hidden="true" /></a
+        >
+      </div>
+    </div>
+    <div class="forest" data-motion-story>
+      <div class="painting">
+        <picture>
+          <source media="(max-width: 800px)" srcset={small.src} />
+          <img
+            src={wide.src}
+            width={wide.width}
+            height={wide.height}
+            alt="A summer view from Grouse Mountain across Burrard Inlet to downtown Vancouver, with the red Skyride above the forest."
+            fetchpriority="high"
+          />
+        </picture>
+        <div class="markers" aria-hidden="true">
+          {
+            sights.map(({ x, y }, i) => (
+              <span style={{ left: x + "%", top: y + "%" }}>
+                <b>{i + 1}</b>
+              </span>
+            ))
+          }
+        </div>
+        <div class="lift"><Flight delay={-8} /><Skyride /></div>
+      </div>
+    </div>
+    <label class="ride-switch">
+      <input type="checkbox" class="sr-only" aria-label="Pause Skyride animation" />
+      <Pause weight="fill" size={15} className="pause" aria-hidden="true" />
+      <Play weight="fill" size={15} className="play" aria-hidden="true" />
+    </label>
+  </div>
+  <details class="view-guide">
+    <summary>
+      <Mountains size={22} weight="duotone" aria-hidden="true" />
+      <span>Grouse Mountain, BC</span>
+      <CaretDown size={14} aria-hidden="true" />
+    </summary>
+    <div class="guide-body">
+      <p>
+        Looking south from the <a class="site-inline-link" href="https://www.grousemountain.com/skyride"
+          >Red Skyride</a
+        > upper station. Distances are approximate, in a straight line.
+      </p>
+      <ol>
+        {
+          sights.map(({ name, km }, i) => (
+            <li>
+              <b aria-hidden="true">{i + 1}</b> {name} <span>{km} km</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="sources">
+        The painting enlarges the skyline and brings the tram closer. The two cabins follow a shortened ride along
+        the <a href={`https://www.openstreetmap.org/way/${data.way}`}>mapped route</a>. Map data © <a
+          href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a
+        > via <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/"
+          >OpenMapTiles</a
+        >.{" "}
+        <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain</a> includes data under the <a
+          href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a
+        >.
+      </p>
+    </div>
+  </details>
+</section>
+<style>
+  .summer-hero {
+    position: relative;
+    isolation: isolate;
+    --paper: hsl(var(--background));
+  }
+  .intro {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(500px, 40vw, 560px);
+    padding-block: 52px 90px;
+  }
+  .copy {
+    position: relative;
+    width: min(45%, 29rem);
+    z-index: 1;
+  }
+  h1 {
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    line-height: 1.01;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+  .home-name {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .mission {
+    margin-top: 1.2rem;
+    font-size: clamp(1.24rem, 1.54vw, 1.45rem);
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .role {
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.58;
+    color: hsl(var(--muted-foreground));
+    text-wrap: pretty;
+    max-width: 44ch;
+  }
+  .home-contact {
+    gap: 6px;
+    margin-top: 22px;
+  }
+  .home-contact a {
+    min-height: 44px;
+  }
+  .home-contact .site-action {
+    margin-right: 8px;
+    padding-inline: 18px;
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.16);
+  }
+  .social {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    border-radius: var(--radius);
+    color: hsl(var(--foreground));
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .social:is(:hover, :focus-visible) {
+    color: hsl(var(--primary));
+    background: hsl(var(--card) / 0.8);
+  }
+  .forest {
+    mask-image: linear-gradient(transparent, black 9%, black 90%, transparent);
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: 100%;
+    max-height: 560px;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .painting {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    isolation: isolate;
+  }
+  picture,
+  .markers {
+    position: absolute;
+    inset: 0;
+  }
+  picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  picture {
+    mask-image: linear-gradient(to bottom, transparent, black 22%, black 81%, transparent 100%);
+  }
+  picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 36% 78% at calc(50% - 19rem) 36%,
+      var(--paper) 30%,
+      hsl(var(--background) / 0.96) 50%,
+      hsl(var(--background) / 0.82) 64%,
+      transparent 100%
+    );
+  }
+  .lift {
+    --scene-state: var(--ride-state, paused);
+    --birds-width: 9%;
+    --birds-left: 54%;
+    --birds-top: 18%;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .forest[data-motion-active] {
+    --ride-state: running;
+  }
+  .intro:has(input:checked) .forest {
+    --ride-state: paused;
+  }
+  .intro:not(:has([data-motion-ready])) + .view-guide summary {
+    right: 0;
+    max-width: 100%;
+  }
+  .ride-switch,
+  summary {
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: hsl(var(--foreground));
+    border-radius: 999px;
+    background: hsl(var(--card) / 0.92);
+    border: 1px solid hsl(var(--border) / 0.58);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .ride-switch {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+  }
+  .intro:has([data-motion-ready]) .ride-switch {
+    display: flex;
+  }
+  .ride-switch input:checked ~ :global(.pause),
+  .ride-switch input:not(:checked) ~ :global(.play) {
+    display: none;
+  }
+  summary {
+    display: flex;
+    position: absolute;
+    right: 48px;
+    top: -52px;
+    min-height: 40px;
+    width: fit-content;
+    max-width: calc(100% - 48px);
+    padding: 6px 14px;
+    gap: 8px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .view-guide {
+    position: relative;
+    z-index: 2;
+  }
+  .ride-switch:focus-within,
+  summary:focus-visible,
+  .social:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 4px;
+  }
+  .ride-switch:hover,
+  summary:hover,
+  details[open] summary {
+    background: var(--paper);
+    color: hsl(var(--primary-emphasis));
+  }
+  details[open] summary :global(svg:last-child) {
+    transform: rotate(180deg);
+  }
+  .guide-body {
+    padding: 24px 0;
+    border-bottom: 1px solid hsl(var(--border));
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .guide-body ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-block: 16px;
+  }
+  .guide-body li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .guide-body li span,
+  .sources {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+  }
+  .sources a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .markers {
+    display: none;
+    z-index: 2;
+  }
+  .markers span {
+    position: absolute;
+  }
+  .markers span::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    height: 46px;
+    background: white;
+    box-shadow: 0 0 3px #164665;
+  }
+  .markers span b {
+    position: absolute;
+    bottom: 40px;
+    left: -14px;
+    box-shadow: 0 2px 6px #16466566;
+  }
+  .markers span:nth-child(2)::before {
+    height: 94px;
+  }
+  .markers span:nth-child(2) b {
+    bottom: 88px;
+  }
+  .markers span:last-child::before {
+    height: 28px;
+  }
+  .markers span:last-child b {
+    bottom: 22px;
+  }
+  .summer-hero b {
+    display: grid;
+    place-items: center;
+    background: hsl(var(--primary));
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid white;
+    font-size: 0.875rem;
+  }
+  .summer-hero:has([open]) .markers {
+    display: block;
+  }
+  .summer-hero:has([open]) .lift {
+    visibility: hidden;
+    --ride-state: paused;
+  }
+  .summer-hero:has([open]) .ride-switch {
+    visibility: hidden;
+  }
+  @media (min-width: 1550px) {
+    picture,
+    .markers {
+      height: auto;
+      aspect-ratio: 2014/781;
+      top: 56%;
+      transform: translateY(-56%);
+    }
+    picture::after {
+      background: radial-gradient(
+        ellipse 610px 460px at calc(50% - 19rem) calc(56% - 96px),
+        var(--paper) 30%,
+        hsl(var(--background) / 0.96) 49%,
+        hsl(var(--background) / 0.82) 62%,
+        transparent 99%
+      );
+    }
+    .forest {
+      mask-image: linear-gradient(transparent, black 17%, black 76%, transparent);
+    }
+    .lift {
+      width: 1450px;
+      height: 562px;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+    }
+  }
+  @media (max-width: 1250px) {
+    picture::after {
+      background: radial-gradient(
+        ellipse 60% 76% at 8% 36%,
+        var(--paper) 30%,
+        hsl(var(--background) / 0.96) 55%,
+        hsl(var(--background) / 0.88) 70%,
+        transparent 95%
+      );
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1080px) {
+    .copy {
+      width: 48%;
+    }
+    .intro {
+      padding-block: 40px 86px;
+    }
+    .painting {
+      width: 118%;
+      left: -9%;
+      height: 87%;
+      top: 13%;
+    }
+    .lift {
+      right: 5%;
+    }
+    picture::after {
+      background: radial-gradient(
+        ellipse 52% 79% at 15% 40%,
+        var(--paper) 28%,
+        hsl(var(--background) / 0.93) 63%,
+        transparent 90%
+      );
+    }
+  }
+  @media (max-width: 767px) {
+    .summer-hero {
+      --landscape-height: clamp(244px, 54vw, 352px);
+    }
+    .intro {
+      min-height: auto;
+      display: block;
+      padding-block: 32px calc(var(--landscape-height) + 10px);
+    }
+    .copy {
+      width: 100%;
+      max-width: 32rem;
+    }
+    h1 {
+      font-size: clamp(2.45rem, 9.8vw, 3.35rem);
+    }
+    .home-name {
+      display: inline-block;
+    }
+    .mission {
+      font-size: 1.32rem;
+      margin-top: 16px;
+    }
+    .role {
+      font-size: 0.975rem;
+      margin-top: 10px;
+    }
+    .home-contact {
+      margin-top: 14px;
+      gap: 1px;
+    }
+    .home-contact .site-action {
+      padding-inline: 10px;
+      margin-right: 0;
+      gap: 6px;
+      font-size: 0.8125rem;
+    }
+    .forest {
+      height: var(--landscape-height);
+    }
+    .painting {
+      width: max(138%, 602px);
+      left: 50%;
+      transform: translateX(-62%);
+    }
+    picture::after {
+      display: none;
+    }
+    picture {
+      mask-image: linear-gradient(transparent, black 26%, black 75%, transparent 99%);
+    }
+    .lift {
+      width: 91%;
+      right: 8%;
+      bottom: 0;
+    }
+    .ride-switch {
+      bottom: 0;
+    }
+    summary {
+      top: -40px;
+    }
+    .markers span:nth-child(2)::before {
+      height: 68px;
+    }
+    .markers span:nth-child(2) b {
+      bottom: 62px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro:has([data-motion-ready]) .ride-switch {
+      display: none;
+    }
+    summary {
+      right: 0;
+      max-width: 100%;
+    }
+  }
+</style>
