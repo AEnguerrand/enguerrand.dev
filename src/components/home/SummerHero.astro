@@ -211,13 +211,16 @@ import Flight from "../Flight.astro";
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-      ellipse 36% 78% at calc(50% - 19rem) 36%,
-      var(--paper) 30%,
-      hsl(var(--background) / 0.96) 50%,
-      hsl(var(--background) / 0.82) 64%,
-      transparent 100%
+    /* Keep the page colour behind the type and let the trees show at the edges. */
+    background: linear-gradient(
+      102deg,
+      transparent calc(50% - 860px),
+      hsl(var(--background) / 0.86) calc(50% - 610px),
+      var(--paper) calc(50% - 470px) calc(50% - 106px),
+      hsl(var(--background) / 0.94) calc(50% - 35px),
+      transparent calc(50% + 142px)
     );
+    mask-image: linear-gradient(black 60%, rgb(0 0 0 / 84%) 73%, transparent 97%);
   }
   .lift {
     --scene-state: var(--ride-state, paused);
@@ -396,13 +399,7 @@ import Flight from "../Flight.astro";
       transform: translateY(-56%);
     }
     picture::after {
-      background: radial-gradient(
-        ellipse 610px 460px at calc(50% - 19rem) calc(56% - 96px),
-        var(--paper) 30%,
-        hsl(var(--background) / 0.96) 49%,
-        hsl(var(--background) / 0.82) 62%,
-        transparent 99%
-      );
+      mask-image: linear-gradient(black 56%, rgb(0 0 0 / 84%) calc(56% + 96px), transparent calc(56% + 228px));
     }
     .forest {
       mask-image: linear-gradient(transparent, black 17%, black 76%, transparent);
@@ -413,17 +410,6 @@ import Flight from "../Flight.astro";
       left: 50%;
       bottom: 0;
       transform: translateX(-50%);
-    }
-  }
-  @media (max-width: 1250px) {
-    picture::after {
-      background: radial-gradient(
-        ellipse 60% 76% at 8% 36%,
-        var(--paper) 30%,
-        hsl(var(--background) / 0.96) 55%,
-        hsl(var(--background) / 0.88) 70%,
-        transparent 95%
-      );
     }
   }
   @media (min-width: 768px) and (max-width: 1080px) {
@@ -443,12 +429,8 @@ import Flight from "../Flight.astro";
       right: 5%;
     }
     picture::after {
-      background: radial-gradient(
-        ellipse 52% 79% at 15% 40%,
-        var(--paper) 28%,
-        hsl(var(--background) / 0.93) 63%,
-        transparent 90%
-      );
+      background: linear-gradient(97deg, var(--paper) 38%, hsl(var(--background) / 0.92) 46%, transparent 58%);
+      mask-image: linear-gradient(black 63%, rgb(0 0 0 / 84%) 72%, transparent 96%);
     }
   }
   @media (max-width: 767px) {

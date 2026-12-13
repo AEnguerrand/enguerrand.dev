@@ -248,6 +248,11 @@
 .site-list-row:hover,
 .site-list-row:focus-within { background: hsl(var(--primary) / .035); }
 
+/* Share styles between directory rows to keep the static HTML compact. */
+.stars-topic-name { display: block; font-family: var(--font-display); @apply text-xl font-medium leading-snug; }
+.stars-topic-summary { @apply mt-1 block text-sm font-normal leading-relaxed text-muted-foreground; }
+.stars-topic-count { @apply shrink-0 text-xs tabular-nums text-muted-foreground; }
+
 /* Radar modules use the same open rows and spacing on landing and topic pages. */
 .radar-header { padding-bottom: var(--section-inset); }
 .radar-section + .radar-section { margin-top: var(--section-space); }
