@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dawn",
+    "name": "Harbour light",
+    "tone": "#e2f1fc",
+    "ink": "#225b93",
+    "tag": "Scenic",
+    "pitch": "A wide view of the inlet frames your introduction. Two talks follow the shoreline.",
+    "try": "Open the KubeCon talk below the landscape."
+  },
+  {
+    "id": "otter",
+    "name": "The code otter",
+    "tone": "#e1f4ee",
+    "ink": "#056859",
+    "tag": "Character",
+    "pitch": "A small local mascot gives your security work a friendly face. Visitors choose a talk or a project.",
+    "try": "Switch between talks and projects under the otter."
+  },
+  {
+    "id": "post",
+    "name": "Postmarked Vancouver",
+    "tone": "#f9e8d7",
+    "ink": "#99402c",
+    "tag": "Travel",
+    "pitch": "A postcard from home leads to your conference stops in Paris, Salt Lake City and Hong Kong.",
+    "try": "Pick a city to find the talks from that stop."
+  },
+  {
+    "id": "field",
+    "name": "Field notes",
+    "tone": "#e6edde",
+    "ink": "#355e43",
+    "tag": "Natural history",
+    "pitch": "A chickadee and a numbered index turn your current research into a pocket field guide.",
+    "try": "Open a field note to see what you’re exploring."
+  },
+  {
+    "id": "dusk",
+    "name": "After hours",
+    "tone": "#152d51",
+    "ink": "#ffda8f",
+    "tag": "Night",
+    "pitch": "Amber light and a deep blue harbour set the scene for watching your talks after dark.",
+    "try": "Choose a recording, or open the project list."
+  },
+  {
+    "id": "desk",
+    "name": "Paper workshop",
+    "tone": "#fce9c9",
+    "ink": "#264aa0",
+    "tag": "Maker",
+    "pitch": "A miniature studio puts your scanner, family archive and weather project on the workbench.",
+    "try": "Select an object in the workshop to jump to its project."
+  },
+  {
+    "id": "stage",
+    "name": "On the mic",
+    "tone": "#e3e8ff",
+    "ink": "#173cbd",
+    "tag": "Editorial",
+    "pitch": "Your real conference photo and a large masthead introduce you as a speaker and engineer.",
+    "try": "Browse the conference programme in date order."
+  },
+  {
+    "id": "islands",
+    "name": "Island atlas",
+    "tone": "#d8f4f1",
+    "ink": "#0c5f74",
+    "tag": "Illustrated map",
+    "pitch": "Three little islands give talks, projects and your radar their own places on the map.",
+    "try": "Choose an island to visit that part of the site."
+  },
+  {
+    "id": "pixel",
+    "name": "Pacific desktop",
+    "tone": "#e7e2ff",
+    "ink": "#493698",
+    "tag": "Retro",
+    "pitch": "A pixel-art Vancouver desktop turns your work into folders that visitors can open.",
+    "try": "Open a different folder, or use the arrow keys to change tabs."
+  },
+  {
+    "id": "weather",
+    "name": "Cloud station",
+    "tone": "#e3f3ff",
+    "ink": "#25608e",
+    "tag": "Two places",
+    "pitch": "Vancouver and Grospierres share a clock panel that connects cloud security to your weather project.",
+    "try": "Check both local times, then explore the French temperature project."
+  },
+  {
+    "id": "snow",
+    "name": "First snow",
+    "tone": "#e4effb",
+    "ink": "#144f8b",
+    "tag": "Current design",
+    "pitch": "The original layout on a winter morning, with snow on the pines, gentle snowfall and clearer text over the lake.",
+    "try": "Pause the snowfall, or compare this version with the current site."
+  }
+]

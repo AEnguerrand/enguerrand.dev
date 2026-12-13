@@ -1,0 +1,63 @@
+---
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { AirplaneTilt, MapPin, ArrowRight } from "@phosphor-icons/react";
+import { talks } from "../components/content";
+const cities = ["Paris", "Salt Lake City", "Hong Kong"];
+---
+
+<section class="post-intro lab-hero" aria-label="Introduction">
+  <div class="post-print">
+    <Art name="post" alt="A vintage Vancouver postcard with a floatplane over the harbour." />
+  </div>
+  <div class="post-copy">
+    <p class="lab-kicker">
+      <AirplaneTilt size={20} weight="duotone" aria-hidden="true" /> Greetings from Vancouver
+    </p>
+    <h1>Bonjour, I’m <span>Enguerrand.</span></h1>
+    <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+    <p class="lab-about">I’m a <Role city={false} /> Here I share talks, notes, and side projects.</p>
+    <Contact compact />
+  </div>
+</section>
+<div class="lab-stack">
+  <section id="selected-talks" aria-labelledby="talks-title" class="post-travel lab-block" data-switch>
+    <div class="lab-head">
+      <h2 id="talks-title">Talks by city</h2>
+      <a href="/talks/">All talks <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <div data-tabs class="post-stops" aria-label="Talks by city">
+      {
+        cities.map((city) => (
+          <button data-tab type="button">
+            <MapPin size={17} weight="duotone" aria-hidden="true" />
+            {city}
+          </button>
+        ))
+      }
+    </div>
+    {
+      cities.map((city) => (
+        <div data-panel>
+          <h3 class="nojs-heading">{city}</h3>
+          {talks
+            .filter((talk) => talk.city === city)
+            .map((talk) => (
+              <a href={talk.href} class="city-event">
+                <span>{talk.short}</span>
+                <strong>{talk.name}</strong>
+                <time datetime={talk.date}>{talk.when}</time>
+                <ArrowRight size={21} aria-hidden="true" />
+              </a>
+            ))}
+        </div>
+      ))
+    }
+  </section>
+  <Projects mode="rows" />
+  <Notes />
+</div>

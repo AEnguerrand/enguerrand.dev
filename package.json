@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "designs": "astro build --config designs/astro.config.mjs && node designs/run.mjs",
     "deploy:cf": "npm run build && npx wrangler deploy",
     "stars:import-ui": "uv run scripts/import_starred_lists_from_ui.py",
     "stars:sync": "uv run scripts/sync_starred_lists.py",

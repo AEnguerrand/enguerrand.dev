@@ -1,0 +1,53 @@
+---
+import { ArrowRight, PlayCircle, MicrophoneStage } from "@phosphor-icons/react";
+import { talks, selected, number } from "./content";
+const {
+  title = "Selected talks",
+  mode = "lines",
+  items = selected,
+  id = "selected-talks",
+  label = "",
+} = Astro.props;
+---
+
+<section id={id} class:list={["lab-block", "lab-talks", "talks-" + mode]} aria-labelledby={id + "-title"}>
+  <div class="lab-head">
+    <h2 id={id + "-title"}>{label && <small>{label}</small>}{title}</h2>
+    <a href="/talks/">All talks <ArrowRight aria-hidden="true" size={17} /></a>
+  </div>
+  <ol>
+    {
+      items.map((talk: (typeof talks)[number], i: number) => (
+        <li>
+          <a class="talk-link" href={talk.href}>
+            {mode === "recordings" && (
+              <span class="talk-play">
+                <PlayCircle size={36} weight="duotone" aria-hidden="true" />
+              </span>
+            )}
+            {mode === "tiles" && (
+              <span class="talk-play">
+                <MicrophoneStage size={22} weight="duotone" aria-hidden="true" />
+              </span>
+            )}
+            {mode === "index" && (
+              <span class="talk-number" aria-hidden="true">
+                {number(i + 1)}
+              </span>
+            )}
+            <span class="talk-venue">
+              {talk.short}
+              <span class="talk-year"> · {talk.year}</span>
+            </span>
+            <h3>{talk.name}</h3>
+            <span class="talk-when">
+              <time datetime={talk.date}>{talk.when}</time>
+              {mode === "programme" && <span>{talk.city}</span>}
+            </span>
+            <ArrowRight size={21} className="go" aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>

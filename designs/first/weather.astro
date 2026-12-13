@@ -1,0 +1,56 @@
+---
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { Cloud, ArrowUpRight, ArrowRight, Sun, MapPin, CloudSun } from "@phosphor-icons/react";
+import { projects } from "../components/content";
+const stations = [
+  { city: "Vancouver", region: "British Columbia, Canada", timeZone: "America/Vancouver" },
+  { city: "Grospierres", region: "Ardèche, France", timeZone: "Europe/Paris" },
+];
+---
+
+<section class="forecast-intro lab-hero" aria-label="Introduction">
+  <div class="forecast-copy">
+    <h1>Hi, I’m <span>Enguerrand.</span></h1>
+    <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+    <p class="lab-about">I’m a <Role city={false} /></p>
+    <Contact compact />
+  </div>
+  <Art name="weather" alt="A smiling cloud with glasses reads a map under a windsock." />
+</section>
+<section class="timeband" aria-label="Local times">
+  {
+    stations.map(({ city, region, timeZone }) => (
+      <div class="station">
+        <MapPin size={27} weight="duotone" aria-hidden="true" />
+        <div>
+          <>
+            <strong>{city}</strong>
+            <span>{region}</span>
+          </>
+        </div>
+        <time data-clock={timeZone}>{city === "Vancouver" ? "PT" : "CET"}</time>
+      </div>
+    ))
+  }
+</section>
+<div class="lab-stack">
+  <section class="weather-project" id="projects" aria-labelledby="projects-title">
+    <div>
+      <p class="lab-kicker"><CloudSun size={21} weight="duotone" aria-hidden="true" /> Weather project</p>
+      <h2 id="projects-title">{projects[2].title}</h2>
+      <p>{projects[2].description}</p>
+      <a class="lab-cta" href={projects[2].url}
+        >Explore the rankings <ArrowUpRight size={18} aria-hidden="true" /></a
+      >
+      <a class="more-projects" href="/projects/">All projects <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <img src={projects[2].illustration} alt="" width="512" height="384" loading="lazy" />
+  </section>
+  <Talks />
+  <Notes />
+</div>

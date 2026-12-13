@@ -1,0 +1,82 @@
+---
+import Scene from "../components/Scene.astro";
+import Art from "../components/Art.astro";
+import Contact from "../components/Contact.astro";
+import Role from "../components/Role.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { ArrowRight, MicrophoneStage, CalendarBlank } from "@phosphor-icons/react";
+import { talks, number } from "../components/content";
+const labels = ["OWASP", "AWS Summit", "Wiz × Ledger", "KubeCon NA", "KubeCon China"];
+---
+
+<div class="show-board">
+  <header class="stage-bill">
+    <Scene id="stage" label="stage lights">
+      <img
+        class="portrait"
+        slot="objects"
+        src="/avatar.webp"
+        width="1536"
+        height="1536"
+        fetchpriority="high"
+        alt=""
+      />
+      <Art name="stage" styleClass="mic-sticker" />
+    </Scene>
+    <div class="billing">
+      <span class="clue"><MicrophoneStage weight="fill" size={18} aria-hidden="true" />On the mic</span>
+      <h1>Enguerrand<br /> Allamel</h1>
+      <p class="role-line"><Role city={false} /></p>
+      <Contact compact />
+    </div>
+  </header>
+  <section class="ticket" data-switch data-default="3" id="selected-talks" aria-labelledby="tour-title">
+    <div class="ticket-route">
+      <h2 id="tour-title">Talk archive</h2>
+      <div data-tabs aria-label="Choose an event">
+        {
+          talks.map((t, i) => (
+            <button type="button" data-tab>
+              {labels[i]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="stubs">
+      {
+        talks.map((t, i) => (
+          <div data-panel class="admission">
+            <div class="ticket-date">
+              <time datetime={t.date}>
+                <b>{t.when.split(" ")[0]}</b> {t.when.slice(t.when.indexOf(" ") + 1)}
+              </time>
+              <span>{t.city}</span>
+            </div>
+            <div class="session">
+              <p class="clue">{t.short}</p>
+              <h3>
+                <a href={t.href}>
+                  {t.name} <ArrowRight size={23} aria-hidden="true" />
+                </a>
+              </h3>
+            </div>
+            <div class="admit-mark" aria-hidden="true">
+              <>
+                <i />
+                <span>
+                  № {number(i + 1)} · {t.year}
+                </span>
+              </>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+  <p class="all-stops">
+    <a class="under-link" href="/talks/">All talks and recordings <ArrowRight size={18} aria-hidden="true" /></a>
+  </p>
+</div>
+<div class="lab-stack spread"><Notes /><Projects mode="list" /></div>

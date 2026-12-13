@@ -1,0 +1,32 @@
+---
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { Feather } from "@phosphor-icons/react";
+---
+
+<div class="journal">
+  <section class="journal-page lab-hero" aria-label="Introduction">
+    <div class="journal-copy">
+      <p class="lab-kicker">
+        <Feather size={19} weight="duotone" aria-hidden="true" /> Field notes &nbsp; / &nbsp; Pacific Northwest
+      </p>
+      <h1>Enguerrand <span>Allamel</span></h1>
+      <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+      <p class="lab-about"><Role city={false} /></p>
+      <Contact compact />
+    </div>
+    <figure>
+      <Art name="field" alt="A black-capped chickadee on an evergreen branch." />
+      <figcaption>Fig. 01 &nbsp; · &nbsp; Black-capped chickadee</figcaption>
+    </figure>
+  </section>
+  <div class="journal-list lab-stack">
+    <Notes label="I." open title="Current field notes" />
+    <Talks mode="index" label="II." />
+    <Projects mode="index" label="III." />
+  </div>
+</div>

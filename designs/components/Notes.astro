@@ -1,0 +1,37 @@
+---
+import { CaretDown, ArrowRight } from "@phosphor-icons/react";
+import { topics, number } from "./content";
+const { title = "What I’m exploring", label = "", open = false } = Astro.props;
+---
+
+<section id="explore" class="lab-block lab-notes" aria-labelledby="exploring-title">
+  <div class="lab-head">
+    <h2 id="exploring-title">{label && <small>{label}</small>}{title}</h2>
+    <a href="/radar/">Radar <ArrowRight aria-hidden="true" size={17} /></a>
+  </div>
+  <div class="note-stack">
+    {
+      topics.map((topic, i) => (
+        <details open={open && i === 0} name="fieldnote">
+          <summary>
+            <>
+              <span class="note-no" aria-hidden="true">
+                {number(i + 1)}
+              </span>
+              <span>{topic.title}</span>
+              <CaretDown size={18} aria-hidden="true" />
+            </>
+          </summary>
+          <p>
+            {topic.description}{" "}
+            {topic.href && (
+              <a href={topic.href}>
+                Try the lab <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            )}
+          </p>
+        </details>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,52 @@
+---
+import Scene from "../components/Scene.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { ArrowUpRight, ArrowRight, MapPin, AirplaneTilt } from "@phosphor-icons/react";
+import { talks } from "../components/content";
+const cities = ["Paris", "Salt Lake City", "Hong Kong"];
+---
+
+<div class="port-sign">
+  <div>
+    <h1>Enguerrand <span>Allamel.</span></h1>
+    <p class="role-line"><Role city={false} /></p>
+  </div>
+  <Contact compact />
+</div>
+<Scene id="dawn" art="inlet" wide label="harbour flight" />
+<div class="port-board" id="selected-talks">
+  <div class="story-head">
+    <h2 id="talks-title">Talks around the world</h2>
+    <a class="under-link" href="/talks/">All talks <ArrowRight aria-hidden="true" size={19} /></a>
+  </div>
+  <div class="port-grid">
+    {
+      cities.map((city) => (
+        <section aria-label={city}>
+          <h3>
+            <MapPin aria-hidden="true" weight="duotone" size={23} />
+            {city}
+          </h3>
+          {talks
+            .filter((t) => t.city === city)
+            .map((t) => (
+              <a href={t.href}>
+                <small>
+                  {t.short} · {t.year}
+                </small>
+                <strong>{t.name}</strong>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            ))}
+        </section>
+      ))
+    }
+  </div>
+</div>
+<div class="lab-stack">
+  <Projects mode="rows" />
+  <Notes />
+</div>
