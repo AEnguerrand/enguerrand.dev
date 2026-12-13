@@ -32,9 +32,15 @@ const numbers = (s) => s.match(/-?[\d.]+/g).map(Number);
 test("Both cabins run on the drawn cables, from one station over two supports to the other", () => {
   assert.equal(model.tracks.length, 2);
   assert.equal(model.towers.length, 2);
-  for (const { path, pose, side } of model.tracks) {
+  for (const { path, extension, pose, side } of model.tracks) {
     const [first, ...curves] = path.split("Q").map(numbers);
     assert.equal(curves.length, 3);
+    // Beyond the upper stop the rope must continue along the same tangent.
+    const [cx, cy, x, y] = curves.at(-1);
+    const [endX, endY] = numbers(extension);
+    assert.equal(endY, 0);
+    assert.ok(endX > 0 && endX < 1600 && side * (endX - x) > 0);
+    assert.ok(Math.abs((endY - y) / (endX - x) - (y - cy) / (x - cx)) < 0.001);
     let previous = -Infinity;
     let previousScale = 0;
     for (let frame = 0; frame <= 200; frame++) {
@@ -103,14 +109,17 @@ test("Cabins trade ends at the stations and pass at the midpoint", () => {
   }
 });
 
-test("Animated cabins stay within the frame and cross the supports on the drawn ropes", () => {
+function animationFrames(part, lane) {
   const css = model.skyrideMotion();
+  const frames = css.split(`@keyframes skyride-${part}-${lane}{`)[1].split("}}")[0];
+  return frames.split("}").map(numbers);
+}
+
+test("Animated cabins stay within the frame and cross the supports on the drawn ropes", () => {
+  const { x: left, y: top, width, height: cabinHeight } = model.cabinBox;
   for (const [lane, { path, side }] of model.tracks.entries()) {
     const [start, ...spans] = path.split("Q").map(numbers);
-    const animation = css.split(`@keyframes skyride-car-${lane}{`)[1].split("}}")[0];
-    const frames = [...animation.matchAll(/([\d.]+)%\{transform:translate\(([^)]+)\) scale\(([^)]+)\)/g)].map(
-      ([, time, position, scale]) => [+time, ...numbers(position), +scale]
-    );
+    const frames = animationFrames("car", lane);
     assert.equal(frames[0][0], 0);
     assert.equal(frames.at(-1)[0], 100);
     for (const span of spans.slice(0, -1)) {
@@ -121,9 +130,12 @@ test("Animated cabins stay within the frame and cross the supports on the drawn 
       );
     }
     for (const [i, [time, x, y, scale]] of frames.entries()) {
-      // The cabin image extends from -78 to 72 and from 131 to 251 in the carriage.
-      assert.ok(x - 78 * scale > 0 && x + 78 * scale < 1600);
-      assert.ok(y > 0 && y + 251 * scale < 620);
+      // Allow for the mirrored return cabin and its slight sway on the hanger.
+      for (const edge of [left, left + width]) {
+        const projected = x + side * edge * scale;
+        assert.ok(projected > 2 && projected < 1598);
+      }
+      assert.ok(y - 25 * scale > 0 && y + (top + cabinHeight) * scale < 620);
       if (!i) continue;
       const [lastTime, lastX, lastY] = frames[i - 1];
       assert.ok(time > lastTime);
@@ -136,6 +148,31 @@ test("Animated cabins stay within the frame and cross the supports on the drawn 
       const u = (mid - x0) / (x1 - x0);
       const height = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u ** 2 * y1;
       assert.ok(Math.abs(height - (lastY + y) / 2) < 0.15, `Cabin misses the rope before ${time}%`);
+    }
+  }
+});
+
+test("The cabins ease into the stations and cross the upper tower without a burst of speed", () => {
+  assert.equal(model.tripSeconds, 90);
+  const { x, y, width, height } = model.cabinBox;
+  const seconds = (percent) => (percent * model.tripSeconds) / 100;
+  for (const [lane, { side }] of model.tracks.entries()) {
+    const frames = animationFrames("car", lane);
+    const speeds = frames.slice(1).map(([t, cx, cy, scale], i) => {
+      const [prev, px, py, size] = frames[i];
+      const dx = cx - px + side * (x + width / 2) * (scale - size);
+      const dy = cy - py + (y + height / 2) * (scale - size);
+      return Math.hypot(dx, dy) / seconds(t - prev);
+    });
+    assert.ok(speeds[0] < 1 && speeds.at(-1) < 1);
+    assert.ok(Math.max(...speeds) < 24, "Cabin speed in viewBox units per second");
+    const crossing = frames.findIndex(([, , y]) => Math.abs(y - model.towers[1].y) < 0.001);
+    assert.ok(Math.abs(speeds[crossing - 1] - speeds[crossing]) < 1);
+
+    const wheels = animationFrames("wheels", lane);
+    for (const [i, [t, angle]] of wheels.slice(1).entries()) {
+      const [prev, start] = wheels[i];
+      assert.ok(Math.abs(angle - start) / seconds(t - prev) < 24, "The wheels must roll over the saddle");
     }
   }
 });

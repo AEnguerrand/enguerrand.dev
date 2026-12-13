@@ -1,11 +1,33 @@
 ---
 import cabin from "@/assets/summer/skyride.webp";
+import treeline from "@/assets/summer/ridge.webp";
 import support from "@/assets/summer/support.webp";
-import { axis, towers, tracks, travel } from "@/lib/skyride";
+import { axis, cabinBox, towers, tracks, travel, tripSeconds } from "@/lib/skyride";
+
+// The upper tower's cable saddles are 210 pixels either side of (561, 178)
+// in the 1122 × 1402 illustration. Keep its footings and trees on that same plane.
+const tower = towers[1];
+const towerScale = tower.radius / 210;
+const crossarm = tower.y + 380 * towerScale;
+const ridge = tower.y + 990 * towerScale;
 ---
 
 <link rel="stylesheet" data-motion-href="/styles/skyride.css" />
-<svg viewBox="0 0 1600 620" class="skyride" aria-hidden="true" focusable="false">
+<img
+  class="treeline"
+  src={treeline.src}
+  width={treeline.width}
+  height={treeline.height}
+  alt=""
+  style={{ left: tower.x / 16 + "%", top: (ridge - 75) / 6.2 + "%" }}
+/>
+<svg
+  viewBox="0 0 1600 620"
+  class="skyride"
+  style={{ "--trip": tripSeconds + "s" }}
+  aria-hidden="true"
+  focusable="false"
+>
   <defs>
     <linearGradient id="steel">
       <stop stop-color="#344859"></stop>
@@ -14,17 +36,26 @@ import { axis, towers, tracks, travel } from "@/lib/skyride";
       <stop offset=".68" stop-color="#9bafbd"></stop>
       <stop offset="1" stop-color="#516372"></stop>
     </linearGradient>
-    <linearGradient id="foothills" x2="0" y2="1">
-      <stop stop-color="white"></stop>
-      <stop offset=".63" stop-color="white"></stop>
-      <stop offset=".90" stop-color="white" stop-opacity="0"></stop>
+    <linearGradient id="forest-edges">
+      <stop stop-color="white" stop-opacity="0"></stop>
+      <stop offset=".24" stop-color="white"></stop>
+      <stop offset=".76" stop-color="white"></stop>
+      <stop offset="1" stop-color="white" stop-opacity="0"></stop>
     </linearGradient>
-    <mask id="tree-line" maskUnits="userSpaceOnUse" x="-405" y="-260" width="810" height="1942">
-      <rect x="-405" y="-260" width="810" height="1942" fill="url(#foothills)"></rect>
-    </mask>
-    <g id="pylon" mask="url(#tree-line)">
-      <image href={support.src} x="-405" y="-260" width="810" height="1942" />
+    <linearGradient id="forest-floor" x2="0" y2="1">
+      <stop offset=".87" stop-color="white"></stop>
+      <stop offset="1" stop-color="white" stop-opacity="0"></stop>
+    </linearGradient>
+    <mask id="ridge-sides"><rect width="1122" height="1402" fill="url(#forest-edges)"></rect></mask>
+    <mask id="ridge-base"><rect width="1122" height="1402" fill="url(#forest-floor)"></rect></mask>
+    <g id="pylon" transform={`translate(${tower.x} ${tower.y}) scale(${towerScale}) translate(-561 -178)`}>
+      <g mask="url(#ridge-sides)">
+        <image href={support.src} width="1122" height="1402" mask="url(#ridge-base)" />
+      </g>
     </g>
+    <clipPath id="gantry"><rect width="1600" height={crossarm}></rect></clipPath>
+    <clipPath id="foreground"><rect y={crossarm} width="1600" height={620 - crossarm}></rect></clipPath>
+    <clipPath id="above-ridge"><rect width="1600" height={ridge}></rect></clipPath>
     <g id="roller-bank" stroke="#203444">
       <path d="M-24 -2H24L19 5H-19Z" fill="url(#steel)" stroke-width="1.8"></path>
       {
@@ -36,7 +67,7 @@ import { axis, towers, tracks, travel } from "@/lib/skyride";
       <path d="M-19 -6H19" stroke="#e3e6e1" stroke-width="1.2"></path>
     </g>
     <g id="tram-body">
-      <image href={cabin.src} x="-78" y="131" width="150" height="120" />
+      <image href={cabin.src} {...cabinBox} />
       <g fill="url(#steel)" stroke="#324759" stroke-width="1.6" stroke-linejoin="round">
         <path d="M-5 2L6 -6L18 12V67Q18 80 11 89L-9 115H-24L-1 82Q5 74 5 66V17Z"></path>
         <path d="M5 18H17M11 20V67Q11 78 5 86L-17 114" fill="none" stroke="#f5f3ec"></path>
@@ -49,48 +80,60 @@ import { axis, towers, tracks, travel } from "@/lib/skyride";
         <circle r="2" fill="#fff9e3"></circle>
       </g>
     </g>
-    {tracks.map(({ path }, i) => <path id={`rope-${i}`} d={path} />)}
+    {tracks.map(({ path, extension }, i) => <path id={`rope-${i}`} d={path + extension} />)}
   </defs>
 
-  {
-    tracks.map((_, i) => (
-      <g fill="none" stroke="#243b4b" stroke-linecap="round" opacity=".9">
-        <use href={`#rope-${i}`} stroke-width="2.2" />
-        {[-0.034, 0.034].map((delta) => (
-          <use
-            href={`#rope-${i}`}
-            transform={`translate(${axis} 0) scale(${1 + delta} 1) translate(${-axis} 0)`}
-            stroke-width="1.15"
-          />
-        ))}
-      </g>
-    ))
-  }
-  {/* The two sheaves in the source painting are 313 units either side of centre. */}
-  {
-    towers.map(({ x, y, radius }, i) => (
-      <use href="#pylon" transform={`translate(${x} ${y}) scale(${radius / 313})`} opacity={i ? 1 : 0.7} />
-    ))
-  }
-  {
-    tracks.map(({ pose, side }, lane) => {
-      const still = pose(travel(lane ? 0.25 : 0.75));
-      return (
-        <g class:list={["track", { outbound: lane === 1 }]}>
-          <g class="car" style={{ transform: still.car, animationName: `skyride-car-${lane}` }}>
-            <g transform={`scale(${side} 1)`}>
-              <use class="hanger" href="#tram-body" />
-              <g class="wheels" style={{ transform: still.wheels, animationName: `skyride-wheels-${lane}` }}>
-                <use href="#roller-bank" />
+  {/* The lower support and valley station are beyond the visible ridge. */}
+  <g clip-path="url(#above-ridge)">
+    {
+      tracks.map((_, i) => (
+        <g fill="none" stroke="#243b4b" stroke-linecap="round" opacity=".9">
+          <use href={`#rope-${i}`} stroke-width="2.2" />
+          {[-0.034, 0.034].map((delta) => (
+            <use
+              href={`#rope-${i}`}
+              transform={`translate(${axis} 0) scale(${1 + delta} 1) translate(${-axis} 0)`}
+              stroke-width="1.15"
+            />
+          ))}
+        </g>
+      ))
+    }
+    <use href="#pylon" clip-path="url(#gantry)"></use>
+    {
+      tracks.map(({ pose, side }, lane) => {
+        const still = pose(travel(lane ? 0.25 : 0.75));
+        return (
+          <g class:list={["track", { outbound: lane === 1 }]}>
+            <g class="car" style={{ transform: still.car, animationName: `skyride-car-${lane}` }}>
+              <g transform={`scale(${side} 1)`}>
+                <use class="hanger" href="#tram-body" />
+                <g class="wheels" style={{ transform: still.wheels, animationName: `skyride-wheels-${lane}` }}>
+                  <use href="#roller-bank" />
+                </g>
               </g>
             </g>
           </g>
-        </g>
-      );
-    })
-  }
+        );
+      })
+    }
+  </g>
+  {/* The cabin passes in front of the crossarm, then behind the legs and treetops. */}
+  <use href="#pylon" clip-path="url(#foreground)"></use>
 </svg>
 <style>
+  /* Extend the forest out to the hillside even when the tram has reached its maximum size. */
+  .treeline {
+    position: absolute;
+    width: max(35%, 19vw);
+    max-width: none;
+    height: 35%;
+    transform: translateX(-61%);
+    mask-image:
+      linear-gradient(to right, transparent, black 24%, black 76%, transparent),
+      linear-gradient(black 70%, transparent);
+    mask-composite: intersect;
+  }
   .skyride {
     display: block;
     position: absolute;
@@ -98,12 +141,12 @@ import { axis, towers, tracks, travel } from "@/lib/skyride";
     width: 100%;
     height: 100%;
     /* Fade to sky and forest at the same edges as the landscape. */
-    mask-image: linear-gradient(transparent 4%, black 16%, black 91%, transparent);
+    mask-image: linear-gradient(transparent, black 9%, black 91%, transparent);
   }
   .car,
   .wheels {
-    animation-duration: 36s;
-    animation-delay: -9s;
+    animation-duration: var(--trip);
+    animation-delay: calc(-0.25 * var(--trip));
     animation-timing-function: linear;
     animation-direction: alternate-reverse;
     animation-iteration-count: infinite;
@@ -113,15 +156,15 @@ import { axis, towers, tracks, travel } from "@/lib/skyride";
     animation-direction: alternate;
   }
   .hanger {
-    animation: balance 5.6s ease-in-out infinite alternate;
+    animation: balance 7.5s ease-in-out infinite alternate;
     animation-play-state: var(--ride-state, paused);
   }
   @keyframes balance {
     from {
-      transform: rotate(-0.55deg);
+      transform: rotate(-0.4deg);
     }
     to {
-      transform: rotate(0.55deg);
+      transform: rotate(0.4deg);
     }
   }
   @media (prefers-reduced-motion: reduce) {
