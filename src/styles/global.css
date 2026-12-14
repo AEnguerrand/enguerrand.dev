@@ -483,8 +483,9 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
     visibility: hidden;
   }
   .site-nav[data-open] .site-nav-links { visibility: visible; overflow-y: auto; overscroll-behavior: contain; }
-  .site-nav-links a { flex: none; min-height: 56px; padding: 0 4px; border-bottom: 1px solid hsl(var(--border)); font-family: var(--font-display); font-size: 1.875rem; font-weight: 600; line-height: 2.25rem; opacity: 0; transform: translateY(-8px); transition: color var(--motion-color) var(--motion-curve), opacity var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve); }
-  .site-nav[data-open] .site-nav-links a { opacity: 1; transform: translateY(0); }
+  /* Keep the text at full contrast as the links slide into place. */
+  .site-nav-links a { flex: none; min-height: 56px; padding: 0 4px; border-bottom: 1px solid hsl(var(--border)); font-family: var(--font-display); font-size: 1.875rem; font-weight: 600; line-height: 2.25rem; transform: translateY(-8px); transition: color var(--motion-color) var(--motion-curve), transform var(--motion-layout) var(--motion-curve); }
+  .site-nav[data-open] .site-nav-links a { transform: translateY(0); }
   .site-nav[data-open] .site-nav-links a:nth-child(2) { transition-delay: 40ms; }
   .site-nav[data-open] .site-nav-links a:nth-child(3) { transition-delay: 80ms; }
   .site-nav[data-open] .site-nav-links a:nth-child(4) { transition-delay: 120ms; }
@@ -497,10 +498,10 @@ body[data-motion="static"] :is(.site-action, .site-action-button):is(:hover, :ac
     opacity: 1; visibility: visible; transform: none;
   }
   .site-nav:not([data-nav-ready]) .site-nav-links a {
-    min-height: 44px; font: inherit; opacity: 1; transform: none; border: 0;
+    min-height: 44px; font: inherit; transform: none; border: 0;
   }
   @starting-style {
-    .site-nav[data-open] .site-nav-links a { opacity: 0; transform: translateY(-8px); }
+    .site-nav[data-open] .site-nav-links a { transform: translateY(-8px); }
     .site-nav[data-open] .site-nav-toggle-line { transform: none; }
   }
   .site-nav[data-open] .site-nav-links a:focus-visible { transition: none; }
