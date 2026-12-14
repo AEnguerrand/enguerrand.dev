@@ -99,6 +99,23 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.doesNotMatch(text(home.nodes[0]), /Sample content|Example project|titles to confirm/);
 });
 
+test("Home and Projects use the same versioned project illustrations", async () => {
+  const { illustrations } = JSON.parse(await readFile(new URL("../src/data/responsive-assets.json", import.meta.url), "utf8"));
+  const names = ["document-to-pdf", "archive-box", "weather-map"];
+  for (const { nodes } of [home, projectsPage]) {
+    const pictures = nodes.filter((node) => attrs(node).class?.split(" ").includes("project-illustration"));
+    assert.equal(pictures.length, names.length);
+    for (const [index, picture] of pictures.entries()) {
+      const image = attrs(walk(picture).find((node) => node.tagName === "img"));
+      const variants = illustrations[names[index]];
+      assert.equal(image.alt, "");
+      assert.ok(variants.some(({ src }) => src === image.src));
+      assert.equal(image.srcset, variants.map(({ src, width }) => `${src} ${width}w`).join(", "));
+      assert.ok(image.sizes);
+    }
+  }
+});
+
 test("Talks and Projects indexes start directly with useful content", async () => {
   const talksIndex = await page("talks/index.html");
   const projectsText = text(projectsPage.nodes[0]);

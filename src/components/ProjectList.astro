@@ -13,16 +13,38 @@ interface Props {
 }
 const { projects, heading: Heading = "h3", eager = false, illustrated = false, compact = false } = Astro.props;
 const projectIconVariants: Record<string, { src: string; width: number }[]> = responsiveAssets.icons;
-const illustrations: Record<string, string> = {
-  "Foliobruma Scanner": "/images/illustrations/document-to-pdf.webp",
-  "Foliobruma": "/images/illustrations/archive-box.webp",
-  "Chaud à Grospierres": "/images/illustrations/weather-map.webp",
+const art = responsiveAssets.illustrations;
+function illustration(variants: (typeof art)[keyof typeof art]) {
+  const { src, width, height } = variants.at(-1)!;
+  return {
+    src,
+    width,
+    height,
+    srcset: variants.map(({ src, width }) => `${src} ${width}w`).join(", "),
+    sizes: compact
+      ? "(max-width: 420px) 62px, (min-width: 861px) and (max-width: 940px) 62px, 74px"
+      : "(max-width: 767px) 88px, 232px",
+  };
+}
+const illustrations: Record<string, ReturnType<typeof illustration>> = {
+  "Foliobruma Scanner": illustration(art["document-to-pdf"]),
+  "Foliobruma": illustration(art["archive-box"]),
+  "Chaud à Grospierres": illustration(art["weather-map"]),
 };
 ---
 <div class:list={["project-list", { "project-list--illustrated": illustrated, "project-list--compact": compact }]}>
   {projects.map((project, index) => (
     <article class:list={["project-row", { "project-row--illustrated": illustrated }]} data-reveal-item>
-      {(illustrated || compact) && illustrations[project.title] && <div class="project-illustration" aria-hidden="true"><img src={illustrations[project.title]} alt="" width="512" height="384" loading={eager ? "eager" : "lazy"} decoding="async" /></div>}
+      {(illustrated || compact) && illustrations[project.title] && (
+        <div class="project-illustration" aria-hidden="true">
+          <img
+            {...illustrations[project.title]}
+            alt=""
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+          />
+        </div>
+      )}
       <div class="project-meta">
         {!compact && (project.image && project.imageAlt ? (
           <img class="project-icon" src={project.image} srcset={projectIconVariants[project.image]?.map((variant) => `${variant.src} ${variant.width}w`).join(", ")} sizes={projectIconVariants[project.image] ? illustrated ? "(max-width: 767px) 28px, 40px" : "40px" : undefined} alt={project.imageAlt} width="40" height="40" loading={eager && index === 0 ? "eager" : "lazy"} fetchpriority={eager && index === 0 ? "high" : undefined} />

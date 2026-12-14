@@ -34,10 +34,11 @@
   gap: 8px;
   border-radius: 4px;
   font-size: 0.875rem;
-}
-.home-page .site-section-action:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.home-page .site-section-action:is(:hover, :focus-visible) {
+  color: hsl(var(--primary));
 }
 .home-list {
   list-style: none;
