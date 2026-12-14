@@ -19,7 +19,6 @@ function line(...points: Position[]) {
 }
 
 const levels = [
-  [1062, 10, 2.5],
   [1067, 8.3, 2.25],
   [1072, 6.5, 2.1],
   [1077, 5, 1.8],
@@ -34,15 +33,21 @@ const corners = [
 ];
 // Ground elevations at the four estimated footing locations, in metres.
 const ground = [1066, 1058, 1056, 1064];
-const legs = corners.map(([along, across], corner) =>
-  levels.map(([z, a, b], i): Position => [upper.downhill + along * a, across * b, i ? z : ground[corner]])
-);
+const legs = corners.map(([along, across], corner) => {
+  // Continue each leg at its existing slope until it meets the hillside.
+  const [z, a, b] = levels[0];
+  const [next, u, v] = levels[1];
+  const t = (z - ground[corner]) / (next - z);
+  const foot = [ground[corner], a + (a - u) * t, b + (b - v) * t];
+  return [foot, ...levels].map(([h, x, y]): Position => [upper.downhill + along * x, across * y, h]);
+});
 const bracing = legs
   .map((leg, i) => {
     const next = legs[(i + 1) % 4];
+    // Cross braces join level platforms. The four feet sit at different heights.
     return leg
-      .slice(1)
-      .map((point, j) => line(point, next[j], leg[j], next[j + 1]))
+      .slice(2)
+      .map((point, j) => line(point, next[j + 1], leg[j + 1], next[j + 2]))
       .join("");
   })
   .join("");
@@ -73,19 +78,6 @@ const height = foot.y - lower.centre.y;
     <path d={`M-2 0L-4 ${height}M2 0L4 ${height}M-2 2L3 11H-3L2 2M-3 11L4 21H-4L3 11`}></path>
     <path d={`M${b.x - lower.centre.x} 0H${a.x - lower.centre.x}M-4 0L-6 -3H6L4 0`} stroke="#a0adac"></path>
   </g>
-  {
-    legs.map(([foot]) => {
-      const point = mountainPoint(...foot);
-      return (
-        <g transform={`translate(${point.x} ${point.y})`}>
-          <ellipse rx="21" ry="8" fill="#123932" opacity=".42" />
-          <path d="M-10 -1L-8 -9H8L11 3L-1 7L-11 3Z" fill="#9e9990" stroke="#535c54" stroke-width="1.1" />
-          <path d="M-1 -6L8 -9L11 3L-1 7" fill="#56646a" />
-          <path d="M-8 -9L1 -12L8 -9L-1 -6Z" fill="#e7ddbf" />
-        </g>
-      );
-    })
-  }
   <path d={bracing} stroke="#24394c" stroke-width="1.95"></path>
   <path d={bracing} stroke="#9caeb5" stroke-width=".9"></path>
   {

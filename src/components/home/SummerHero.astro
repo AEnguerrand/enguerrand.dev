@@ -225,7 +225,15 @@ import Flight from "../Flight.astro";
     height: 100%;
   }
   picture {
-    mask-image: linear-gradient(to bottom, transparent, black 22%, black 81%, transparent 100%);
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  /* Fade the trees, lifts and hillside together. The wide painting extends past both edges. */
+  .panorama::before {
+    content: "";
+    position: absolute;
+    inset: 0 -50%;
+    z-index: 1;
+    background: linear-gradient(transparent 81%, var(--paper));
   }
   .panorama::after {
     content: "";
@@ -474,7 +482,7 @@ import Flight from "../Flight.astro";
     }
     picture {
       mask-image:
-        linear-gradient(transparent, black 22%, black 81%, transparent),
+        linear-gradient(transparent, black 22%),
         linear-gradient(to right, transparent, black 4% 96%, transparent);
       mask-composite: intersect;
     }
@@ -545,7 +553,10 @@ import Flight from "../Flight.astro";
       display: none;
     }
     picture {
-      mask-image: linear-gradient(transparent, black 26%, black 75%, transparent 99%);
+      mask-image: linear-gradient(transparent, black 26%);
+    }
+    .panorama::before {
+      background: linear-gradient(transparent 77%, var(--paper) 99%);
     }
     .ride-switch {
       bottom: 0;

@@ -1,8 +1,9 @@
 ---
 import CabinFaces from "./CabinFaces.astro";
-import treeline from "@/assets/summer/ridge.webp";
+import firs from "@/assets/summer/grouse-firs.webp";
 import { cabinFaces, faces, legSeconds, startPhase, tracks, travel } from "@/lib/skyride";
 import BlueGrouse from "./BlueGrouse.astro";
+import SkyrideBase from "./SkyrideBase.astro";
 import SkyrideTower from "./SkyrideTower.astro";
 ---
 
@@ -16,10 +17,26 @@ import SkyrideTower from "./SkyrideTower.astro";
 >
   <defs>
     {tracks.map(({ path }, lane) => <path d={path} id={`red-rope-${lane}`} />)}
-    <mask id="red-clearing" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="620">
-      <rect width="1600" height="620" fill="white"></rect>
-      <image href={treeline.src} x="756" y="410" width="844" height="210" />
+    {/* Keep the painted branches and their transparency together at every depth. */}
+    <linearGradient id="fir-sides">
+      <stop stop-color="black" />
+      <stop offset=".12" stop-color="white" />
+      <stop offset=".88" stop-color="white" />
+      <stop offset="1" stop-color="black" />
+    </linearGradient>
+    <linearGradient id="fir-bottom" x2="0" y2="1">
+      <stop offset=".82" stop-opacity="0" />
+      <stop offset="1" />
+    </linearGradient>
+    <mask id="fir-blend" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="100">
+      <rect width="300" height="100" fill="url(#fir-sides)" />
+      <rect width="300" height="100" fill="url(#fir-bottom)" />
     </mask>
+    <image id="fir-stand" href={firs.src} width="300" height="100" mask="url(#fir-blend)" />
+    <linearGradient id="red-strands" gradientUnits="userSpaceOnUse" x1="1120" x2="1490">
+      <stop stop-color="#223d50" />
+      <stop offset="1" stop-color="#223d50" stop-opacity="0" />
+    </linearGradient>
     <linearGradient id="steel">
       <stop stop-color="#344859"></stop>
       <stop offset=".26" stop-color="#acc1d1"></stop>
@@ -56,7 +73,8 @@ import SkyrideTower from "./SkyrideTower.astro";
     </g>
   </defs>
 
-  <g mask="url(#red-clearing)">
+  <g>
+    <SkyrideBase />
     <BlueGrouse />
     {/* The north track is closest to the viewer. Its car passes in front of the tower. */}
     {
@@ -69,9 +87,12 @@ import SkyrideTower from "./SkyrideTower.astro";
           <g class:list={["track", { outbound: lane === 1 }]}>
             {lane === 0 && <SkyrideTower />}
             <g fill="none" stroke="#223d50" opacity={lane ? ".77" : ".93"} stroke-linejoin="round">
-              <use href={`#red-rope-${lane}`} stroke-width="1.7" />
-              <use href={`#red-rope-${lane}`} transform="translate(0 -1.6)" stroke-width="1" />
-              <use href={`#red-rope-${lane}`} transform="translate(0 1.45)" stroke-width=".8" />
+              <use href={`#red-rope-${lane}`} stroke-width=".86" />
+              <g stroke="url(#red-strands)">
+                <use href={`#red-rope-${lane}`} stroke-width="1.7" />
+                <use href={`#red-rope-${lane}`} transform="translate(0 -1.6)" stroke-width="1" />
+                <use href={`#red-rope-${lane}`} transform="translate(0 1.45)" stroke-width=".8" />
+              </g>
             </g>
             <g class="car" style={{ transform: still.car, animationName: `skyride-car-${lane}` }}>
               <g class="hanger">
@@ -90,6 +111,8 @@ import SkyrideTower from "./SkyrideTower.astro";
         );
       })
     }
+    <use href="#fir-stand" transform="translate(670 385) scale(1.72 2.68)" />
+    <use href="#fir-stand" transform="translate(1451 490) scale(.32 .68)" />
   </g>
 </svg>
 <style>
@@ -101,7 +124,7 @@ import SkyrideTower from "./SkyrideTower.astro";
     height: 100%;
     /* Trees screen the approach to the upper station on the left. */
     mask-image:
-      linear-gradient(transparent, black 9%, black 88%, transparent),
+      linear-gradient(transparent, black 9%),
       linear-gradient(to right, transparent 14%, black 27% 97%, transparent);
     mask-composite: intersect;
   }

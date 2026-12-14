@@ -62,6 +62,24 @@ test("The same north-side camera locates the skyline, park, bridge and both lift
   assert.ok(high.centre.x < model.sights[0].x * 16 && low.centre.x > model.sights[2].x * 16);
 });
 
+test("Both red ropes enter the Main Plaza dock beside the blue terminal", () => {
+  const { red, blue } = model.valleyStations;
+  close(red.metres, 1328.7, 0.1);
+  close(blue.metres, 1348.3, 0.1);
+  close(red.x, 1541.9, 0.1);
+  close(blue.x, 1561.7, 0.1);
+  close(blue.y, 513.2, 0.1);
+  for (const track of model.tracks) {
+    const [x, y] = numbers(track.path.split("L")[0]);
+    const [cx, cy, scale] = numbers(track.pose(0).car);
+    close(cx, x);
+    close(cy, y);
+    // Half the dock opening is 5.6 units. Each cabin is 78 units wide before scaling.
+    assert.ok(Math.abs(x - red.x) + 39 * scale < 5.6);
+    close(y, red.y, 0.05);
+  }
+});
+
 test("The rope follows measured grades and the lower tower's downhill lean", () => {
   const samples = [
     [68, 1093.56],

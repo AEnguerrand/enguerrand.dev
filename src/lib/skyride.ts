@@ -213,6 +213,13 @@ function bluePoint(along: number, across: number, height: number) {
   return project(bearing, Math.hypot(along, across), height);
 }
 
+// The two station entrances are distinct, even at the far end of the panorama.
+const blueBase = supports.at(-1)!;
+export const valleyStations = {
+  red: mountainPoint(valley.downhill, 0, valley.cable),
+  blue: bluePoint(blueBase.along, blueBase.across, blueBase.cable),
+};
+
 // Include one support beyond each end of the clearing. The other spans are hidden by forest.
 const opening = supports.filter((p) => p.number !== null && p.number >= 6 && p.number <= 11);
 export const blueTowers = opening.slice(1, -1).map(({ number, along, across, cable, ground }) => ({

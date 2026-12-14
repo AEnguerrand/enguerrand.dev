@@ -8,23 +8,15 @@ import {
   openingLeft,
   openingRight,
 } from "@/lib/skyride";
-import clearing from "@/assets/summer/clearing.webp";
 
 const width = openingRight - openingLeft;
 ---
 
 <defs>
   {blueTracks.map(({ path }, lane) => <path id={`blue-rope-${lane}`} d={path} />)}
-  <linearGradient id="blue-edges">
-    <stop stop-color="black"></stop>
-    <stop offset=".075" stop-color="black" stop-opacity="0"></stop>
-    <stop offset=".975" stop-color="black" stop-opacity="0"></stop>
-    <stop offset="1" stop-color="black"></stop>
-  </linearGradient>
-  <mask id="blue-opening" maskUnits="userSpaceOnUse" x={openingLeft} y="424" width={width} height="148">
-    <image href={clearing.src} x="1220" y="424" width="320" height="148" />
-    <rect x={openingLeft} y="424" width={width} height="148" fill="url(#blue-edges)"></rect>
-  </mask>
+  <clipPath id="blue-opening">
+    <rect x={openingLeft} y="424" width={width} height="148" />
+  </clipPath>
   <linearGradient id="blue-glass" x2=".2" y2="1">
     <stop stop-color="#afdaff"></stop>
     <stop offset=".48" stop-color="#287bc3"></stop>
@@ -42,7 +34,7 @@ const width = openingRight - openingLeft;
     <path d="M-2 20V33" stroke="#142e4a"></path>
   </g>
 </defs>
-<g mask="url(#blue-opening)" opacity=".96" style={{ "--loop": blueSeconds + "s" }}>
+<g clip-path="url(#blue-opening)" opacity=".96" style={{ "--loop": blueSeconds + "s" }}>
   {
     [1, 0].map((lane) => {
       const { pose } = blueTracks[lane];
@@ -96,6 +88,10 @@ const width = openingRight - openingLeft;
     })
   }
 </g>
+{/* End the opening inside dense branches. The nearer Skyride passes in front. */}
+<use href="#fir-stand" transform={`translate(${openingLeft - 141} 411) scale(.616 1.35)`} />
+<use href="#fir-stand" transform={`translate(${openingRight - 24} 478) scale(.35 .68)`} />
+<use href="#fir-stand" transform="translate(1228 496) scale(.87 .79)" />
 <style>
   .gondola {
     animation-duration: var(--loop);

@@ -50,7 +50,9 @@ The [Blue Grouse route](https://www.openstreetmap.org/way/1232218748) runs from 
 
 The 2022 survey predates the new gondola. Use the mapped tower sites and the surveyed ground for its position. The blue cable heights, 5.6 m track spacing, 2 m sag per span and 14.5 m forest opening are estimates. The survey cannot establish the current tree line.
 
-To check visibility, project the ground and vegetation returns onto a 1 m grid along and across the red route. Clear the estimated blue corridor. Compare rays from the viewpoint to the cabin heights with the highest nearby returns. The main opening extends from about 244 m to 728 m along the red axis. Show blue towers 10 through 7 in this gap. Use the next tower beyond each end to set the cable slopes. Omit short glimpses near the stations. The projected tree crowns in `clearing.webp` and `ridge.webp` hide the two lifts at different depths.
+To check visibility, project the ground and vegetation returns onto a 1 m grid along and across the red route. Clear the estimated blue corridor. Compare rays from the viewpoint to the cabin heights with the highest nearby returns. The main opening extends from about 244 m to 728 m along the red axis. Show blue towers 10 through 7 in this gap. Use the next tower beyond each end to set the cable slopes. The painted branches in `grouse-firs.webp` cover both ends of the opening. Nearer trees screen the tower feet. Keep the trees and steel inside the same panorama fade.
+
+From the north-side viewpoint, the rays to the two valley cable ends clear the modelled forest. The [Main Plaza](https://www.grousemountain.com/faq) is about 1.33 km away in plan. Project the red dock and the blue terminal separately at their cable heights. Their shapes are based on [red dock photographs](https://liftblog.com/red-skyride-grouse-mountain-bc/) and [blue terminal photographs](https://liftblog.com/blue-grouse-gondola-grouse-mountain-bc/). The roofs and distant cabins are enlarged for legibility. Tree growth and construction can change the view.
 
 ### View and motion
 
