@@ -1,27 +1,25 @@
 ---
-import cabin from "@/assets/summer/skyride.webp";
+import CabinFaces from "./CabinFaces.astro";
 import treeline from "@/assets/summer/ridge.webp";
-import support from "@/assets/summer/support.webp";
-import { axis, cabinBox, drawingWidth, ridge, towers, tracks, travel, tripSeconds } from "@/lib/skyride";
-
-// The upper tower's cable saddles are 210 pixels either side of (561, 178)
-// in the 1122 × 1402 illustration. Keep its footings and trees on that same plane.
-const tower = towers[1];
-const towerWidth = tower.radius / 210;
-const towerHeight = (tower.foot - tower.y) / 990;
-const crossarm = tower.y + 380 * towerHeight;
-const forestWidth = 600;
+import { cabinFaces, faces, legSeconds, startPhase, tracks, travel } from "@/lib/skyride";
+import BlueGrouse from "./BlueGrouse.astro";
+import SkyrideTower from "./SkyrideTower.astro";
 ---
 
 <link rel="stylesheet" data-motion-href="/styles/skyride.css" />
 <svg
-  viewBox={`0 0 ${drawingWidth} 620`}
+  viewBox="0 0 1600 620"
   class="skyride"
-  style={{ "--trip": tripSeconds + "s", width: drawingWidth / 16 + "%" }}
+  style={{ "--trip": legSeconds + "s", "--start": -startPhase * legSeconds + "s" }}
   aria-hidden="true"
   focusable="false"
 >
   <defs>
+    {tracks.map(({ path }, lane) => <path d={path} id={`red-rope-${lane}`} />)}
+    <mask id="red-clearing" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="620">
+      <rect width="1600" height="620" fill="white"></rect>
+      <image href={treeline.src} x="756" y="410" width="844" height="210" />
+    </mask>
     <linearGradient id="steel">
       <stop stop-color="#344859"></stop>
       <stop offset=".26" stop-color="#acc1d1"></stop>
@@ -29,104 +27,63 @@ const forestWidth = 600;
       <stop offset=".68" stop-color="#9bafbd"></stop>
       <stop offset="1" stop-color="#516372"></stop>
     </linearGradient>
-    <linearGradient id="forest-edges">
-      <stop stop-color="white" stop-opacity="0"></stop>
-      <stop offset=".24" stop-color="white"></stop>
-      <stop offset=".76" stop-color="white"></stop>
-      <stop offset="1" stop-color="white" stop-opacity="0"></stop>
-    </linearGradient>
-    <linearGradient id="forest-floor" x2="0" y2="1">
-      <stop offset=".87" stop-color="white"></stop>
-      <stop offset="1" stop-color="white" stop-opacity="0"></stop>
-    </linearGradient>
-    <mask id="ridge-sides"><rect width="1122" height="1402" fill="url(#forest-edges)"></rect></mask>
-    <mask id="ridge-base"><rect width="1122" height="1402" fill="url(#forest-floor)"></rect></mask>
-    <mask id="tree-edges"><rect width={forestWidth} height="200" fill="url(#forest-edges)"></rect></mask>
-    <g
-      id="pylon"
-      transform={`translate(${tower.x} ${tower.y}) scale(${towerWidth} ${towerHeight}) translate(-561 -178)`}
-    >
-      <g mask="url(#ridge-sides)">
-        <image href={support.src} width="1122" height="1402" mask="url(#ridge-base)" />
-      </g>
-    </g>
-    <clipPath id="gantry"><rect width="1600" height={crossarm}></rect></clipPath>
-    <clipPath id="foreground"><rect y={crossarm} width="1600" height={620 - crossarm}></rect></clipPath>
-    <clipPath id="above-ridge"><rect width={drawingWidth} height={ridge}></rect></clipPath>
-    {
-      /* Let the moving view show through the glass above the passengers.
-        Trace only the six end panes in the 472 × 378 cabin illustration. */
-    }
-    <linearGradient id="window-tint" x2="0" y2="1">
-      <stop stop-color="#bbb"></stop>
-      <stop offset=".45" stop-color="#eee"></stop>
-      <stop offset=".74" stop-color="white"></stop>
-    </linearGradient>
-    <mask id="cabin-windows" maskContentUnits="objectBoundingBox">
-      <rect width="1" height="1" fill="white"></rect>
-      <g transform={`scale(${1 / 472} ${1 / 378})`}>
-        <path fill="#ccc" d="M113 138H209V165H106Z M218 138H313V165H218Z M323 138H415L424 165H323Z"></path>
-        <path
-          fill="url(#window-tint)"
-          d="M106 176H209V297H105Q99 232 106 176 M218 176H314V297H218Z M324 176H425Q430 232 425 297H324Z"></path>
-      </g>
-    </mask>
+    <CabinFaces />
     <g id="roller-bank" stroke="#203444">
-      <path d="M-24 -2H24L19 5H-19Z" fill="url(#steel)" stroke-width="1.8"></path>
+      <path d="M-27 -3H27L21 5H-21Z" fill="url(#steel)" stroke-width="1.6"></path>
       {
         [-21, -15, -9, -3, 3, 9, 15, 21].map((cx) => (
-          <circle cx={cx} cy="-2" r="2.8" fill="#9cafbf" stroke-width="1.5" />
+          <circle cx={cx} cy="-2" r="2.7" fill="#a9bcc8" stroke-width="1.4" />
         ))
       }
       <path d="M-20 -6H20L8 0H-8Z" fill="#415666"></path>
       <path d="M-19 -6H19" stroke="#e3e6e1" stroke-width="1.2"></path>
     </g>
-    <g id="tram-body">
-      <image href={cabin.src} {...cabinBox} mask="url(#cabin-windows)" />
-      <g fill="url(#steel)" stroke="#324759" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M-5 2L6 -6L18 12V67Q18 80 11 89L-9 115H-24L-1 82Q5 74 5 66V17Z"></path>
-        <path d="M5 18H17M11 20V67Q11 78 5 86L-17 114" fill="none" stroke="#f5f3ec"></path>
-        <path d="M-4 0L-14 4V22L5 20M-14 12L3 10M0 3V20" fill="none"></path>
-        <path d="M-35 141V119H22V145M-22 149V127H31V153" fill="none" stroke-width="4"></path>
-        <path d="M-39 141H-31M18 145H26M-26 149H-18M27 153H35" fill="none" stroke-width="2.5"></path>
-        <path d="M-37 115L17 114L32 123H-22Z"></path>
-        <path d="M-23 123H32V129H-23Z"></path>
-        <path d="M-23 115L-9 96L-1 116Z" fill="#536a7e"></path>
-        <circle r="6.5" fill="#60798b"></circle>
+    <g id="tram-hanger">
+      <g fill="url(#steel)" stroke="#324759" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M-4 1H8V39Q8 52 17 60L7 65Q-5 54-5 42Z"></path>
+        <path d="M-1 9V41Q-1 51 9 60" fill="none" stroke="#fff5e4" stroke-width="1.3"></path>
+        <path d="M-4 3L-14 7V21L-4 20M-14 13L-4 11M-9 6V20" fill="none"></path>
+        <path d="M-34 87L-33 74L-21 75L7 56L18 56L43 70L48 69V81H42V75L16 66H8L-14 81H-30V87Z" fill="#9e3135"
+        ></path>
+        <path d="M7 56H17L36 68M-31 74L-21 75L7 56" stroke="#db9582" stroke-width="1.3" fill="none"></path>
+        <path d="M-39 82L-29 81M39 76H51" stroke-width="4"></path>
+        <path d="M-37 85H-30M43 78H51M1 49L11 47" stroke="#f8e2ba"></path>
+        <circle cx="-31" cy="79" r="2.8"></circle>
+        <circle cx="45" cy="74" r="2.8"></circle>
+        <circle r="5.5" fill="#60798b"></circle>
         <circle r="2" fill="#fff9e3"></circle>
       </g>
     </g>
-    {tracks.map(({ path, extension }, i) => <path id={`rope-${i}`} d={path + extension} />)}
   </defs>
 
-  {/* The lower support and valley station are beyond the visible ridge. */}
-  <g clip-path="url(#above-ridge)">
+  <g mask="url(#red-clearing)">
+    <BlueGrouse />
+    {/* The north track is closest to the viewer. Its car passes in front of the tower. */}
     {
-      tracks.map((_, i) => (
-        <g fill="none" stroke="#243b4b" stroke-linecap="round" opacity=".9">
-          <use href={`#rope-${i}`} stroke-width="2.2" />
-          {[-0.034, 0.034].map((delta) => (
-            <use
-              href={`#rope-${i}`}
-              transform={`translate(${axis} 0) scale(${1 + delta} 1) translate(${-axis} 0)`}
-              stroke-width="1.15"
-            />
-          ))}
-        </g>
-      ))
-    }
-    <use href="#pylon" clip-path="url(#gantry)"></use>
-    {
-      tracks.map(({ pose, side }, lane) => {
-        const still = pose(travel(lane ? 0.25 : 0.75));
+      [1, 0].map((lane) => {
+        const track = tracks[lane];
+        const t = travel(lane ? startPhase : 1 - startPhase);
+        const still = track.pose(t);
+        const panels = cabinFaces(track.side, t);
         return (
           <g class:list={["track", { outbound: lane === 1 }]}>
+            {lane === 0 && <SkyrideTower />}
+            <g fill="none" stroke="#223d50" opacity={lane ? ".77" : ".93"} stroke-linejoin="round">
+              <use href={`#red-rope-${lane}`} stroke-width="1.7" />
+              <use href={`#red-rope-${lane}`} transform="translate(0 -1.6)" stroke-width="1" />
+              <use href={`#red-rope-${lane}`} transform="translate(0 1.45)" stroke-width=".8" />
+            </g>
             <g class="car" style={{ transform: still.car, animationName: `skyride-car-${lane}` }}>
-              <g transform={`scale(${side} 1)`}>
-                <use class="hanger" href="#tram-body" />
-                <g class="wheels" style={{ transform: still.wheels, animationName: `skyride-wheels-${lane}` }}>
-                  <use href="#roller-bank" />
-                </g>
+              <g class="hanger">
+                {faces.map((face) => (
+                  <g class="panel" style={{ transform: panels[face], animationName: `tram-${face}-${lane}` }}>
+                    <use href={`#cabin-${face === "back" ? "end" : face}`} />
+                  </g>
+                ))}
+                <use href="#tram-hanger" />
+              </g>
+              <g class="wheels" style={{ transform: still.wheels, animationName: `skyride-wheels-${lane}` }}>
+                <use href="#roller-bank" />
               </g>
             </g>
           </g>
@@ -134,31 +91,31 @@ const forestWidth = 600;
       })
     }
   </g>
-  {/* The cabin passes in front of the crossarm, then behind the legs and treetops. */}
-  <g transform={`translate(${tower.x - 370} ${ridge - 94})`} mask="url(#tree-edges)">
-    <image href={treeline.src} width={forestWidth} height="200" />
-  </g>
-  <use href="#pylon" clip-path="url(#foreground)"></use>
 </svg>
 <style>
   .skyride {
     display: block;
     position: absolute;
     inset: 0;
+    width: 100%;
     height: 100%;
-    /* Fade to sky and forest at the same edges as the landscape. */
-    mask-image: linear-gradient(transparent, black 9%, black 91%, transparent);
+    /* Trees screen the approach to the upper station on the left. */
+    mask-image:
+      linear-gradient(transparent, black 9%, black 88%, transparent),
+      linear-gradient(to right, transparent 14%, black 27% 97%, transparent);
+    mask-composite: intersect;
   }
   .car,
+  .panel,
   .wheels {
     animation-duration: var(--trip);
-    animation-delay: calc(-0.25 * var(--trip));
+    animation-delay: var(--start);
     animation-timing-function: linear;
     animation-direction: alternate-reverse;
     animation-iteration-count: infinite;
     animation-play-state: var(--ride-state, paused);
   }
-  .outbound :is(.car, .wheels) {
+  .outbound :is(.car, .panel, .wheels) {
     animation-direction: alternate;
   }
   .hanger {
@@ -175,6 +132,7 @@ const forestWidth = 600;
   }
   @media (prefers-reduced-motion: reduce) {
     .car,
+    .panel,
     .wheels,
     .hanger {
       animation: none !important;

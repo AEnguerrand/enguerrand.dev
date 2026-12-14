@@ -1,0 +1,114 @@
+---
+import data from "@/data/skyride.json";
+import { cable, mountainPoint, towers } from "@/lib/skyride";
+
+// Draw the open steel frame in the same survey coordinates as the two ropes.
+// The upper tower is seen from the side. Its long saddles curve downhill.
+const [lower, upper] = towers;
+type Position = [number, number, number];
+function line(...points: Position[]) {
+  return (
+    "M" +
+    points
+      .map((point) => {
+        const { x, y } = mountainPoint(...point);
+        return [x.toFixed(2), y.toFixed(2)];
+      })
+      .join("L")
+  );
+}
+
+const levels = [
+  [1062, 10, 2.5],
+  [1067, 8.3, 2.25],
+  [1072, 6.5, 2.1],
+  [1077, 5, 1.8],
+  [1082, 3.4, 1.6],
+  [1087, 2, 1.45],
+];
+const corners = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
+// Ground elevations at the four estimated footing locations, in metres.
+const ground = [1066, 1058, 1056, 1064];
+const legs = corners.map(([along, across], corner) =>
+  levels.map(([z, a, b], i): Position => [upper.downhill + along * a, across * b, i ? z : ground[corner]])
+);
+const bracing = legs
+  .map((leg, i) => {
+    const next = legs[(i + 1) % 4];
+    return leg
+      .slice(1)
+      .map((point, j) => line(point, next[j], leg[j], next[j + 1]))
+      .join("");
+  })
+  .join("");
+const frame = legs.map((leg) => line(...leg)).join("");
+const gauge = data.gauge / 2;
+const cap =
+  line([82.2, -5.3, 1094.5], [82.2, 5.3, 1094.5]) +
+  line([82.2, -4.6, 1094.5], [84, -1.7, 1089.7], [82.2, 0, 1094.5], [84, 1.7, 1089.7], [82.2, 4.6, 1094.5]) +
+  line([83, -4.1, 1092.9], [83, 4.1, 1092.9]) +
+  line([84, -gauge, 1090.1], [84, gauge, 1090.1]);
+const curve = cable.filter((p) => p.downhill >= 79 && p.downhill <= 94.5);
+const saddles = [-gauge, gauge].map((n) => ({
+  rail: line(...curve.map((p): Position => [p.downhill, n, p.cable])),
+  support:
+    line([79, n, 1091.2], [82, n / 3, 1087], [84, n, 1089.8], [86, n / 3, 1087], [91, n, 1085.9]) +
+    line([82, n / 3, 1087], [84, n / 3, 1081], [86, n / 3, 1087], [82, n / 3, 1087]) +
+    line([84, n / 3, 1081], [91, n, 1085.9]),
+}));
+
+// In the distance the lower saddle projects a few pixels above the forest.
+const [a, b] = lower.lanes;
+const foot = mountainPoint(681.7, 0, lower.ground);
+const height = foot.y - lower.centre.y;
+---
+
+<g stroke-linejoin="round" fill="none" stroke-linecap="round">
+  <g transform={`translate(${lower.centre.x} ${lower.centre.y})`} stroke="#354b5c" stroke-width="1.5">
+    <path d={`M-2 0L-4 ${height}M2 0L4 ${height}M-2 2L3 11H-3L2 2M-3 11L4 21H-4L3 11`}></path>
+    <path d={`M${b.x - lower.centre.x} 0H${a.x - lower.centre.x}M-4 0L-6 -3H6L4 0`} stroke="#a0adac"></path>
+  </g>
+  {
+    legs.map(([foot]) => {
+      const point = mountainPoint(...foot);
+      return (
+        <g transform={`translate(${point.x} ${point.y})`}>
+          <ellipse rx="21" ry="8" fill="#123932" opacity=".42" />
+          <path d="M-10 -1L-8 -9H8L11 3L-1 7L-11 3Z" fill="#9e9990" stroke="#535c54" stroke-width="1.1" />
+          <path d="M-1 -6L8 -9L11 3L-1 7" fill="#56646a" />
+          <path d="M-8 -9L1 -12L8 -9L-1 -6Z" fill="#e7ddbf" />
+        </g>
+      );
+    })
+  }
+  <path d={bracing} stroke="#24394c" stroke-width="1.95"></path>
+  <path d={bracing} stroke="#9caeb5" stroke-width=".9"></path>
+  {
+    [frame, cap].map((d) => (
+      <g>
+        <path d={d} stroke="#233c50" stroke-width="4.4" />
+        <path d={d} stroke="#8fa0a9" stroke-width="2.6" />
+        <path d={d} transform="translate(-.55 -.8)" stroke="#f2e7d1" stroke-width="1" />
+      </g>
+    ))
+  }
+  {
+    saddles.map(({ rail, support }) => (
+      <g>
+        <path d={support} stroke="#263f56" stroke-width="4" />
+        <path d={support} stroke="#95a9b4" stroke-width="1.85" />
+        <g transform="translate(0 5)">
+          <path d={rail} stroke="#293f54" stroke-width="11" />
+          <path d={rail} stroke="#8998a4" stroke-width="8" />
+          <path d={rail} stroke="#374e61" stroke-width="2.6" stroke-dasharray=".5 9" />
+          <path d={rail} transform="translate(0 -3.4)" stroke="#f5e9d3" stroke-width="1.5" />
+        </g>
+      </g>
+    ))
+  }
+</g>

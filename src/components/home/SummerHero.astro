@@ -10,7 +10,8 @@ import {
 } from "@phosphor-icons/react";
 import wide from "@/assets/summer/grouse.webp";
 import small from "@/assets/summer/grouse-small.webp";
-import { axis, sights } from "@/lib/skyride";
+import extended from "@/assets/summer/grouse-wide.webp";
+import { sights } from "@/lib/skyride";
 import data from "@/data/skyride.json";
 import Skyride from "./Skyride.astro";
 import Flight from "../Flight.astro";
@@ -42,14 +43,15 @@ import Flight from "../Flight.astro";
     </div>
     <div class="forest" data-motion-story>
       <div class="painting">
-        <div class="panorama" style={{ "--lift-axis": axis / 16 + "%" }}>
+        <div class="panorama">
           <picture>
             <source media="(max-width: 800px)" srcset={small.src} />
+            <source media="(min-width: 1850px)" srcset={extended.src} />
             <img
               src={wide.src}
               width={wide.width}
               height={wide.height}
-              alt="A summer view from Grouse Mountain across Burrard Inlet to downtown Vancouver, with the red Skyride above the forest."
+              alt="The Red Skyride and small blue gondolas above the forest, looking south across Burrard Inlet to downtown Vancouver."
               fetchpriority="high"
             />
           </picture>
@@ -91,8 +93,9 @@ import Flight from "../Flight.astro";
       <details class="sources">
         <summary>Credits <CaretDown size={14} aria-hidden="true" /></summary>
         <p>
-          Illustrated <a href="https://www.grousemountain.com/skyride">Red Skyride</a> ·{" "}
-          <a href={`https://www.openstreetmap.org/way/${data.way}`}>Route</a> ©{" "}
+          <a href="https://www.grousemountain.com/skyride">Grouse Mountain</a> ·{" "}
+          <a href={`https://www.openstreetmap.org/way/${data.way}`}>Red Skyride</a> and{" "}
+          <a href={`https://www.openstreetmap.org/way/${data.blue.way}`}>Blue Grouse Gondola</a> · Map ©{" "}
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via{" "}
           <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a
           >.{" "}
@@ -202,13 +205,13 @@ import Flight from "../Flight.astro";
     height: 100%;
     isolation: isolate;
   }
-  /* Keep the painting, pins and tram on the same bearing at every crop. */
+  /* One north-side view for the map, landmark pins and both lifts. */
   .panorama {
     position: absolute;
     right: 0;
     top: 50%;
     width: 100%;
-    aspect-ratio: 2014 / 781;
+    aspect-ratio: 1600 / 620;
     transform: translateY(-50%);
   }
   picture,
@@ -224,7 +227,7 @@ import Flight from "../Flight.astro";
   picture {
     mask-image: linear-gradient(to bottom, transparent, black 22%, black 81%, transparent 100%);
   }
-  picture::after {
+  .panorama::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -242,14 +245,10 @@ import Flight from "../Flight.astro";
   .lift {
     --scene-state: var(--ride-state, paused);
     --birds-width: 9%;
-    --birds-left: 54%;
-    --birds-top: 18%;
+    --birds-left: 84%;
+    --birds-top: 16%;
     position: absolute;
-    left: var(--lift-axis);
-    top: 50%;
-    width: min(100%, 1520px);
-    aspect-ratio: 1600 / 620;
-    transform: translate(calc(-1 * var(--lift-axis)), -50%);
+    inset: 0;
   }
   .forest[data-motion-active] {
     --ride-state: running;
@@ -383,8 +382,19 @@ import Flight from "../Flight.astro";
     display: none;
     z-index: 2;
   }
+  /* Keep each line anchored to its mapped point, even in the phone crop. */
   .markers span {
     position: absolute;
+    --angle: 0deg;
+    --reach: clamp(28px, 4vw, 50px);
+  }
+  .markers span:nth-child(2) {
+    --angle: -54deg;
+    --reach: clamp(22px, 3vw, 38px);
+  }
+  .markers span:last-child {
+    --angle: 48deg;
+    --reach: clamp(26px, 3vw, 38px);
   }
   .markers span::before {
     content: "";
@@ -392,27 +402,17 @@ import Flight from "../Flight.astro";
     bottom: 0;
     left: -1px;
     width: 2px;
-    height: 46px;
+    height: var(--reach);
+    transform-origin: bottom;
+    transform: rotate(var(--angle));
     background: white;
     box-shadow: 0 0 3px hsl(var(--harbour-ink));
   }
   .markers span b {
     position: absolute;
-    bottom: 40px;
-    left: -14px;
+    bottom: calc(cos(var(--angle)) * var(--reach) - 14px);
+    left: calc(sin(var(--angle)) * var(--reach) - 14px);
     box-shadow: 0 2px 6px hsl(var(--harbour-ink) / 0.4);
-  }
-  .markers span:nth-child(2)::before {
-    height: 94px;
-  }
-  .markers span:nth-child(2) b {
-    bottom: 88px;
-  }
-  .markers span:last-child::before {
-    height: 28px;
-  }
-  .markers span:last-child b {
-    bottom: 22px;
   }
   .summer-hero b {
     display: grid;
@@ -448,11 +448,33 @@ import Flight from "../Flight.astro";
     }
   }
   @media (min-width: 1550px) {
-    picture::after {
+    .panorama {
+      top: calc(50% - clamp(0px, 13vw - 201.5px, 39px));
+    }
+    .panorama::after {
       mask-image: linear-gradient(black 56%, rgb(0 0 0 / 84%) calc(56% + 96px), transparent calc(56% + 228px));
     }
     .forest {
       mask-image: linear-gradient(transparent, black 17%, black 76%, transparent);
+    }
+  }
+  /* Extend the map by 72° at each edge. Keep the same central field of
+     view for the lifts and pins, including on ultrawide displays. */
+  @media (min-width: 1850px) {
+    .panorama {
+      width: 1850px;
+      right: 50%;
+      transform: translate(50%, -50%);
+    }
+    picture,
+    .panorama::after {
+      inset-inline: -50%;
+    }
+    picture {
+      mask-image:
+        linear-gradient(transparent, black 22%, black 81%, transparent),
+        linear-gradient(to right, transparent, black 4% 96%, transparent);
+      mask-composite: intersect;
     }
   }
   @media (min-width: 768px) and (max-width: 1080px) {
@@ -466,7 +488,7 @@ import Flight from "../Flight.astro";
       width: max(100%, 900px);
       top: 53%;
     }
-    picture::after {
+    .panorama::after {
       background: linear-gradient(97deg, var(--paper) 43%, hsl(var(--background) / 0.95) 54%, transparent 61%);
       mask-image: linear-gradient(black 66%, rgb(0 0 0 / 88%) 77%, transparent 96%);
     }
@@ -517,7 +539,7 @@ import Flight from "../Flight.astro";
     .panorama {
       width: clamp(630px, 139%, 908px);
     }
-    picture::after {
+    .panorama::after {
       display: none;
     }
     picture {
@@ -528,12 +550,6 @@ import Flight from "../Flight.astro";
     }
     .view-guide > summary {
       top: -40px;
-    }
-    .markers span:nth-child(2)::before {
-      height: 68px;
-    }
-    .markers span:nth-child(2) b {
-      bottom: 62px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

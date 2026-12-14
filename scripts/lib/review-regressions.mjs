@@ -123,10 +123,14 @@ async function checkViewGuide(page, origin) {
   });
   const bounds = await scene.boundingBox();
   const button = await control.boundingBox();
-  const frames = () => scene.locator(".car").evaluateAll(cars =>
-    cars.map(car => getComputedStyle(car).transform));
+  assert.equal(await scene.locator(".car").count(), 2);
+  assert.equal(await scene.locator(".gondola").count(), 10);
+  const vehicles = scene.locator(".car, .gondola");
+  const frames = () => vehicles.evaluateAll(cars => cars.map(car => getComputedStyle(car).transform));
+  const playStates = () => vehicles.evaluateAll(cars => cars.map(car => getComputedStyle(car).animationPlayState));
   const paused = await frames();
-  assert.equal(paused.length, 2);
+  assert.equal(paused.length, 12);
+  assert.ok((await playStates()).every(state => state === "paused"), "Pause must stop both lifts");
   await guide.press("Enter");
   assert.equal(await page.locator(".markers b:visible").count(), 3);
   assert.equal(await page.locator(".guide-body li:visible").count(), 3);
@@ -143,8 +147,7 @@ async function checkViewGuide(page, origin) {
   await credits.press("Enter");
   await toggle.press("Space");
   assert.equal(await toggle.isChecked(), false);
-  assert.equal(await scene.locator(".car").first().evaluate(car =>
-    getComputedStyle(car).animationPlayState), "running", "The ride can run with the guide open");
+  assert.ok((await playStates()).every(state => state === "running"), "Both lifts resume with the guide open");
   return { landmarks: 3, scene: bounds, pause: button };
 }
 

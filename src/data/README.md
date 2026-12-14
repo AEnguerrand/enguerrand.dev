@@ -22,7 +22,7 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFT
 
 ## Red Skyride and Vancouver
 
-The Home illustration looks southwest along the [Red Skyride](https://www.grousemountain.com/skyride). It shows two cars on one reversible tramway. The [resort's 2024 filming guide, page 6](https://files.grousemountain.com/Web/Filming%20Brochure%202024-compressed.pdf#page=6) lists the separate gondola with 14 towers.
+The Home illustration shows two lifts. The [Red Skyride](https://www.grousemountain.com/skyride) has two large cars that move in opposite directions. The [Blue Grouse Gondola](https://www.grousemountain.com/news/blue-grouse-gondola-now-open) has small eight-seat cabins on a continuous loop. It opened in December 2024 with 15 towers.
 
 ### Route and heights
 
@@ -44,29 +44,36 @@ These are estimates from [Metro Vancouver, North Vancouver Area Classified LiDAR
 
 The three spans descend at average angles of about 10°, 31° and 31°. The model follows about 1,607 m of inclined cable with a drop of about 800 m. The [BC ski lift archive](https://skiingbcarchive.skimap.org/pages/lifts-6152) lists 1,615 m and 801 m for the Red Skyride.
 
+### Blue Grouse and the forest
+
+The [Blue Grouse route](https://www.openstreetmap.org/way/1232218748) runs from the upper station to the valley in the file. It starts southeast of the red line. The two centre lines intersect about 966 m downhill from the upper Red Skyride station, between blue towers 5 and 4. The [gondola passes below the tram](https://liftblog.com/blue-grouse-gondola-grouse-mountain-bc/). Trees hide the crossing in this view.
+
+The 2022 survey predates the new gondola. Use the mapped tower sites and the surveyed ground for its position. The blue cable heights, 5.6 m track spacing, 2 m sag per span and 14.5 m forest opening are estimates. The survey cannot establish the current tree line.
+
+To check visibility, project the ground and vegetation returns onto a 1 m grid along and across the red route. Clear the estimated blue corridor. Compare rays from the viewpoint to the cabin heights with the highest nearby returns. The main opening extends from about 244 m to 728 m along the red axis. Show blue towers 10 through 7 in this gap. Use the next tower beyond each end to set the cable slopes. Omit short glimpses near the stations. The projected tree crowns in `clearing.webp` and `ridge.webp` hide the two lifts at different depths.
+
 ### View and motion
 
-The panorama covers 116.5° to 252.5° clockwise from north. At the upper station, the adjacent building and trees interrupt the downtown view at platform height. The painting uses a **virtual viewpoint** 30 m downhill between the tracks, at 1,096.7 m elevation. This is about 13 m above the local ground. It does not represent a public viewing platform.
+The virtual camera is at 49.3796392° N, 123.0843812° W, 58 m downhill and 34 m northwest of the red line. Its elevation is 1,096 m, about 45 m above the local ground. This gives a side view of the tram with the city beyond it. It is an aerial illustration. There is no public platform at that point.
 
-| Direction | Bearing | Horizontal distance |
+| Direction | Bearing from true north | Horizontal distance |
 | --- | ---: | ---: |
-| Downtown Vancouver | 195.67° | 10.80 km |
-| Stanley Park | 206.78° | 9.72 km |
-| Lions Gate Bridge | 209.66° | 8.26 km |
-| Valley station | 234.24° | 1.36 km |
+| Downtown Vancouver | 195.43° | 10.80 km |
+| Stanley Park | 206.52° | 9.71 km |
+| Lions Gate Bridge | 208.90° | 8.20 km |
+| Red Skyride valley station | 232.78° | 1.33 km |
 
-The landmark directions clear the main obstructions in the 2022 survey near the station. Individual trees, buildings and later construction can change the view. At 95 m downhill, the sightline to the lower saddle is about 1,060 m high. Surface returns in the corridor reach about 1,064 m. The upper tower and foreground trees hide the lower tower and the valley station. Bare ground alone would not hide the lower saddle from this height.
+The panorama uses the same viewpoint for the terrain, shorelines, street grid, building footprints, tree layers, towers, cables and landmark pins. The central 1,600 × 620 frame spans bearings 94° to 238°. The wide image adds 72° on each side. The phone layout crops the central frame. Use `project` in `src/lib/skyride.ts` for placement. It maps bearing to horizontal position and stretches the vertical angle near the horizon to keep the city legible. The [Lions Gate Bridge](https://www2.gov.bc.ca/assets/gov/driving-and-transportation/reports-and-reference/reports-and-studies/lower-mainland/2018-03-16-lions-gate-risk-assessment.pdf#page=34) appears almost end-on. Buildings, trees and cabin details are stylised. The guide rounds distances to the nearest kilometre.
 
-`src/lib/skyride.ts` uses the bearings for horizontal placement. The painting sets the marker heights. The skyline and cabins are enlarged. The guide rounds distances to the nearest kilometre and adds the markers over the same scene.
+- **Red Skyride** — Use a 6 m/s cruising speed from the [mapped lift](https://www.openstreetmap.org/way/456237945). The [resort's filming guide, page 6](https://files.grousemountain.com/Web/Filming%20Brochure%202024-compressed.pdf#page=6) lists 8 m/s as the maximum. The model allows 300 seconds per trip, including gradual acceleration and braking, and a 12-second stop at each end. It integrates speed along the inclined cable. The near car moves faster across the picture as it passes the viewpoint. Its separate end, side and roof panels turn with the viewing angle.
+- **Blue Grouse** — [POMA, page 61](https://www.poma.net/wp-content/uploads/2025/05/References-Book-2024-numerique.pdf#page=61) gives a speed of 5 m/s. At the [published capacity](https://www.grousemountain.com/news/blue-grouse-gondola-now-open) of 1,000 passengers per hour, a full eight-seat cabin passes every 28.8 seconds. That gives 144 m between cabins. Reuse the cabins behind the trees.
 
-The two cars travel opposite ways. The model fits the approach to the upper station into the visible rope starting 24 m in front of the viewer. The 90-second leg eases at each end and compresses travel behind the trees. The resort lists a maximum speed of 8 m/s, so a real trip takes longer. The illustration does not track live operations.
-
-See the [upper station photos](https://www.rexby.com/Sebpic/ttd/outdoor-adventure-and-beauty-at-grouse-mountain), the [2026 cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and the [installation photos by Doppelmayr Canada](https://dailyhive.com/vancouver/grouse-mountain-red-skyride-cabin-replacement-installation) for the upper tower, the three end windows and the smaller panes above them. The illustrations are original. The site loads no external map or survey data in the browser.
+These timings model a trip. Actual speed, load and station stops vary. For the red car and tower details, see the [lift photos](https://liftblog.com/red-skyride-grouse-mountain-bc/), [cabin announcement](https://www.grousemountain.com/news/iconic-red-skyride-gets-an-upgrade-with-new-tram-cabins) and [installation photos](https://dailyhive.com/vancouver/grouse-mountain-red-skyride-cabin-replacement-installation). The browser loads only local artwork and styles.
 
 ### Data credits
 
 Contains information licensed under the [Open Government Licence – Metro Vancouver](https://open-data-portal-metrovancouver.hub.arcgis.com/pages/Open%20Government%20Licence).
 
-The route is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The original panorama layout used shoreline, land cover and roads at zoom 11, downtown buildings at zoom 14 and terrain at zoom 12. Map source, December 2026, was [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/) with OpenStreetMap data.
+Routes and geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The landscape uses [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/) vector tiles at zooms 10, 12 and 14 (November 2026) and Mapzen elevation tiles at zooms 8, 10 and 12.
 
 [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) contain information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). See the [terrain data credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) and [Terrarium encoding](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium).
