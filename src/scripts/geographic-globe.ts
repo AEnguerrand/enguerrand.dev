@@ -65,8 +65,22 @@ class GeographicGlobe extends HTMLElement {
       const profile = canvas.getBoundingClientRect().width <= 360 ? "phone" : "desktop";
       const maps = sphere ? globeAssets[profile] : undefined;
       if (sphere) this.dataset.textureProfile = profile;
-      const texture=await new T.TextureLoader().loadAsync(maps?.colour.src ?? '/images/earth/vancouver-colour.webp');
-      if(signal.aborted){texture.dispose();renderer.dispose();return;}
+      const loader = new T.TextureLoader();
+      const sources = [
+        maps?.colour.src ?? '/images/earth/vancouver-colour.webp',
+        maps?.normal.src ?? '/images/earth/earth-normal.webp',
+        maps?.elevation.src ?? '/images/earth/earth-elevation.webp',
+        maps?.clouds.src ?? '/images/earth/earth-clouds.webp',
+      ];
+      // Fetch the layers together. Dispose of partial results if any layer fails.
+      const results = await Promise.allSettled(sources.map(src => loader.loadAsync(src)));
+      const layers = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+      if (signal.aborted || layers.length !== sources.length) {
+        for (const layer of layers) layer.dispose();
+        renderer.dispose();
+        return;
+      }
+      const [texture, normal, elevation, clouds] = layers;
       texture.colorSpace=T.SRGBColorSpace;
       if (!sphere) {
         // Regional NASA mosaic: west -130.5, east -114.75, south 45, north 54.
@@ -74,14 +88,13 @@ class GeographicGlobe extends HTMLElement {
         texture.offset?.set(-49.5/15.75,-135/9);
       }
       this.texture=texture;
-      this.normal=await new T.TextureLoader().loadAsync(maps?.normal.src ?? '/images/earth/earth-normal.webp');
-      this.elevation=await new T.TextureLoader().loadAsync(maps?.elevation.src ?? '/images/earth/earth-elevation.webp');
-      this.cloudTexture=await new T.TextureLoader().loadAsync(maps?.clouds.src ?? '/images/earth/earth-clouds.webp');
+      this.normal=normal;
+      this.elevation=elevation;
+      this.cloudTexture=clouds;
       this.cloudTexture.colorSpace=T.SRGBColorSpace;
       // Preserve texture detail at the shallow viewing angle of the horizon.
       const anisotropy=Math.min(renderer.capabilities?.getMaxAnisotropy() ?? 1,8);
       for(const map of [texture,this.normal,this.elevation,this.cloudTexture])map.anisotropy=anisotropy;
-      if(signal.aborted){this.texture.dispose();this.normal.dispose();this.elevation?.dispose();this.cloudTexture.dispose();renderer.dispose();return;}
       this.renderer=renderer;
       this.scene=new T.Scene();
       const extent = 180 / 156;
@@ -140,7 +153,12 @@ class GeographicGlobe extends HTMLElement {
       renderer?.dispose();
       this.removeAttribute('data-ready');
       // Keep the geographic still image usable if WebGL or the texture fails.
-    } finally {this.loading=false;}
+    } finally {
+      if (!signal.aborted) {
+        this.loading=false;
+        if (this.dataset.mode === "sphere") this.dispatchEvent(new Event("globe-settled"));
+      }
+    }
   }
   private render() {
     const marker=this.querySelector<HTMLElement>('.vancouver-marker');

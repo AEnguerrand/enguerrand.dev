@@ -7,6 +7,7 @@ class TalkGlobe extends HTMLElement {
   connectedCallback() {
     this.cleanup?.();
     const projection = createGlobeProjection();
+    const globe = this.querySelector("geographic-globe");
     const land = this.querySelector<SVGPathElement>("[data-globe-land]");
     const grid = this.querySelector<SVGPathElement>("[data-globe-grid]");
     if (!land || !grid) return;
@@ -42,7 +43,7 @@ class TalkGlobe extends HTMLElement {
 
     const render = () => {
       const frame = globeFrame(projection);
-      this.querySelector('geographic-globe')?.dispatchEvent(new CustomEvent('globe-orientation',{detail:projection.rotate()}));
+      globe?.dispatchEvent(new CustomEvent("globe-orientation", { detail: projection.rotate() }));
       land.setAttribute("d", frame.land);
       grid.setAttribute("d", frame.grid);
       for (const marker of frame.markers) {
@@ -152,6 +153,9 @@ class TalkGlobe extends HTMLElement {
       }, { signal: abort.signal });
     });
     const poster = this.querySelector<HTMLImageElement>(".globe-poster");
+    const still = poster?.closest("picture");
+    const [poleLongitude, poleLatitude] = projection.rotate();
+    let pendingRotation: [number, number, number] | undefined;
     if (poster) {
       // Keep the SVG map underneath until the exact polar view has loaded.
       const syncPoster = () => {
@@ -161,18 +165,26 @@ class TalkGlobe extends HTMLElement {
       if (poster.complete) syncPoster();
       poster.addEventListener("load", syncPoster, { signal: abort.signal });
       poster.addEventListener("error", syncPoster, { signal: abort.signal });
+      // Switch to the first painted frame, or to the SVG if the renderer failed.
+      globe?.addEventListener("globe-settled", () => {
+        still?.remove();
+        if (pendingRotation) {
+          projection.rotate(pendingRotation);
+          pendingRotation = undefined;
+          render();
+        }
+      }, { once: true, signal: abort.signal });
     }
     const sphere = this.querySelector<SVGSVGElement>(".talk-globe-visual")!;
     sphere.dataset.interactive = "";
     bindGlobeDrag(sphere, {
       onPointerDown: () => {
         suppressClick = false;
-        dragRotation = projection.rotate();
+        dragRotation = pendingRotation ?? projection.rotate();
       },
       onStart: () => {
-        // The SVG follows the drag immediately, even if WebGL never becomes available.
-        poster?.closest("picture")?.remove();
-        this.querySelector("geographic-globe")?.dispatchEvent(new Event("globe-drag"));
+        if (!globe || !poster?.hasAttribute("data-loaded")) still?.remove();
+        globe?.dispatchEvent(new Event("globe-drag"));
         suppressClick = true;
         paused = true;
         target = null;
@@ -180,11 +192,20 @@ class TalkGlobe extends HTMLElement {
       },
       onMove: (dx, dy) => {
         const degrees = 180 / sphere.getBoundingClientRect().width;
-        projection.rotate([
+        const rotation: [number, number, number] = [
           dragRotation[0] + dx * degrees,
           Math.max(-90, Math.min(90, dragRotation[1] - dy * degrees)),
           0,
-        ]);
+        ];
+        if (poster && still?.isConnected) {
+          // At the pole, changing longitude is a rotation of the entire disc.
+          // Keep the pins on that disc and apply the tilt when the globe is ready.
+          pendingRotation = rotation;
+          poster.style.transform = `rotate(${poleLongitude - rotation[0]}deg)`;
+          projection.rotate([rotation[0], poleLatitude, 0]);
+        } else {
+          projection.rotate(rotation);
+        }
         render();
       },
     }, abort.signal);

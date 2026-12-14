@@ -4,6 +4,35 @@ import { checkTextScaling } from "./review-text-scaling.mjs";
 import { checkVideoActivation } from "./review-video.mjs";
 import { checkGlobeLabelBounds } from "./review-globe-labels.mjs";
 
+async function checkFirstGlobeDrag(page, globe) {
+  const sphere = globe.locator(".talk-globe-visual");
+  const poster = globe.locator(".globe-poster");
+  const fallback = globe.locator(".globe-fallback");
+  await sphere.scrollIntoViewIfNeeded();
+  const { x, y, width } = await sphere.boundingBox();
+  // Hold the renderer download so even a warm local cache exposes an early swap.
+  const renderer = Promise.withResolvers();
+  await page.route("**/three.module.*.js", async route => {
+    await renderer.promise;
+    await route.fallback();
+  });
+  try {
+    await page.mouse.move(x + width / 2, y + width / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.65, y + width * 0.4);
+    await page.mouse.up();
+    assert.ok(await poster.isVisible(), "Keep the painting in view during the first drag");
+    assert.equal(await fallback.isVisible(), false, "Do not flash the SVG while the renderer loads");
+    assert.notEqual(await poster.evaluate(image => getComputedStyle(image).transform), "none");
+  } finally {
+    renderer.resolve();
+  }
+  await poster.waitFor({ state: "detached" });
+  const rotation = JSON.parse(await globe.locator("geographic-globe").getAttribute("data-orientation"));
+  assert.ok(rotation[0] > -20 && rotation[1] > -80, "Keep both axes of the first drag");
+  assert.ok(await globe.locator("geographic-globe[data-ready]").count() || await fallback.isVisible());
+}
+
 // Some browsers stop accepting history writes after a burst of keystrokes.
 async function checkQueryHistory(page, input, query) {
   const deferred = await input.evaluate((field, text) => {
@@ -410,6 +439,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
           const box = await article.boundingBox();
           assert.ok(box.y >= 0 && box.y < 900, "The selected talk must scroll into view");
         }
+        if (candidate && [390, 1440].includes(test.width)) await checkFirstGlobeDrag(page, globe);
       } else {
         await page.goto(`${origin}${test.page === "home" ? "/" : "/projects/"}`, { waitUntil: "networkidle" });
         await page.locator(".harbour-art").scrollIntoViewIfNeeded();
