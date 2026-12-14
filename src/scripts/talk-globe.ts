@@ -154,11 +154,15 @@ class TalkGlobe extends HTMLElement {
     const poster = this.querySelector<HTMLImageElement>(".globe-poster");
     if (poster) {
       // Keep the SVG map underneath until the exact polar view has loaded.
-      const showPoster = () => poster.toggleAttribute("data-loaded", poster.naturalWidth > 0);
-      if (poster.complete) showPoster();
-      else poster.addEventListener("load", showPoster, { once: true, signal: abort.signal });
+      const syncPoster = () => {
+        poster.hidden = poster.naturalWidth === 0;
+        poster.toggleAttribute("data-loaded", !poster.hidden);
+      };
+      if (poster.complete) syncPoster();
+      poster.addEventListener("load", syncPoster, { signal: abort.signal });
+      poster.addEventListener("error", syncPoster, { signal: abort.signal });
     }
-    const sphere = this.querySelector("svg")!;
+    const sphere = this.querySelector<SVGSVGElement>(".talk-globe-visual")!;
     sphere.dataset.interactive = "";
     bindGlobeDrag(sphere, {
       onPointerDown: () => {
@@ -167,7 +171,7 @@ class TalkGlobe extends HTMLElement {
       },
       onStart: () => {
         // The SVG follows the drag immediately, even if WebGL never becomes available.
-        poster?.remove();
+        poster?.closest("picture")?.remove();
         this.querySelector("geographic-globe")?.dispatchEvent(new Event("globe-drag"));
         suppressClick = true;
         paused = true;

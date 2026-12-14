@@ -4,7 +4,7 @@ const { deferUntilDrag = false, texture='/images/earth/natural-earth.webp', fall
 ---
 <geographic-globe data-defer-until-drag={deferUntilDrag || undefined} data-texture={texture} data-speed={speed} data-mode={mode}>
   <div class="earth-viewport" aria-hidden="true">
-    <img class="earth-fallback" hidden={mode === "sphere"} src={fallback} alt="" width="1800" height="675" loading="lazy" decoding="async" />
+    {mode === "horizon" && <img class="earth-fallback" src={fallback} alt="" width="1800" height="675" loading="lazy" decoding="async" />}
     <canvas class="earth-canvas"></canvas>
     {mode === "horizon" && <span class="vancouver-marker">Vancouver</span>}
   </div>

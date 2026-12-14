@@ -122,6 +122,22 @@ test("Talks and Projects indexes start directly with useful content", async () =
   assert.equal(walk(main).filter(node => node.tagName === "a" && attrs(node).href?.startsWith("/talks/")).length, 5, "All talks remain reachable without JavaScript");
 });
 
+test("Talks serves a transparent globe at both sizes before the first drag", async () => {
+  const { nodes } = await page("talks/index.html");
+  const globe = nodes.find((node) => node.tagName === "talk-globe");
+  const elements = walk(globe);
+  const poster = elements.find((node) => node.tagName === "picture");
+  const phone = attrs(walk(poster).find((node) => node.tagName === "source"));
+  const desktop = attrs(walk(poster).find((node) => node.tagName === "img"));
+  assert.equal(desktop.alt, "");
+  assert.equal(phone.media, "(max-width: 850px)");
+  assert.ok(elements.some((node) => "data-defer-until-drag" in attrs(node)));
+  for (const [url, width] of [[phone.srcset, 560], [desktop.src, 829]]) {
+    const frame = await sharp(await readFile(new URL(url.slice(1), output))).metadata();
+    assert.deepEqual([frame.width, frame.height, frame.hasAlpha], [width, width, true]);
+  }
+});
+
 test("Talk keeps source resources, full structured title, and a stable calendar date", async () => {
   const source = await readFile(
     new URL("../src/content/talks/kubecon-na-2024.md", import.meta.url),
@@ -469,6 +485,8 @@ test("Every page reuses the homepage navigation and footer", () => {
     const nav = nodes.find(node => node.tagName === "nav" && attrs(node)["aria-label"] === "Main navigation");
     const footer = nodes.find(node => node.tagName === "footer");
     assert.ok(nav && footer, "Each page needs the shared navigation and footer");
+    const flag = walk(footer).find(node => node.tagName === "span" && text(node) === "🇨🇦");
+    assert.ok(flag && attrs(flag)["aria-hidden"] === "true", "The flag is decorative after Canada");
     return { navigation: links(nav), footerLinks: links(footer),
       footerText: text(footer).replace(/\s+/g, " ").trim(),
       footerImages: walk(footer).filter(node => node.tagName === "img").map(node => attrs(node).src) };
