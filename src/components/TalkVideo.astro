@@ -65,7 +65,8 @@ const provider = new URL(embedUrl).hostname.includes("vimeo.com") ? "Vimeo" : "Y
   .video-placeholder button[hidden] {display:none;}
   .video-placeholder p {max-width:38ch;color:hsl(var(--foreground));font-size:.875rem;line-height:1.5;text-wrap:balance;}
   @container (max-width: 480px) {
-    .video-placeholder {gap:8px;}
+    /* Keep the button and wrapped text inside the projection screen. */
+    .video-placeholder {gap:8px;padding-block:max(10%, 2.5rem) max(15%, 3.75rem);}
     .video-placeholder p {font-size:.8125rem;line-height:1.36;}
   }
   .video-frame :global(iframe) {grid-area:1 / 1;width:100%;height:auto;aspect-ratio:16 / 9;border:0;}

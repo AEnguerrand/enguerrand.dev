@@ -53,7 +53,7 @@ const illustrations: Record<string, string> = {
   .project-row :global(.project-link) {display:inline-flex;align-self:flex-start;min-height:44px;align-items:center;gap:8px;margin-top:auto;color:hsl(var(--primary));font-size:.875rem;font-weight:500;}
   .project-row--illustrated {padding-top:8px;}
   .project-illustration {display:flex;align-items:center;justify-content:center;height:188px;margin-bottom:16px;}
-  .project-illustration img {width:232px;height:188px;object-fit:contain;filter:hue-rotate(-8deg) saturate(1.15) contrast(1.03);transition:transform 240ms var(--motion-curve);}
+  .project-illustration img {width:232px;height:188px;object-fit:contain;transition:transform 240ms var(--motion-curve);}
   .project-row--illustrated:is(:hover,:focus-within) .project-illustration img {transform:translateY(-4px) rotate(-1deg);}
   .project-detail {font-size:.875rem;line-height:1.6;color:hsl(var(--muted-foreground));margin:0 0 24px;}
   @media(prefers-reduced-motion:reduce){.project-illustration img {transition:none;}.project-row--illustrated:is(:hover,:focus-within) .project-illustration img {transform:none;}}

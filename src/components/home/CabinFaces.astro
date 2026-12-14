@@ -2,20 +2,17 @@
 import cabin from "@/assets/summer/skyride.webp";
 ---
 
-{
-  /* Textures for the three visible faces of a Red Skyride cabin.
-    Reuse the glass, passengers and mullions on both cars. */
-}
-<image id="cabin-paint" href={cabin.src} width="616" height="257" />
+{/* Flat window paintings at 4× resolution. The gap keeps the two edges separate when scaled. */}
+<image id="cabin-paint" href={cabin.src} width="242" height="46" />
 <linearGradient id="red-paint" x2="0" y2="1">
-  <stop stop-color="#ff7251"></stop>
-  <stop offset=".08" stop-color="#ed3021"></stop>
-  <stop offset=".12" stop-color="#830c15"></stop>
-  <stop offset=".14" stop-color="#14212f"></stop>
-  <stop offset=".8" stop-color="#0b1627"></stop>
-  <stop offset=".84" stop-color="#ec2923"></stop>
-  <stop offset=".9" stop-color="#cc0f12"></stop>
-  <stop offset="1" stop-color="#490c1b"></stop>
+  <stop stop-color="#ff8564"></stop>
+  <stop offset=".08" stop-color="#df3527"></stop>
+  <stop offset=".12" stop-color="#8d2323"></stop>
+  <stop offset=".14" stop-color="#203346"></stop>
+  <stop offset=".8" stop-color="#152839"></stop>
+  <stop offset=".84" stop-color="#e43c29"></stop>
+  <stop offset=".9" stop-color="#c7211b"></stop>
+  <stop offset="1" stop-color="#67202a"></stop>
 </linearGradient>
 <linearGradient id="roof-light" x2=".8" y2="1">
   <stop stop-color="#fffbec"></stop>
@@ -24,7 +21,7 @@ import cabin from "@/assets/summer/skyride.webp";
 </linearGradient>
 <g id="cabin-side">
   <rect width="168" height="66" rx="3" fill="url(#red-paint)" stroke="#1c2532" stroke-width="2.2"></rect>
-  <svg x="2" y="7" width="164" height="45" viewBox="12 68 393 121" preserveAspectRatio="none" overflow="hidden">
+  <svg x="2" y="7" width="164" height="45" viewBox="0 0 164 46" preserveAspectRatio="none" overflow="hidden">
     <use href="#cabin-paint"></use>
   </svg>
   <path d="M3 2H163M4 55H164" fill="none" stroke="#ff9d79" stroke-width="1.25"></path>
@@ -36,10 +33,9 @@ import cabin from "@/assets/summer/skyride.webp";
     fill="url(#red-paint)"
     stroke="#172a3b"
     stroke-width="2.3"></path>
-  <svg x="2" y="5" width="74" height="46" viewBox="429 33 182 151" preserveAspectRatio="none" overflow="hidden">
+  <svg x="2" y="5" width="74" height="46" viewBox="168 0 74 46" overflow="hidden">
     <use href="#cabin-paint"></use>
   </svg>
-  <path d="M4 17H74M27 4V51M51 4V51" stroke="#0b1926" fill="none" stroke-width="2"></path>
   <path d="M3 54H74M6 2H71" stroke="#fb8c69" stroke-width="1.5"></path>
 </g>
 <g id="cabin-roof">
