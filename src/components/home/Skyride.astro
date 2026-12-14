@@ -1,13 +1,17 @@
 ---
+import { hash } from "node:crypto";
 import CabinFaces from "./CabinFaces.astro";
 import firs from "@/assets/summer/grouse-firs.webp";
-import { cabinFaces, faces, legSeconds, startPhase, tracks, travel } from "@/lib/skyride";
+import { cabinFaces, faces, legSeconds, skyrideMotion, startPhase, tracks, travel } from "@/lib/skyride";
 import BlueGrouse from "./BlueGrouse.astro";
 import SkyrideBase from "./SkyrideBase.astro";
 import SkyrideTower from "./SkyrideTower.astro";
+
+// Keep the lazy stylesheet in sync with the cabin panels on the page.
+const motionVersion = hash("sha256", skyrideMotion()).slice(0, 12);
 ---
 
-<link rel="stylesheet" data-motion-href="/styles/skyride.css" />
+<link rel="stylesheet" data-motion-href={`/styles/skyride.css?v=${motionVersion}`} />
 <svg
   viewBox="0 0 1600 620"
   class="skyride"
@@ -57,16 +61,11 @@ import SkyrideTower from "./SkyrideTower.astro";
     </g>
     <g id="tram-hanger">
       <g fill="url(#steel)" stroke="#324759" stroke-width="1.5" stroke-linejoin="round">
-        <path d="M-4 1H8V39Q8 52 17 60L7 65Q-5 54-5 42Z"></path>
-        <path d="M-1 9V41Q-1 51 9 60" fill="none" stroke="#fff5e4" stroke-width="1.3"></path>
+        <path d="M-4 1H8V35Q8 44 4 51V56H-5V48Q-2 41-4 35Z"></path>
+        <path d="M-1 9V35Q1 42-2 49V54" fill="none" stroke="#fff5e4" stroke-width="1.3"></path>
         <path d="M-4 3L-14 7V21L-4 20M-14 13L-4 11M-9 6V20" fill="none"></path>
-        <path d="M-34 87L-33 74L-21 75L7 56L18 56L43 70L48 69V81H42V75L16 66H8L-14 81H-30V87Z" fill="#9e3135"
-        ></path>
-        <path d="M7 56H17L36 68M-31 74L-21 75L7 56" stroke="#db9582" stroke-width="1.3" fill="none"></path>
-        <path d="M-39 82L-29 81M39 76H51" stroke-width="4"></path>
-        <path d="M-37 85H-30M43 78H51M1 49L11 47" stroke="#f8e2ba"></path>
-        <circle cx="-31" cy="79" r="2.8"></circle>
-        <circle cx="45" cy="74" r="2.8"></circle>
+        <circle cy="56" r="5.4" fill="#9e3135"></circle>
+        <circle cy="56" r="2.6"></circle>
         <circle r="5.5" fill="#60798b"></circle>
         <circle r="2" fill="#fff9e3"></circle>
       </g>

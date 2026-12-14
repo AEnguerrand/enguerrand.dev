@@ -208,6 +208,27 @@ test("The roof, end and side of each car meet as the viewing angle changes", () 
   }
 });
 
+test("Red cabin edges follow level lines in the panorama and both hanger feet land on the roof", () => {
+  for (const { side } of model.tracks) {
+    const lane = (side * data.gauge) / 2;
+    for (const { downhill, cable, metres } of model.cable) {
+      const { roof, yoke } = model.cabinFaces(side, metres / model.length);
+      const [a, b, c, d, x, y] = numbers(roof);
+      const [u, v, , , ox, oy] = numbers(yoke);
+      // Project short horizontal lines along and across the track at roof height.
+      for (const [du, dv, angle] of [[0.01, 0, Math.atan2(b, a)], [0, 0.01, Math.atan2(d, c)]]) {
+        const p = model.mountainPoint(downhill - du, lane - dv, cable - 4);
+        const q = model.mountainPoint(downhill + du, lane + dv, cable - 4);
+        close(angle, Math.atan2(q.y - p.y, q.x - p.x));
+      }
+      for (const foot of [-40, 40]) {
+        close(ox + foot * u, x + (84 + foot) * a + 39 * c, 0.01);
+        close(oy + foot * v, y + (84 + foot) * b + 39 * d, 0.01);
+      }
+    }
+  }
+});
+
 test("The browser's linear keyframes track both cables throughout a round trip", () => {
   const red = model.tracks.map((track, lane) => {
     const keys = frames(`skyride-car-${lane}`);

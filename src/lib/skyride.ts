@@ -27,11 +27,14 @@ function offset(point: Location, origin: Location = view) {
 // both lifts and their towers. Stretch the horizon to keep the city legible.
 const focal = 1600 / (view.sweep * radians);
 
-function project(bearing: number, metres: number, elevation: number) {
+function vertical(metres: number, elevation: number) {
   const pitch = (view.elevation - elevation) / metres + metres / 12742000;
   const stretch = Math.tanh((pitch - view.focus) / view.spread) + Math.tanh(view.focus / view.spread);
-  const y = view.horizon + view.verticalScale * Math.atan(pitch) + view.horizonStretch * stretch;
-  return { x: horizontal(bearing), y, metres };
+  return view.horizon + view.verticalScale * Math.atan(pitch) + view.horizonStretch * stretch;
+}
+
+function project(bearing: number, metres: number, elevation: number) {
+  return { x: horizontal(bearing), y: vertical(metres, elevation), metres };
 }
 
 export const sights = landmarks.map((point) => {
@@ -89,12 +92,12 @@ export const towers = [lower, upper].map((support) => ({
   fraction: cable.find((p) => p.downhill === support.downhill)!.metres / length,
 }));
 
-// Orthographic projection of a short rigid cabin at its current bearing
-// and elevation. The three axes below are length, width and vertical.
-// SVG uses each matrix to draw one face of the same box.
+// Project a rigid cabin in the local view of the panorama. The hanger
+// supports the roof about four metres below the track rope.
 const bodyLength = 168;
 const bodyWidth = 78;
-export const faces = ["back", "end", "side", "roof"] as const;
+const roofOffset = 4;
+export const faces = ["back", "end", "side", "roof", "yoke"] as const;
 export function cabinFaces(side: Lane, t: number) {
   const distance = t * length;
   const i = Math.max(
@@ -107,12 +110,15 @@ export function cabinFaces(side: Lane, t: number) {
   const x = mix(a.downhill, b.downhill, u) - view.downhill;
   const y = view.across - (side * gauge) / 2;
   const r = Math.hypot(x, y);
-  const pitch = Math.atan2(view.elevation - mix(a.cable, b.cable, u) + 4, r);
+  const roof = mix(a.cable, b.cable, u) - roofOffset;
+  // Compare one level metre away from the camera with one metre across
+  // the view. This includes the same horizon stretch as the tower and ropes.
+  const depth = (vertical(r - 0.5, roof) - vertical(r + 0.5, roof)) / (focal / r);
   const alongX = y / r,
     acrossX = x / r;
-  const alongY = -acrossX * Math.sin(pitch),
-    acrossY = alongX * Math.sin(pitch);
-  const down = Math.cos(pitch);
+  const alongY = -acrossX * depth,
+    acrossY = alongX * depth;
+  const down = Math.sqrt(1 - depth * depth);
   const ox = -(bodyLength * alongX + bodyWidth * acrossX) / 2;
   const oy = 75 - (bodyLength * alongY + bodyWidth * acrossY) / 2;
   const matrix = (...values: number[]) => `matrix(${values.map((n) => +n.toFixed(4)).join(",")})`;
@@ -124,6 +130,8 @@ export function cabinFaces(side: Lane, t: number) {
     end: acrossX <= 0 ? "scale(0)" : matrix(acrossX, acrossY, 0, down, ox, oy),
     side: matrix(alongX, alongY, 0, down, ox + bodyWidth * acrossX, oy + bodyWidth * acrossY),
     roof: matrix(alongX, alongY, acrossX, acrossY, ox, oy),
+    // Both feet sit on the centre line of the roof, along the car's length.
+    yoke: matrix(alongX, alongY, 0, down, 0, 75),
   };
 }
 
@@ -304,7 +312,13 @@ export function skyrideMotion() {
   const broadside = mix(a.metres, b.metres, (view.downhill - a.downhill) / (b.downhill - a.downhill));
   angles.add(crossing(broadside - 0.01));
   angles.add(crossing(broadside + 0.01));
-  for (let m = 0; m < length; m += Math.max(2, (m - 40) * 0.095)) angles.add(crossing(length - m));
+  for (let m = 0; m < length; ) {
+    angles.add(crossing(length - m));
+    // The browser interpolates each face separately. Use closer samples
+    // near the camera so the roof, side and hanger stay joined.
+    const near = Math.abs(length - m - broadside) < view.across;
+    m += Math.max(near ? 1 : 2, (m - 40) * 0.095);
+  }
   const panelTimes = [...angles].sort((a, b) => a - b);
   const panels = tracks.map(({ side }, i) =>
     faces.map((face) => keys(`tram-${face}-${i}`, panelTimes, (t) => cabinFaces(side, travel(t))[face])).join("")
