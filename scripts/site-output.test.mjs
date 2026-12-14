@@ -116,6 +116,15 @@ test("Home and Projects use the same versioned project illustrations", async () 
   }
 });
 
+test("Project illustrations stay out of the client JavaScript", async () => {
+  const files = (await readdir(new URL("_astro/", output))).filter((file) => file.endsWith(".js"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const script = await load(`_astro/${file}`);
+    assert.doesNotMatch(script, /\/images\/(?:optimized|illustrations)\/(?:document-to-pdf|archive-box|weather-map)[.-]/, file);
+  }
+});
+
 test("Talks and Projects indexes start directly with useful content", async () => {
   const talksIndex = await page("talks/index.html");
   const projectsText = text(projectsPage.nodes[0]);

@@ -1,4 +1,4 @@
-import responsiveAssets from '../data/responsive-assets.json';
+import { globe as globeAssets } from '../data/responsive-assets.json';
 import type { WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, SphereGeometry, MeshPhongMaterial, ShaderMaterial, Texture } from 'three';
 
 class GeographicGlobe extends HTMLElement {
@@ -63,7 +63,7 @@ class GeographicGlobe extends HTMLElement {
       renderer.setPixelRatio(Math.min(devicePixelRatio,2));
       const sphere = this.dataset.mode === "sphere";
       const profile = canvas.getBoundingClientRect().width <= 360 ? "phone" : "desktop";
-      const maps = sphere ? responsiveAssets.globe[profile] : undefined;
+      const maps = sphere ? globeAssets[profile] : undefined;
       if (sphere) this.dataset.textureProfile = profile;
       const texture=await new T.TextureLoader().loadAsync(maps?.colour.src ?? '/images/earth/vancouver-colour.webp');
       if(signal.aborted){texture.dispose();renderer.dispose();return;}

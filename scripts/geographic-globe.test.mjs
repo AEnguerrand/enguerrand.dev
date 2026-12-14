@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 const source=readFileSync(new URL('../src/scripts/geographic-globe.ts',import.meta.url),'utf8');
 const responsiveAssets=JSON.parse(readFileSync(new URL('../src/data/responsive-assets.json',import.meta.url),'utf8'));
-const code=ts.transpileModule(source.replace(/^import responsiveAssets[^\n]+\n/m,''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace("import('three')",'Promise.resolve(THREE)').replace(/export \{\};?/,'');
+const code=ts.transpileModule(source.replace("import { globe as globeAssets } from '../data/responsive-assets.json';",''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace("import('three')",'Promise.resolve(THREE)').replace(/export \{\};?/,'');
 function fixture(reduced=false,failTexture=false,mode="horizon",width=900){
  let Klass,observer,renderer,loads=0;const requested=[];
  class Events {listeners={};addEventListener(n,fn){this.listeners[n]=fn;}fire(n,e={}){this.listeners[n]?.(e);}}
@@ -19,7 +19,7 @@ function fixture(reduced=false,failTexture=false,mode="horizon",width=900){
  class Disposable {dispose(){this.disposed=true;}}
  class Renderer extends Disposable {constructor(){super();renderer=this;}setPixelRatio(){}setSize(){}render(){this.renders=(this.renders||0)+1;}setAnimationLoop(fn){this.loop=fn;}}
  const THREE={WebGLRenderer:Renderer,TextureLoader:class {async loadAsync(url){loads++;requested.push(url);if(failTexture)throw Error('texture');return new Disposable();}},SRGBColorSpace:'srgb',Scene:class {add(){}},OrthographicCamera:class {position={z:0}},Group,Mesh,SphereGeometry:Disposable,MeshPhongMaterial:Disposable,ShaderMaterial:Disposable,Vector2:class{},AmbientLight:class{},DirectionalLight:class{position={set(){}}}};
- vm.runInNewContext(code,{THREE,responsiveAssets,HTMLElement:Base,AbortController,document:doc,devicePixelRatio:2,matchMedia:()=>media,IntersectionObserver:class{constructor(fn){observer=this;this.callback=fn;}observe(){}disconnect(){this.disconnected=true;}},ResizeObserver:class{observe(){}disconnect(){}},customElements:{get:()=>false,define:(_,k)=>Klass=k}});
+ vm.runInNewContext(code,{THREE,globeAssets:responsiveAssets.globe,HTMLElement:Base,AbortController,document:doc,devicePixelRatio:2,matchMedia:()=>media,IntersectionObserver:class{constructor(fn){observer=this;this.callback=fn;}observe(){}disconnect(){this.disconnected=true;}},ResizeObserver:class{observe(){}disconnect(){}},customElements:{get:()=>false,define:(_,k)=>Klass=k}});
  const el=new Klass();el.connectedCallback();
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
  return {el,button,canvas,doc,media,flush,requested,visible:async value=>{observer.callback([{isIntersecting:value}]);await flush();},renderer:()=>renderer,loads:()=>loads};
