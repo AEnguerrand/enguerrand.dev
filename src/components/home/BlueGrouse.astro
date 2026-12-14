@@ -1,6 +1,7 @@
 ---
 import {
   blueCount,
+  blueFirs,
   blueSeconds,
   blueTowers,
   blueTracks,
@@ -67,7 +68,8 @@ const width = openingRight - openingLeft;
             <use href={`#blue-rope-${lane}`} stroke="#132e44" stroke-width={lane ? 0.85 : 1.2} />
           </g>
           {Array.from({ length: blueCount }, (_, i) => {
-            const shift = i + (lane ? 0.15 : 0.69);
+            // Start the nearest visible cabins clear of the trees and tower.
+            const shift = i + (lane ? 0.31 : 0.47);
             const t = shift / blueCount;
             return (
               <g
@@ -88,9 +90,12 @@ const width = openingRight - openingLeft;
     })
   }
 </g>
-{/* End the opening inside dense branches. The nearer Skyride passes in front. */}
-<use href="#fir-stand" transform={`translate(${openingLeft - 141} 411) scale(.616 1.35)`} />
-<use href="#fir-stand" transform={`translate(${openingRight - 24} 478) scale(.35 .68)`} />
+{/* The two ropes and their cabins pass behind the same branches. */}
+{
+  blueFirs.map(({ x, y, scaleX, scaleY }) => (
+    <use href="#fir-stand" transform={`translate(${x} ${y}) scale(${scaleX} ${scaleY})`} />
+  ))
+}
 <use href="#fir-stand" transform="translate(1228 496) scale(.87 .79)" />
 <style>
   .gondola {

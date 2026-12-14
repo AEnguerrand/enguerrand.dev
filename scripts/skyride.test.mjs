@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import sharp from "sharp";
 import ts from "typescript";
 
 // Use the same build-time TypeScript as Astro, including its local JSON import.
@@ -323,6 +324,31 @@ test("Blue Grouse uses the four mapped sight lines into the forest clearing", ()
           .map(numbers)
           .some(([u, v]) => Math.hypot(x - u, y - v) < 0.001)
       );
+    }
+  }
+});
+
+test("Both Blue Grouse ropes and the passing cabins end behind opaque fir branches", async () => {
+  const image = new URL("../src/assets/summer/grouse-firs.webp", import.meta.url);
+  const { data: alpha, info } = await sharp(readFileSync(image)).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+  // Sample across each cut, from the top of the rope to below the cabin.
+  for (const { path } of model.blueTracks) {
+    const points = path.split("L").map(numbers);
+    for (const [edge, trees, margin, height] of [
+      [model.openingLeft, model.blueFirs[0], 12, 18],
+      [model.openingRight, model.blueFirs[1], 3, 6],
+    ]) {
+      for (let x = edge - margin; x <= edge + margin; x += 0.25) {
+        const [rope] = interpolate(points, x);
+        for (let y = rope - 1; y <= rope + height; y += 0.25) {
+          const u = (x - trees.x) / (300 * trees.scaleX);
+          const v = (y - trees.y) / (100 * trees.scaleY);
+          // Stay inside the unfaded area of the 300 × 100 fir-stand mask.
+          assert.ok(u >= 0.12 && u <= 0.88 && v >= 0 && v <= 0.82);
+          const pixel = Math.floor(v * info.height) * info.width + Math.floor(u * info.width);
+          assert.ok(alpha[pixel] >= 240, `Exposed lift edge at ${x}, ${y}`);
+        }
+      }
     }
   }
 });

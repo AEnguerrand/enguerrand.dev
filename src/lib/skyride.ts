@@ -241,8 +241,14 @@ export const blueCable = profile(
   opening[0],
   opening.slice(1).map((to) => ({ to, sag: 2, steps: 12 }))
 );
-export const openingLeft = blueTowers[0].top.x - 33;
+// Extend the ropes past the visible opening. Both ends must be inside dense
+// foliage, including the full height of a passing cabin below the rope.
+export const openingLeft = blueTowers[0].top.x - 70;
 export const openingRight = blueTowers.at(-1)!.lanes[0].x + 1.6;
+export const blueFirs = [
+  { x: openingLeft + 61, y: 361, scaleX: -0.95, scaleY: 1.87 },
+  { x: openingRight - 34.5, y: 461, scaleX: 0.48, scaleY: 0.88 },
+];
 
 // Five moving cabins per lane span the opening. Estimate their spacing
 // from the published 1,000 seats/hour at eight seats per cabin.
