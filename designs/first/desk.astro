@@ -1,0 +1,37 @@
+---
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+
+import { projects, number } from "../components/content";
+---
+
+<section class="bench-intro lab-hero" aria-label="Introduction">
+  <div class="bench-copy">
+    <h1>Hi, I’m <span>Enguerrand.</span></h1>
+    <p class="lab-lead">I build secure cloud platforms and practical tools.</p>
+    <p class="lab-about">I’m a <Role city={false} /></p>
+    <Contact primary="projects" />
+  </div>
+  <div class="bench-art">
+    <Art name="desk" alt="A paper workshop with a scanner, laptop, archive box and sleeping cat." />
+    {
+      projects.map((project, i) => (
+        <a class="bench-pin" href={"#" + project.anchor} aria-label={number(i + 1) + " · " + project.title}>
+          <>
+            <span>{number(i + 1)}</span>
+            <strong>{project.title}</strong>
+          </>
+        </a>
+      ))
+    }
+  </div>
+</section>
+<div class="lab-stack">
+  <Projects title="On the workbench" mode="bench" />
+  <Talks mode="lines" />
+  <Notes />
+</div>

@@ -1,0 +1,68 @@
+---
+import Scene from "../components/Scene.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Notes from "../components/Notes.astro";
+import Projects from "../components/Projects.astro";
+import { ArrowRight, Play, FilmStrip, MoonStars } from "@phosphor-icons/react";
+import { talks, number } from "../components/content";
+const episodes = talks.filter((t) => t.video);
+---
+
+<section class="cinema" id="selected-talks" aria-label="Recorded talks" data-switch data-default="1">
+  <header class="night-mast">
+    <div><h1>Enguerrand Allamel</h1><p class="role-line"><Role city={false} /></p></div><Contact compact />
+  </header>
+  <Scene id="dusk" art="dusk" wide label="night harbour">
+    <div class="now-showing">
+      {
+        episodes.map((t, i) => (
+          <div data-panel>
+            <span class="clue">
+              <MoonStars size={19} weight="duotone" aria-hidden="true" />
+              After hours <span aria-hidden="true">/</span> Recording {number(i + 1)}
+            </span>
+            <h2>{t.name}</h2>
+            <p>
+              {t.short} · <time datetime={t.date}>{t.when}</time>
+            </p>
+            <div class="button-pair">
+              <a href={t.href + "#video"} class="visit">
+                <Play size={16} weight="fill" aria-hidden="true" />
+                Watch talk
+              </a>
+              <a class="under-link" href={t.href}>
+                Talk notes <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </Scene>
+  <div class="night-lineup">
+    <div class="story-head">
+      <h2><FilmStrip weight="duotone" size={24} aria-hidden="true" /> Recordings</h2><a
+        href="/talks/"
+        class="under-link">All talks <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <div data-tabs aria-label="Choose a recording">
+      {
+        episodes.map((t, i) => (
+          <button type="button" data-tab>
+            <>
+              <small>{number(i + 1)}</small>
+              <span>
+                <>
+                  <b>{t.short}</b>
+                  <span>{t.name}</span>
+                </>
+              </span>
+            </>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+<div class="spread lab-stack"><Projects mode="list" /><Notes /></div>

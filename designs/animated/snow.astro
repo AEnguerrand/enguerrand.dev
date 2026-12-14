@@ -1,0 +1,70 @@
+---
+import Scene from "../components/Scene.astro";
+import Notes from "../components/Notes.astro";
+import Contact from "../components/Contact.astro";
+import Role from "../components/Role.astro";
+import { selected, projects } from "../components/content";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+---
+
+<div class="winter-view">
+  <div class="winter-copy">
+    <h1>Hi, I’m <span>Enguerrand.</span></h1>
+    <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+    <p class="lab-about">I’m a <Role /></p>
+    <Contact />
+  </div>
+  <Scene id="snow" art="snow" wide label="snow and gondolas" />
+</div>
+<div class="snow-lists spread">
+  <section id="selected-talks" aria-labelledby="talks-title">
+    <div class="story-head">
+      <h2 id="talks-title">Talks</h2><a class="under-link" href="/talks/"
+        >All talks <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <ul class="short-list">
+      {
+        selected.map((t) => (
+          <li>
+            <a href={t.href}>
+              <>
+                <small>
+                  {t.short} · {t.when}
+                </small>
+                <strong>{t.name}</strong>
+                <ArrowRight size={18} aria-hidden="true" />
+              </>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section class="snow-projects" id="projects" aria-labelledby="projects-title">
+    <div class="story-head">
+      <h2 id="projects-title">Side projects</h2><a class="under-link" href="/projects/"
+        >All projects <ArrowRight size={17} aria-hidden="true" /></a>
+    </div>
+    <ul>
+      {
+        projects.map((p) => (
+          <li>
+            <a href={p.url}>
+              <>
+                <img src={p.illustration} alt="" width="70" height="52" loading="lazy" />
+                <div>
+                  <>
+                    <strong>{p.title}</strong>
+                    <small>{p.status}</small>
+                  </>
+                </div>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</div>
+<div class="lab-stack"><Notes /></div>

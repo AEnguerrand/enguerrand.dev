@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import TalkVideo from "@/components/TalkVideo.astro";
+import SummerScene from "@/components/SummerScene.astro";
+import { talkPlaces } from "@/lib/talk-globe";
 import { getCollection, render } from "astro:content";
 import { getTalkPresentation } from "@/lib/talk-presentation";
 import { topicHref, topicTitle } from "@/lib/topics";
@@ -10,6 +12,9 @@ export async function getStaticPaths() {
 }
 const {talk} = Astro.props;
 const {Content, headings} = await render(talk);
+const place = talkPlaces.find(city => city.matches(talk.data.location ?? ""));
+const city = place?.id;
+const scene = city === "paris" || city === "salt-lake-city" || city === "hong-kong" ? city : "inlet";
 const labGuide = headings.find(heading => heading.depth === 2 && heading.slug === "start-with-the-lab");
 const {formattedDate,resources,videoResource,videoEmbedUrl,talkMetadata,structuredData} = getTalkPresentation(talk,Astro.site);
 const contentLabel = talk.id === "aws-summit-paris-2025" ? "Read abstract" : "Read notes";
@@ -24,8 +29,9 @@ const slideAttributes = (url: string) => url.startsWith("/slides/")
 const sectionClass = "site-article-section site-section-divider talk-section scroll-mt-40";
 ---
 <BaseLayout title={talk.data.seoTitle ?? talk.data.title} description={talk.data.summary} type="article" publishedTime={`${talk.data.date}T00:00:00.000Z`} structuredData={structuredData}>
-  <header class="site-page-header talk-page-header" data-lab-guide={labGuide ? "" : undefined}>
+  <header class="site-page-header talk-page-header article-intro" data-lab-guide={labGuide ? "" : undefined}>
     <a href="/talks/" class="site-back-link">← All talks</a>
+    <SummerScene scene={scene} />
     <p class="site-page-meta"><time datetime={talk.data.date}>{formattedDate}</time>{talk.data.event && <span>· {talk.data.event}</span>}</p>
     <h1 class="site-page-title talk-title">{talk.data.displayTitle ?? talk.data.title}</h1>
     {talk.data.summary && <p class="site-lead">
@@ -90,7 +96,6 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
     src:local("Arial"),local("Liberation Sans");
     size-adjust:109%;
   }
-  .talk-page-header {max-width:48rem;}
   .talk-page-header .site-page-meta {margin-top:20px;line-height:1.6;}
   .talk-title {margin-top:12px;font-family:var(--font-display-face),"Adjusted Georgia","Adjusted Times",serif;}
   .talk-page-header .site-lead {max-width:65ch;margin-top:12px;font-family:var(--font-sans-face),"Adjusted Arial",sans-serif;font-size:1rem;line-height:1.7;}

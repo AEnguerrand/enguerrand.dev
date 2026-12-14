@@ -1,0 +1,100 @@
+---
+import Scene from "../components/Scene.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import { ArrowUpRight, ArrowRight, MicrophoneStage, Toolbox, Binoculars } from "@phosphor-icons/react";
+import { projects, topics, selected } from "../components/content";
+const choices = [
+  { name: "Talks", Icon: MicrophoneStage },
+  { name: "Projects", Icon: Toolbox },
+  { name: "Interests", Icon: Binoculars },
+];
+---
+
+<div class="cove">
+  <div class="cove-host">
+    <Scene id="otter" art="otter" label="jumping salmon" />
+    <div class="introduction">
+      <h1>Hi, I’m <span>Enguerrand.</span></h1>
+      <p class="role-line">I’m a <Role city={false} /></p>
+      <Contact compact />
+    </div>
+  </div>
+  <section class="cove-menu" aria-labelledby="hello" data-switch>
+    <h2 id="hello" class="feature-heading">What brings<br /> you here<span>?</span></h2>
+    <div data-tabs aria-label="What would you like to see?">
+      {
+        choices.map(({ name, Icon }) => (
+          <button type="button" data-tab>
+            <Icon size={19} weight="duotone" aria-hidden="true" />
+            {name}
+          </button>
+        ))
+      }
+    </div>
+    <div data-panel id="selected-talks">
+      <h3 class="nojs-heading">Talks</h3>
+      <ul class="short-list">
+        {
+          selected.map((t) => (
+            <li>
+              <a href={t.href}>
+                <>
+                  <small>
+                    {t.short} · {t.when}
+                  </small>
+                  <strong>{t.name}</strong>
+                  <ArrowRight size={19} aria-hidden="true" />
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/talks/" class="under-link">All talks <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+    <div data-panel id="projects">
+      <h3 class="nojs-heading">Projects</h3>
+      <ul class="short-list">
+        {
+          projects.map((p) => (
+            <li id={p.anchor}>
+              <a href={p.url}>
+                <>
+                  <small>{p.status}</small>
+                  <strong>{p.title}</strong>
+                  <ArrowUpRight size={19} aria-hidden="true" />
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/projects/" class="under-link">All side projects <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+    <div data-panel id="explore">
+      <h3 class="nojs-heading">What I’m exploring</h3>
+      <ul class="tidbits">
+        {
+          topics.map((t) => (
+            <li>
+              <>
+                <strong>{t.title}</strong>
+                <p>
+                  {t.description}
+                  {t.href && (
+                    <>
+                      {" "}
+                      <a href={t.href}>Try the lab</a>
+                    </>
+                  )}
+                </p>
+              </>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/radar/" class="under-link">My technology radar <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+  </section>
+</div>

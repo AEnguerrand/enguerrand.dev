@@ -1,0 +1,28 @@
+---
+import { valleyStations } from "@/lib/skyride";
+
+const { red, blue } = valleyStations;
+---
+
+{/* Look down on the Main Plaza. The cable ends sit inside the two dark bays. */}
+<g stroke-linejoin="round" stroke-linecap="round">
+  <g transform={`translate(${red.x} ${red.y})`}>
+    <path d="M-11 7L-5 -4L22 -6L31 -2L29 6L13 10L-5 11Z" fill="#203d42" opacity=".68" />
+    <path d="M-9 5L-4 -4L23 -5L29 1L24 5L7 9H-6Z" fill="#a0a69b" />
+    <path d="M5 2L18 0V4L5 6Z" fill="#435864" />
+    <path d="M5 2L7 -2L17 -3L18 0Z" fill="#d9ddd1" />
+    <path d="M-7 -2L-4 -7L8 -7L7 -2Z" fill="#aa9c88" stroke="#574f48" stroke-width=".7" />
+    <path d="M-7 -2H7V8H-7Z" fill="#795047" />
+    <path d="M-5.6 -.8H5.6V8H-5.6Z" fill="#172e3d" />
+    <path d="M0 0V8M-6 8H6" stroke="#a0b3b5" stroke-width=".65" />
+    <path d="M-7 -2H7M-7 -2L-4 -7H8" fill="none" stroke="#ffe4b7" stroke-width=".85" />
+    <path d="M-7 0V7" stroke="#cd8e6c" stroke-width="1.1" />
+  </g>
+  <g transform={`translate(${blue.x} ${blue.y})`}>
+    <path d="M-5 -1L-3 -6Q0 -9 4 -6L5 -1V5H-5Z" fill="#445b6d" />
+    <path d="M-5 0L-3 -6Q0 -9 4 -6L5 0Q0 -5 -5 0" fill="#8aafc4" />
+    <path d="M-5 1Q0 -5 5 1V3H-5Z" fill="#276993" />
+    <path d="M-5 1Q0 -5 5 1M-4 -2Q0 -6 4 -2M-5 5H5" stroke="#e6edea" stroke-width=".9" fill="none" />
+    <path d="M-3 3H3V5H-3Z" fill="#1c3642" />
+  </g>
+</g>

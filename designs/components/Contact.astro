@@ -1,0 +1,34 @@
+---
+import { EnvelopeSimple, GithubLogo, LinkedinLogo, ArrowRight } from "@phosphor-icons/react";
+const { primary = "email", compact = false } = Astro.props;
+---
+
+<div id="contact" class:list={["lab-contact", { compact }]}>
+  {
+    primary === "talks" && (
+      <a class="lab-cta" href="/talks/">
+        Browse talks <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    )
+  }
+  {
+    primary === "projects" && (
+      <a class="lab-cta" href="#projects">
+        My projects <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    )
+  }
+  <a
+    class:list={[primary === "email" && !compact ? "lab-cta" : "lab-email"]}
+    href="mailto:hello@enguerrand.dev"
+    aria-label={primary === "email" ? "Email hello@enguerrand.dev" : "Email Enguerrand"}
+  >
+    <EnvelopeSimple size={19} aria-hidden="true" />{primary === "email" && <span>hello@enguerrand.dev</span>}
+  </a>
+  <a aria-label="GitHub" href="https://github.com/AEnguerrand"
+    ><GithubLogo size={21} aria-hidden="true" /><span>GitHub</span></a
+  >
+  <a aria-label="LinkedIn" href="https://www.linkedin.com/in/enguerrandallamel/"
+    ><LinkedinLogo size={21} aria-hidden="true" /><span>LinkedIn</span></a
+  >
+</div>

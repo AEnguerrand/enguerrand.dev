@@ -1,0 +1,41 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import animated from "./animated/editions.json";
+import first from "./first/editions.json";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+
+export function getStaticPaths() {
+  return [
+    ...animated.map(({ id, name }) => ({ params: { id }, props: { name, path: "./animated/" + id + ".astro" } })),
+    ...first.map(({ id, name }) => ({
+      params: { id: "first-" + id },
+      props: { name, path: "./first/" + id + ".astro" },
+    })),
+  ];
+}
+const variants = import.meta.glob<AstroComponentFactory>(["./animated/*.astro", "./first/*.astro"], {
+  eager: true,
+  import: "default",
+});
+const { name, path } = Astro.props;
+const Design = variants[path];
+if (!Design) throw new Error("Missing design " + path);
+---
+
+<BaseLayout
+  home
+  noindex
+  title={name}
+  pageType="ProfilePage"
+  description="Enguerrand Allamel, Senior Platform Security Engineer at Procurify, based in Vancouver. Talks, notes, and side projects."
+>
+  {
+    path === "./first/snow.astro" ? (
+      <Design />
+    ) : (
+      <div class="lab-front">
+        <Design />
+      </div>
+    )
+  }
+</BaseLayout>

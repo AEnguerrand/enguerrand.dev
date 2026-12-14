@@ -179,6 +179,7 @@ const commandItems = searchItems.map(item => ({
             type="button"
             aria-expanded="false"
             aria-controls="site-nav-links"
+            aria-haspopup="dialog"
             aria-label="Open navigation"
             data-site-nav-toggle
           >
@@ -193,6 +194,7 @@ const commandItems = searchItems.map(item => ({
             <a href="/about/" aria-current={Astro.url.pathname.startsWith("/about/") || Astro.url.pathname.startsWith("/resume/") ? "page" : undefined}>About</a>
           </div>
         </nav>
+        <dialog class="site-menu site-shell" aria-label="Site menu" data-site-menu></dialog>
         <script is:inline set:html={navigation} />
       </header>
 

@@ -6,7 +6,10 @@ import sharp from 'sharp';
 
 const manifest = JSON.parse(await readFile('src/data/responsive-assets.json', 'utf8'));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const variants = [...Object.values(manifest.globe.phone), ...Object.values(manifest.globe.desktop), ...manifest.harbour, ...Object.values(manifest.icons).flat()];
+const variants = [
+  ...Object.values(manifest.globe.phone), ...Object.values(manifest.globe.desktop), ...manifest.harbour,
+  ...Object.values(manifest.icons).flat(), ...Object.values(manifest.illustrations).flat(),
+];
 
 test('responsive assets derive from the unchanged checked-in sources', async () => {
   for (const [source, hash] of Object.entries(manifest.sources)) assert.equal(sha(await readFile(`public${source}`)), hash, source);

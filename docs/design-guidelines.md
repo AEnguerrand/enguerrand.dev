@@ -19,6 +19,7 @@ The homepage is the visual reference for every page on enguerrand.dev. Keep the 
 - Keep introductions compact. Use shared page styles rather than oversized mockup typography. Talk titles use the homepage's 20 px Fraunces style.
 - Keep native links, clear keyboard focus, one H1, and ordered section headings. Preserve article content and metadata.
 - Decorative artwork supports the content. It must not obscure links, extend behind navigation, or cause horizontal scrolling.
+- Use the Harbour Light paintings on Home and in the shared footer as the colour references. Use soft blue skies and water, dark green trees, warm highlights and small red accents. Use the same light and brush detail for the smaller illustrations. Keep the animation points aligned with the painting at each screen size.
 - Check phone, tablet, desktop, and wide-screen layouts. Reuse the existing review workflow and record evidence limits.
 
-These rules record the author's instructions from 2026-11-06. A future change to the shared navbar, footer, or footer image needs an explicit change of scope from the author.
+The author selected Harbour Light on 2026-12-14 and included the shared harbour painting in this update. A future change to the shared navbar, footer, or footer image needs an explicit change of scope from the author.

@@ -165,12 +165,12 @@ export const community = [
 export const certifications = [
   {
     name: "CKA: Certified Kubernetes Administrator",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg",
+    logo: "/images/certifications/kubernetes.webp",
     alt: "Kubernetes official logo",
   },
   {
     name: "AWS Certified Security – Specialty",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg",
+    logo: "/images/certifications/aws.webp",
     alt: "AWS official logo",
   },
 ] as const;

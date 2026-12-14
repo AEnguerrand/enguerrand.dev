@@ -1,0 +1,128 @@
+---
+import Scene from "../components/Scene.astro";
+import Contact from "../components/Contact.astro";
+import Role from "../components/Role.astro";
+import {
+  FolderOpen,
+  FolderSimple,
+  Heart,
+  ArrowUpRight,
+  ArrowRight,
+  Minus,
+  ArrowsOutCardinal,
+  House,
+  ArrowCounterClockwise,
+  TerminalWindow,
+} from "@phosphor-icons/react";
+import { talks, projects, topics } from "../components/content";
+const files = [
+  { label: "Home", file: "hello.txt" },
+  { label: "Talks", file: "talks/" },
+  { label: "Projects", file: "projects/" },
+  { label: "Radar", file: "exploring.txt" },
+];
+---
+
+<div class="mac" data-switch>
+  <h1 class="sr-only">Enguerrand Allamel</h1>
+  <Scene id="pixel" art="pixelday" wide label="desktop scenery">
+    <div class="retro-dock" data-tabs aria-label="Desktop folders">
+      {
+        files.map(({ label }, i) => (
+          <button type="button" data-tab>
+            {i === 0 ? (
+              <House className="house-icon" weight="duotone" aria-hidden="true" />
+            ) : (
+              <>
+                <FolderOpen className="opened" weight="duotone" aria-hidden="true" />
+                <FolderSimple className="closed" weight="duotone" aria-hidden="true" />
+              </>
+            )}
+            <span>{label}</span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="retro-window">
+      <div class="retro-title" data-handle>
+        <TerminalWindow aria-hidden="true" size={19} weight="duotone" />
+        <span class="file-name">{files.map(({ file }, i) => <span data-show-on={i}>{file}</span>)}</span>
+        <button type="button" class="window-reset" aria-label="Reset window position" title="Reset window position"
+          ><ArrowCounterClockwise size={18} aria-hidden="true" /></button
+        >
+        <button
+          type="button"
+          class="window-toggle"
+          aria-expanded="true"
+          aria-controls="windows"
+          aria-label="Minimize window"
+          title="Minimize window"><Minus size={18} aria-hidden="true" /></button
+        >
+      </div>
+      <div class="retro-content" id="windows">
+        <section data-panel class="home-file">
+          <h2>Hi, I’m<br /><span> Enguerrand.</span></h2>
+          <p>I build secure and reliable cloud platforms.</p>
+          <p class="role-line"><Role city={false} /></p>
+          <Contact compact />
+        </section>
+        <section data-panel id="selected-talks">
+          <h2>Talks</h2>
+          <ul class="file-list">
+            {
+              talks.map((t) => (
+                <li>
+                  <a href={t.href}>
+                    <>
+                      <span>
+                        {t.short} · {t.year}
+                      </span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/talks/" class="under-link">All talks <ArrowRight size={16} aria-hidden="true" /></a>
+        </section>
+        <section data-panel id="projects">
+          <h2>Projects</h2>
+          <ul class="file-list">
+            {
+              projects.map((p) => (
+                <li id={p.anchor}>
+                  <a href={p.url}>
+                    <>
+                      <span>{p.title}</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/projects/" class="under-link">All projects <ArrowRight size={16} aria-hidden="true" /></a>
+        </section>
+        <section data-panel id="explore">
+          <h2>Exploring</h2>
+          <ul class="file-list">
+            {
+              topics.map((t) => (
+                <li>
+                  <div>{t.title}</div>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/radar/" class="under-link">My technology radar <ArrowRight size={16} aria-hidden="true" /></a>
+        </section>
+      </div>
+    </div>
+    <div class="retro-bar">
+      <span><Heart size={17} weight="fill" aria-hidden="true" /> Enguerrand.dev</span>
+      <button class="restore" type="button" hidden><TerminalWindow size={18} aria-hidden="true" /> Restore</button>
+      <span><time data-clock="America/Vancouver">PT</time></span>
+    </div>
+  </Scene>
+</div>

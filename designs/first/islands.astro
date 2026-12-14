@@ -1,0 +1,42 @@
+---
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Projects from "../components/Projects.astro";
+import Notes from "../components/Notes.astro";
+import { ArrowUpRight, MicrophoneStage, Hammer, Radar, Broadcast } from "@phosphor-icons/react";
+const ports = [
+  { title: "Talks", url: "/talks/", icon: MicrophoneStage },
+  { title: "Projects", url: "/projects/", icon: Hammer },
+  { title: "Radar", url: "/radar/", icon: Broadcast },
+];
+---
+
+<section class="atlas-intro lab-hero" aria-label="Introduction">
+  <div class="atlas-copy">
+    <h1>Hi, I’m <span>Enguerrand.</span></h1>
+    <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+    <p class="lab-about"><Role city={false} /></p>
+  </div>
+  <nav class="atlas-map" aria-label="Explore the islands">
+    <Art name="islands" wide alt="" />
+    {
+      ports.map(({ title, url, icon: Icon }) => (
+        <a class="island" href={url}>
+          <span>
+            <Icon aria-hidden="true" weight="duotone" size={19} />
+            {title}
+            <ArrowUpRight aria-hidden="true" size={15} />
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+  <Contact compact />
+</section>
+<div class="lab-stack">
+  <Talks mode="tiles" />
+  <Projects />
+  <Notes />
+</div>

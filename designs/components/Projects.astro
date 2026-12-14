@@ -1,0 +1,37 @@
+---
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { projects, number } from "./content";
+const { title = "Side projects", mode = "paper", label = "", featured = projects } = Astro.props;
+---
+
+<section
+  class:list={["lab-block", "lab-projects", "projects-" + mode]}
+  id="projects"
+  aria-labelledby="projects-title"
+>
+  <div class="lab-head">
+    <h2 id="projects-title">{label && <small>{label}</small>}{title}</h2>
+    <a href="/projects/">All projects <ArrowRight aria-hidden="true" size={17} /></a>
+  </div>
+  <ul>
+    {
+      featured.map((project: (typeof projects)[number], i: number) => (
+        <li id={project.anchor} tabindex="-1">
+          <a class="project-link" href={project.url}>
+            {!["list", "index"].includes(mode) && (
+              <img src={project.illustration} loading="lazy" alt="" width="512" height="384" />
+            )}
+            {mode === "index" && <span class="project-no">{number(i + 1)}</span>}
+            <div>
+              <p class="lab-kicker">{project.status}</p>
+              <h3>
+                {project.title} <ArrowUpRight aria-hidden="true" size={18} />
+              </h3>
+              <p class="project-blurb">{project.description}</p>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

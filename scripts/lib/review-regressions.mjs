@@ -4,6 +4,65 @@ import { checkTextScaling } from "./review-text-scaling.mjs";
 import { checkVideoActivation } from "./review-video.mjs";
 import { checkGlobeLabelBounds } from "./review-globe-labels.mjs";
 
+async function checkProjectDivider(page, origin, candidate) {
+  await page.goto(origin, { waitUntil: "networkidle" });
+  const scanner = page.locator("#projects .project-row").first();
+  await scanner.evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
+  // The target revision uses side-by-side project cards.
+  if (!candidate) {
+    await scanner.hover();
+    return;
+  }
+
+  const divider = page.locator("#projects .project-row + .project-divider").first();
+  const box = await divider.boundingBox();
+  const row = await scanner.boundingBox();
+  assert.equal(box?.height, 1, "The first two projects need a one-pixel divider");
+  assert.equal(box.width, row.width);
+  assert.equal(box.y, row.y + row.height);
+  const strip = offset => page.screenshot({
+    clip: { x: Math.round(box.x), y: Math.round(box.y) + offset, width: Math.floor(box.width), height: 1 },
+  });
+  const before = await strip(0);
+  assert.ok(!before.equals(await strip(-2)), "The divider must differ from the surrounding background");
+  await scanner.hover();
+  // The reported disappearance happens several seconds after the illustration moves.
+  for (let second = 1; second <= 4; second++) {
+    await page.waitForTimeout(1000);
+    assert.ok(await scanner.evaluate(element => element.matches(":hover")));
+    assert.ok(before.equals(await strip(0)), `The divider must stay painted after ${second} s of hovering`);
+  }
+}
+
+async function checkFirstGlobeDrag(page, globe) {
+  const sphere = globe.locator(".talk-globe-visual");
+  const poster = globe.locator(".globe-poster");
+  const fallback = globe.locator(".globe-fallback");
+  await sphere.scrollIntoViewIfNeeded();
+  const { x, y, width } = await sphere.boundingBox();
+  // Hold the renderer download so even a warm local cache exposes an early swap.
+  const renderer = Promise.withResolvers();
+  await page.route("**/three.module.*.js", async route => {
+    await renderer.promise;
+    await route.fallback();
+  });
+  try {
+    await page.mouse.move(x + width / 2, y + width / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.65, y + width * 0.4);
+    await page.mouse.up();
+    assert.ok(await poster.isVisible(), "Keep the painting in view during the first drag");
+    assert.equal(await fallback.isVisible(), false, "Do not flash the SVG while the renderer loads");
+    assert.notEqual(await poster.evaluate(image => getComputedStyle(image).transform), "none");
+  } finally {
+    renderer.resolve();
+  }
+  await poster.waitFor({ state: "detached" });
+  const rotation = JSON.parse(await globe.locator("geographic-globe").getAttribute("data-orientation"));
+  assert.ok(rotation[0] > -20 && rotation[1] > -80, "Keep both axes of the first drag");
+  assert.ok(await globe.locator("geographic-globe[data-ready]").count() || await fallback.isVisible());
+}
+
 // Some browsers stop accepting history writes after a burst of keystrokes.
 async function checkQueryHistory(page, input, query) {
   const deferred = await input.evaluate((field, text) => {
@@ -107,6 +166,50 @@ export async function checkRadarHistory(page, origin, navigate) {
   return { crossTopicHistory: true, paginatedHistory: true, queryHistory: true, clear: true, states };
 }
 
+async function checkViewGuide(page, origin) {
+  await page.goto(origin, { waitUntil: "networkidle" });
+  const guide = page.locator(".view-guide > summary");
+  assert.equal(await guide.count(), 1, "Home has a landmark guide");
+  const toggle = page.getByRole("checkbox", { name: "Pause Skyride animation" });
+  const scene = page.locator(".lift");
+  const control = page.locator(".ride-switch");
+  await control.waitFor({ state: "visible" });
+  await toggle.press("Space");
+  assert.equal(await toggle.isChecked(), true);
+  // The compositor finishes the pending pause on the next animation frame.
+  await scene.evaluate(async node => {
+    await Promise.all(node.getAnimations({ subtree: true }).map(a => a.ready));
+  });
+  const bounds = await scene.boundingBox();
+  const button = await control.boundingBox();
+  assert.equal(await scene.locator(".car").count(), 2);
+  assert.equal(await scene.locator(".gondola").count(), 10);
+  const vehicles = scene.locator(".car, .gondola");
+  const frames = () => vehicles.evaluateAll(cars => cars.map(car => getComputedStyle(car).transform));
+  const playStates = () => vehicles.evaluateAll(cars => cars.map(car => getComputedStyle(car).animationPlayState));
+  const paused = await frames();
+  assert.equal(paused.length, 12);
+  assert.ok((await playStates()).every(state => state === "paused"), "Pause must stop both lifts");
+  await guide.press("Enter");
+  assert.equal(await page.locator(".markers b:visible").count(), 3);
+  assert.equal(await page.locator(".guide-body li:visible").count(), 3);
+  assert.equal(await page.locator(".sources p").isVisible(), false);
+  assert.equal(await scene.isVisible(), true, "Markers must not replace the mountain scene");
+  assert.equal(await control.isVisible(), true);
+  assert.deepEqual(await scene.boundingBox(), bounds);
+  assert.deepEqual(await control.boundingBox(), button);
+  assert.deepEqual(await frames(), paused, "Opening the guide must preserve the paused frame");
+  const credits = page.locator(".sources summary");
+  await credits.press("Enter");
+  assert.equal(await page.locator(".sources p").isVisible(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await credits.press("Enter");
+  await toggle.press("Space");
+  assert.equal(await toggle.isChecked(), false);
+  assert.ok((await playStates()).every(state => state === "running"), "Both lifts resume with the guide open");
+  return { landmarks: 3, scene: bounds, pause: button };
+}
+
 // Follow real links: a direct page load cannot detect stale transition state.
 export async function captureRegressions(browser, origin, output, candidate) {
   const results = [];
@@ -117,6 +220,8 @@ export async function captureRegressions(browser, origin, output, candidate) {
     ...[390, 1440].map(width => ({ name: `radar-history-${width}`, width, kind: "radar" })),
     ...[320, 390, 767].map(width => ({ name: `navigation-${width}`, width, kind: "navigation" })),
     { name: "navigation-motion-390", width: 390, kind: "navigation", motion: "no-preference" },
+    ...[390, 1440].map(width => ({ name: `view-guide-${width}`, width, kind: "guide", motion: "no-preference" })),
+    { name: "project-divider-1440", width: 1440, kind: "project-divider", motion: "no-preference" },
     ...[390, 1440].map(width => ({ name: `search-return-${width}`, width, kind: "search" })),
     ...[320, 390, 768, 916, 1440, 3440].map(width => ({ name: `talk-globe-${width}`, width, kind: "globe" })),
     { name: "scenery-home-motion-3440", width: 3440, kind: "scenery", page: "home", motion: "no-preference" },
@@ -158,6 +263,10 @@ export async function captureRegressions(browser, origin, output, candidate) {
     try {
       if (test.kind === "text") {
         metrics = await checkTextScaling(page, origin);
+      } else if (test.kind === "guide") {
+        metrics = await checkViewGuide(page, origin);
+      } else if (test.kind === "project-divider") {
+        await checkProjectDivider(page, origin, candidate);
       } else if (test.kind === "video") {
         metrics = await checkVideoActivation(page, origin, navigate);
       } else if (test.kind === "fonts") {
@@ -197,6 +306,11 @@ export async function captureRegressions(browser, origin, output, candidate) {
           assert.equal(await toggle.getAttribute("aria-expanded"), "false");
           assert.equal(await toggle.getAttribute("aria-label"), "Open navigation");
           assert.equal(await page.locator("main").evaluate(node => node.inert), false);
+          if (candidate) {
+            assert.equal(await page.locator("[data-site-menu]:modal").count(), 0);
+            assert.equal(await page.getByRole("main").count(), 1);
+            assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+          }
           assert.equal((await page.locator(".site-brand").textContent()).trim(), "Enguerrand Allamel");
           assert.equal(await page.locator(".site-brand").isVisible(), new URL(page.url()).pathname !== "/",
             "The name is hidden only on Home");
@@ -204,6 +318,13 @@ export async function captureRegressions(browser, origin, output, candidate) {
         await toggle.click();
         const lastNavLink = page.locator("[data-site-nav-links] a").last();
         await lastNavLink.waitFor({ state: "visible" });
+        if (candidate) {
+          const menu = page.getByRole("dialog", { name: "Site menu", exact: true });
+          assert.equal(await menu.evaluate(node => node.matches(":modal")), true, "Navigation must open as a native modal");
+          assert.equal(await menu.getByRole("navigation").count(), 1, "Use the shared navigation inside the dialog");
+          await page.locator(".site-skip-link").evaluate(link => link.focus());
+          assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Background focus must stay blocked");
+        }
         await lastNavLink.focus();
         await page.keyboard.press("Tab");
         assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Home menu wraps past its hidden brand");
@@ -226,9 +347,27 @@ export async function captureRegressions(browser, origin, output, candidate) {
         await assertClosed();
         assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Escape returns focus");
         await toggle.click();
+        if (candidate && test.width === 767) {
+          await page.setViewportSize({ width: 767, height: 240 });
+          await lastNavLink.focus();
+          const last = await lastNavLink.boundingBox();
+          assert.ok(last && last.y + last.height <= 240, "The focused link must fit in a short landscape viewport");
+          await toggle.focus();
+          await page.keyboard.press("Tab");
+          const first = await page.locator("[data-site-nav-links] a").first().boundingBox();
+          const close = await toggle.boundingBox();
+          assert.ok(first && close && first.y >= close.y + close.height, "The close button must not cover the first link");
+        }
         await page.setViewportSize({ width: 768, height: 900 });
-        await page.waitForFunction(() => !document.querySelector("[data-site-nav-links]").inert);
+        // Links are active in both the open dialog and the desktop navigation.
+        // Wait for the breakpoint handler to close the dialog before resizing again.
+        await page.waitForFunction(() =>
+          document.querySelector("[data-site-nav-toggle]").getAttribute("aria-expanded") === "false" &&
+          !document.querySelector("[data-site-nav-links]").inert);
+        assert.equal(await toggle.isVisible(), false, "Hide the menu button on desktop");
+        assert.equal(await lastNavLink.isVisible(), true, "Show the desktop links");
         await page.setViewportSize({ width: test.width, height: 900 });
+        await page.waitForFunction(() => document.querySelector("[data-site-nav-links]").inert);
         await assertClosed();
         await navigate(() => page.locator(".site-brand").click(), `${origin}/`);
         await assertClosed();
@@ -333,6 +472,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
           const box = await article.boundingBox();
           assert.ok(box.y >= 0 && box.y < 900, "The selected talk must scroll into view");
         }
+        if (candidate && [390, 1440].includes(test.width)) await checkFirstGlobeDrag(page, globe);
       } else {
         await page.goto(`${origin}${test.page === "home" ? "/" : "/projects/"}`, { waitUntil: "networkidle" });
         await page.locator(".harbour-art").scrollIntoViewIfNeeded();

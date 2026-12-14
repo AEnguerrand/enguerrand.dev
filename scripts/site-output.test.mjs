@@ -99,6 +99,32 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.doesNotMatch(text(home.nodes[0]), /Sample content|Example project|titles to confirm/);
 });
 
+test("Home and Projects use the same versioned project illustrations", async () => {
+  const { illustrations } = JSON.parse(await readFile(new URL("../src/data/responsive-assets.json", import.meta.url), "utf8"));
+  const names = ["document-to-pdf", "archive-box", "weather-map"];
+  for (const { nodes } of [home, projectsPage]) {
+    const pictures = nodes.filter((node) => attrs(node).class?.split(" ").includes("project-illustration"));
+    assert.equal(pictures.length, names.length);
+    for (const [index, picture] of pictures.entries()) {
+      const image = attrs(walk(picture).find((node) => node.tagName === "img"));
+      const variants = illustrations[names[index]];
+      assert.equal(image.alt, "");
+      assert.ok(variants.some(({ src }) => src === image.src));
+      assert.equal(image.srcset, variants.map(({ src, width }) => `${src} ${width}w`).join(", "));
+      assert.ok(image.sizes);
+    }
+  }
+});
+
+test("Project illustrations stay out of the client JavaScript", async () => {
+  const files = (await readdir(new URL("_astro/", output))).filter((file) => file.endsWith(".js"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const script = await load(`_astro/${file}`);
+    assert.doesNotMatch(script, /\/images\/(?:optimized|illustrations)\/(?:document-to-pdf|archive-box|weather-map)[.-]/, file);
+  }
+});
+
 test("Talks and Projects indexes start directly with useful content", async () => {
   const talksIndex = await page("talks/index.html");
   const projectsText = text(projectsPage.nodes[0]);
@@ -120,6 +146,22 @@ test("Talks and Projects indexes start directly with useful content", async () =
   }
   const main = talksIndex.nodes.find(node => node.tagName === "main");
   assert.equal(walk(main).filter(node => node.tagName === "a" && attrs(node).href?.startsWith("/talks/")).length, 5, "All talks remain reachable without JavaScript");
+});
+
+test("Talks serves a transparent globe at both sizes before the first drag", async () => {
+  const { nodes } = await page("talks/index.html");
+  const globe = nodes.find((node) => node.tagName === "talk-globe");
+  const elements = walk(globe);
+  const poster = elements.find((node) => node.tagName === "picture");
+  const phone = attrs(walk(poster).find((node) => node.tagName === "source"));
+  const desktop = attrs(walk(poster).find((node) => node.tagName === "img"));
+  assert.equal(desktop.alt, "");
+  assert.equal(phone.media, "(max-width: 850px)");
+  assert.ok(elements.some((node) => "data-defer-until-drag" in attrs(node)));
+  for (const [url, width] of [[phone.srcset, 560], [desktop.src, 829]]) {
+    const frame = await sharp(await readFile(new URL(url.slice(1), output))).metadata();
+    assert.deepEqual([frame.width, frame.height, frame.hasAlpha], [width, width, true]);
+  }
 });
 
 test("Talk keeps source resources, full structured title, and a stable calendar date", async () => {
@@ -469,6 +511,8 @@ test("Every page reuses the homepage navigation and footer", () => {
     const nav = nodes.find(node => node.tagName === "nav" && attrs(node)["aria-label"] === "Main navigation");
     const footer = nodes.find(node => node.tagName === "footer");
     assert.ok(nav && footer, "Each page needs the shared navigation and footer");
+    const flag = walk(footer).find(node => node.tagName === "span" && text(node) === "🇨🇦");
+    assert.ok(flag && attrs(flag)["aria-hidden"] === "true", "The flag is decorative after Canada");
     return { navigation: links(nav), footerLinks: links(footer),
       footerText: text(footer).replace(/\s+/g, " ").trim(),
       footerImages: walk(footer).filter(node => node.tagName === "img").map(node => attrs(node).src) };

@@ -1,0 +1,82 @@
+---
+import Scene from "../components/Scene.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Notes from "../components/Notes.astro";
+import { ArrowRight, ArrowUpRight, Scan, Books, CloudSun } from "@phosphor-icons/react";
+import { projects, number } from "../components/content";
+const labels = [
+  { title: "Scanner", Icon: Scan },
+  { title: "Archive", Icon: Books },
+  { title: "Weather", Icon: CloudSun },
+];
+---
+
+<section class="workroom" id="projects" data-switch aria-labelledby="work-heading">
+  <header class="work-sign">
+    <div>
+      <span class="clue">Enguerrand Allamel</span>
+      <h1 id="work-heading">On my <em>desk.</em></h1>
+    </div>
+    <div class="desk-card"><p class="role-line"><Role city={false} /></p><Contact compact /></div>
+  </header>
+  <div class="desk-space">
+    <Scene id="desk" art="desk" label="desk activity">
+      <div class="desk-pins">
+        {
+          projects.map((project, i) => (
+            <button
+              data-choose-panel={i}
+              data-show-on={i}
+              aria-label={i + 1 + " · Show " + project.title}
+              title={project.title}
+              type="button"
+            >
+              {i + 1}
+            </button>
+          ))
+        }
+      </div>
+    </Scene>
+    <div class="project-files">
+      <div class="file-tabs" data-tabs aria-label="Side projects">
+        {
+          labels.map(({ title, Icon }, i) => (
+            <button type="button" data-tab>
+              <Icon aria-hidden="true" size={20} weight="duotone" />
+              {title}
+            </button>
+          ))
+        }
+      </div>
+      <div class="sheet">
+        {
+          projects.map((p, i) => (
+            <div data-panel id={p.anchor}>
+              <div class="sheet-head">
+                <span class="clue">
+                  Project {number(i + 1)} <span aria-hidden="true">·</span> {p.status}
+                </span>
+                <img src={p.illustration} width="128" height="96" alt="" />
+              </div>
+              <>
+                <h2>{p.title}</h2>
+                <p>{p.description}</p>
+              </>
+              <div class="button-pair">
+                <a class="visit" href={p.url}>
+                  {i === 0 ? "View source" : "Visit website"} <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+                <a class="under-link" href="/projects/">
+                  All projects <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+<div class="lab-stack spread"><Talks mode="index" /><Notes /></div>

@@ -1,0 +1,334 @@
+---
+import { Pause, Play } from "@phosphor-icons/react";
+import { getImage } from "astro:assets";
+import inlet from "@/assets/summer/inlet.webp";
+import journal from "@/assets/summer/journal.webp";
+import lookout from "@/assets/summer/lookout.webp";
+import meadow from "@/assets/summer/meadow.webp";
+import workshop from "@/assets/summer/workshop.webp";
+import paris from "@/assets/summer/paris.webp";
+import hongKong from "@/assets/summer/hk.webp";
+import saltLake from "@/assets/summer/salt-lake.webp";
+import sloop from "@/assets/summer/sloop.webp";
+import harbourJunk from "@/assets/summer/harbour-junk.webp";
+import butterfly from "@/assets/summer/butterfly.webp";
+import Flight from "./Flight.astro";
+
+const paintings = {
+  inlet,
+  journal,
+  lookout,
+  meadow,
+  workshop,
+  paris,
+  "hong-kong": hongKong,
+  "salt-lake-city": saltLake,
+};
+export type Scene = keyof typeof paintings;
+interface Props {
+  scene: Scene;
+  still?: boolean;
+  lazy?: boolean;
+}
+const { scene, still = false, lazy = false } = Astro.props;
+const painting = paintings[scene];
+const small = await getImage({ src: painting, width: 480, format: "webp", quality: 85 });
+const boats: Partial<Record<Scene, ImageMetadata>> = { inlet: sloop, lookout: sloop, "hong-kong": harbourJunk };
+// Anchor the steam and reflections to the painted details in the 800 × 291 view.
+const shores: Partial<Record<Scene, { steam: string; glints: string }>> = {
+  journal: { steam: "translate(655 143)", glints: "translate(41 174)" },
+  workshop: { steam: "translate(569 71)", glints: "translate(50 198)" },
+};
+const boat = boats[scene];
+const shore = shores[scene];
+const flowers = scene === "meadow" || scene === "salt-lake-city";
+---
+
+<div class:list={["summer-scene", scene]} data-motion-story={!still || undefined}>
+  <img
+    src={painting.src}
+    srcset={`${small.src} 480w, ${painting.src} ${painting.width}w`}
+    sizes="(max-width: 850px) min(37vw, 15rem), min(38vw, 24rem)"
+    width={painting.width}
+    height={painting.height}
+    loading={lazy ? "lazy" : "eager"}
+    decoding="async"
+    alt=""
+  />
+  {
+    !still && (
+      <>
+        {!shore && <Flight delay={-6} />}
+        <svg class="details" viewBox="0 0 800 291" aria-hidden="true" focusable="false">
+          {boat && (
+            <g class="sail">
+              <path d="M-58 2Q-3 -2 53 0M-44 6H-13M12 5H34" stroke="#edfaf8" stroke-width="2.5" opacity=".82" />
+              <image class="hull" href={boat.src} x="-40" y="-71" width="80" height="80" />
+            </g>
+          )}
+          {scene === "lookout" && <circle class="lantern" cx="509" cy="80" r="8" fill="#fff8b5" />}
+          {shore && (
+            <g transform={shore.steam} stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round">
+              {[0, 1, 2].map((i) => (
+                <path class="steam" style={{ animationDelay: -1.6 * i + "s" }} d="M0 -5 C-21 -25 20 -27 -2 -53" />
+              ))}
+            </g>
+          )}
+          {flowers ? (
+            <g class="butterfly">
+              {/* Each wing turns at the body. The centre stays in place. */}
+              {[-1, 1].map((side) => (
+                <g transform={`scale(${side} 1)`}>
+                  <g class="flutter">
+                    <svg y="-36" width="36" height="72" viewBox="36 0 36 72" overflow="hidden">
+                      <image href={butterfly.src} width="72" height="72" />
+                    </svg>
+                  </g>
+                </g>
+              ))}
+              <svg x="-2" y="-36" width="4" height="72" viewBox="34 0 4 72" overflow="hidden">
+                <image href={butterfly.src} width="72" height="72" />
+              </svg>
+            </g>
+          ) : (
+            <g transform={shore?.glints ?? "translate(137 244)"} fill="white">
+              {[
+                [0, 0],
+                [66, 13],
+                [119, -4],
+                [92, 2],
+                [35, -6],
+                [14, 7],
+              ].map(([x, y], i) => (
+                <path
+                  class="glint"
+                  style={{ animationDelay: -i * 0.87 + "s" }}
+                  transform={`translate(${x} ${y})`}
+                  d="M-10 0L-1 -1L0 -6L1 -1L11 0L1 1L0 6L-1 1Z"
+                />
+              ))}
+            </g>
+          )}
+        </svg>
+        <label class="scene-control">
+          <input type="checkbox" aria-label="Pause illustration animation" />
+          <span>
+            <>
+              <Pause size={13} weight="fill" aria-hidden="true" />
+              <Play size={13} weight="fill" aria-hidden="true" />
+            </>
+          </span>
+        </label>
+      </>
+    )
+  }
+</div>
+<style>
+  .summer-scene {
+    position: relative;
+    width: 100%;
+    isolation: isolate;
+  }
+  .summer-scene[data-motion-active]:not(:has(input:checked)) {
+    --scene-state: running;
+  }
+  .summer-scene img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 291;
+    display: block;
+  }
+  .details,
+  .scene-control,
+  .scene-control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .details {
+    overflow: visible;
+  }
+  .glint {
+    animation: glimmer 3.8s ease-in-out infinite;
+  }
+  .steam {
+    animation: waft 4.8s ease-out infinite;
+    opacity: 0;
+  }
+  .lantern {
+    animation: glimmer 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px #fff6c5);
+  }
+  .sail {
+    transform: translate(210px, 231px);
+    animation: cross 28s linear -9s infinite;
+  }
+  .lookout .sail {
+    animation-name: cove;
+    transform: translate(145px, 236px) scale(0.68);
+  }
+  .hull {
+    animation: bob 2.7s ease-in-out infinite alternate;
+  }
+  .butterfly {
+    transform: translate(366px, 164px) scale(0.65);
+    animation: drift 14s ease-in-out infinite;
+  }
+  .flutter {
+    animation: flap 0.34s ease-in-out alternate infinite;
+  }
+  .details :is(.glint, .steam, .lantern, .sail, .hull, .butterfly, .flutter) {
+    animation-play-state: var(--scene-state, paused);
+  }
+  @keyframes glimmer {
+    0%,
+    55%,
+    100% {
+      opacity: 0;
+    }
+    74% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 0.14;
+    }
+  }
+  @keyframes waft {
+    from {
+      transform: translateY(2px) scale(0.5);
+      opacity: 0;
+    }
+    33% {
+      opacity: 0.78;
+    }
+    to {
+      transform: translate(-18px, -54px) scale(1.1);
+      opacity: 0;
+    }
+  }
+  @keyframes cross {
+    from {
+      transform: translate(46px, 213px) scale(0.65);
+      opacity: 0;
+    }
+    8%,
+    82% {
+      opacity: 1;
+    }
+    98%,
+    100% {
+      transform: translate(520px, 244px) scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes cove {
+    from {
+      transform: translate(51px, 221px) scale(0.55);
+      opacity: 0;
+    }
+    10%,
+    79% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      transform: translate(301px, 250px) scale(0.83);
+      opacity: 0;
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(-1px) rotate(-3deg);
+    }
+    to {
+      transform: translateY(2px) rotate(2deg);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(352px, 165px) rotate(-19deg) scale(0.57);
+    }
+    24% {
+      transform: translate(243px, 138px) rotate(-8deg) scale(0.75);
+    }
+    42% {
+      transform: translate(337px, 111px) rotate(20deg) scale(0.65);
+    }
+    64% {
+      transform: translate(458px, 143px) rotate(-10deg) scale(0.55);
+    }
+    80% {
+      transform: translate(443px, 169px) rotate(-20deg) scale(0.56);
+    }
+  }
+  @keyframes flap {
+    0% {
+      transform: perspective(110px) rotateY(-76deg);
+    }
+    100% {
+      transform: perspective(110px) rotateY(0deg);
+    }
+  }
+  .scene-control {
+    display: none;
+    cursor: pointer;
+  }
+  .scene-control input {
+    cursor: pointer;
+    opacity: 0;
+    margin: 0;
+  }
+  .scene-control span {
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    right: 0;
+    /* Size the badge to the painting. The input still covers the full scene. */
+    width: clamp(24px, 17%, 32px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: hsl(var(--primary-emphasis));
+    background: hsl(var(--card) / 0.94);
+    border-radius: 50%;
+    border: 1px solid hsl(var(--border));
+    opacity: 0;
+  }
+  .scene-control input:not(:checked) + span :global(svg:last-child),
+  .scene-control input:checked + span :global(svg:first-child) {
+    display: none;
+  }
+  .scene-control:hover span,
+  .scene-control input:is(:checked, :focus-visible) + span {
+    opacity: 1;
+  }
+  .scene-control input:focus-visible + span {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js body:not([data-motion="static"])) .scene-control {
+      display: block;
+    }
+  }
+  @media (hover: none) {
+    .scene-control span {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .details * {
+      animation: none;
+    }
+    .glint {
+      opacity: 0.38;
+    }
+  }
+  @media print {
+    .summer-scene {
+      display: none;
+    }
+  }
+</style>

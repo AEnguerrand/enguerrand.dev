@@ -1,0 +1,27 @@
+---
+import Art from "./Art.astro";
+import { Pause, Play } from "@phosphor-icons/react";
+const { id, art, alt = "", wide = false, label = "scene", cls = "" } = Astro.props;
+---
+
+<div class:list={["scene", "scene-" + id, cls]} data-scene={id} data-motion-story>
+  <div class="scene-world" aria-hidden="true">
+    {art && <Art name={art} alt={alt} wide={wide} />}
+    <slot name="objects" />
+    <canvas class="scene-canvas"></canvas>
+  </div>
+  <slot />
+  <button
+    type="button"
+    class="scene-button"
+    data-motion-control
+    hidden
+    aria-label={"Pause " + label}
+    title={"Pause " + label}
+    data-label={label}
+  >
+    <Pause size={16} weight="fill" aria-hidden="true" className="p-stop" />
+    <Play size={16} weight="fill" aria-hidden="true" className="p-start" />
+    <span>Pause</span>
+  </button>
+</div>
