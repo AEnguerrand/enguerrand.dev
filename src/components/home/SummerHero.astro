@@ -381,6 +381,8 @@ import Flight from "../Flight.astro";
   .markers {
     display: none;
     z-index: 2;
+    /* Draw the pins separately so opening the guide does not repaint the gradient. */
+    transform: translateZ(0);
   }
   /* Keep each line anchored to its mapped point, even in the phone crop. */
   .markers span {
