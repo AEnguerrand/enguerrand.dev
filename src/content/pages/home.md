@@ -26,6 +26,7 @@ currentExploring:
   - title: "AI development security"
     description: "Guardrails for AI coding tools and agent workflows that help teams ship safely."
   - title: "Security automation in delivery platforms"
+    href: "/talks/kubecon-na-2024/#start-with-the-lab"
     description: "Security checks in CI/CD, cloud infrastructure, and Kubernetes."
   - title: "Detection and response"
     description: "Clearer cloud alerts and response workflows, with better SIEM coverage."

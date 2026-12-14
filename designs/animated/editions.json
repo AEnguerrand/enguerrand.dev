@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dawn",
+    "name": "Harbour light",
+    "tone": "#e2f1fc",
+    "ink": "#225b93",
+    "tag": "Seaplane landing",
+    "pitch": "The inlet opens into an index of conference cities.",
+    "try": "Watch the floatplane taxi to the dock and turn for takeoff."
+  },
+  {
+    "id": "otter",
+    "name": "The code otter",
+    "tone": "#e1f4ee",
+    "ink": "#056859",
+    "tag": "Jumping salmon",
+    "pitch": "An otter welcomes visitors and lets them choose what to see.",
+    "try": "Try Projects, then Interests. The salmon jump when you switch."
+  },
+  {
+    "id": "post",
+    "name": "Postcards from the road",
+    "tone": "#f9e8d7",
+    "ink": "#99402c",
+    "tag": "Four illustrated cities",
+    "pitch": "Choose a postcard to open the talks from that city.",
+    "try": "Follow the paper plane from Paris to Salt Lake City."
+  },
+  {
+    "id": "field",
+    "name": "Field notes",
+    "tone": "#e6edde",
+    "ink": "#355e43",
+    "tag": "Butterfly flight",
+    "pitch": "The left page lists security topics. Each selection opens on the facing page.",
+    "try": "Turn a page, or select a note to read it."
+  },
+  {
+    "id": "dusk",
+    "name": "After hours",
+    "tone": "#152d51",
+    "ink": "#ffda8f",
+    "tag": "Night crossings",
+    "pitch": "A recording takes the lead under a sky full of shooting stars.",
+    "try": "Choose another talk to change the programme."
+  },
+  {
+    "id": "desk",
+    "name": "Paper workshop",
+    "tone": "#fce9c9",
+    "ink": "#264aa0",
+    "tag": "Working scanner",
+    "pitch": "Choose an object on the desk to open its project file.",
+    "try": "Select the archive box or the laptop and watch the illustration change."
+  },
+  {
+    "id": "stage",
+    "name": "On the mic",
+    "tone": "#e3e8ff",
+    "ink": "#173cbd",
+    "tag": "Conference lights",
+    "pitch": "Your conference photo shares the stage with a ticket for the selected talk.",
+    "try": "Pick another event and open its session."
+  },
+  {
+    "id": "islands",
+    "name": "Island atlas",
+    "tone": "#d8f4f1",
+    "ink": "#0c5f74",
+    "tag": "Ferry crossings",
+    "pitch": "The three islands lead to talks, projects and your technology radar.",
+    "try": "Choose an island to steer the ferry to its pier."
+  },
+  {
+    "id": "pixel",
+    "name": "Pacific desktop",
+    "tone": "#e7e2ff",
+    "ink": "#493698",
+    "tag": "Pixel harbour",
+    "pitch": "A working desktop looks out over the bay.",
+    "try": "Open a folder. Drag the title bar on desktop, or minimize the window to enjoy the view."
+  },
+  {
+    "id": "weather",
+    "name": "Cloud station",
+    "tone": "#e3f3ff",
+    "ink": "#25608e",
+    "tag": "Interactive sky",
+    "pitch": "Vancouver and Grospierres share a clock panel above your weather project.",
+    "try": "Switch from wind to rain or sunshine to change the illustration."
+  },
+  {
+    "id": "snow",
+    "name": "First snow",
+    "tone": "#e4effb",
+    "ink": "#144f8b",
+    "tag": "Gondola ride",
+    "pitch": "Your familiar greeting sits above a snowy mountain lake and a working gondola line.",
+    "try": "Watch the cars pass each other above the trees."
+  }
+]

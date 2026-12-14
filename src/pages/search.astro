@@ -82,7 +82,7 @@ const PageContent = renderedPage?.Content;
 ---
 
 <BaseLayout title={page.data.title ?? "Search"} noindex={true}>
-  <PageIntro title={page.data.title ?? "Search"} description="Find talks, projects, topics, and pages." />
+  <PageIntro scene="lookout" title={page.data.title ?? "Search"} description="Find talks, projects, topics, and pages." />
 
   <SiteSearch items={searchItems} placeholder={placeholder} />
 

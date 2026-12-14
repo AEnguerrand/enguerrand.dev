@@ -82,11 +82,11 @@ export function GitHubStars({dataset}: {dataset: StarredDataset | null}) {
             <span className="flex min-w-0 items-start gap-3">
               <TopicIcon slug={group.slug} className="mt-1 h-5 w-5 shrink-0" />
               <span className="min-w-0">
-                <span className="block font-[family-name:var(--font-display)] text-xl font-medium leading-snug">{starsListName(group.name)}</span>
-                <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">{starsListDescription(group)}</span>
+                <span className="stars-topic-name">{starsListName(group.name)}</span>
+                <span className="stars-topic-summary">{starsListDescription(group)}</span>
               </span>
             </span>
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground"><span className="sr-only">Repositories: </span>{group.repos.length} <span aria-hidden="true">→</span></span>
+            <span className="stars-topic-count"><span className="sr-only">Repositories: </span>{group.repos.length} <span aria-hidden="true">→</span></span>
           </a>
         </li>
       )}</ul> : <p>No starred repositories yet.</p>}

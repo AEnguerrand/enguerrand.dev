@@ -16,6 +16,14 @@ async function variant(source, width, quality = 86) {
   const metadata = await sharp(bytes).metadata();
   return { src: `/images/optimized/${name}`, width: metadata.width, height: metadata.height, bytes: bytes.length };
 }
+async function projectIllustrations() {
+  const images = {};
+  for (const name of ['document-to-pdf', 'archive-box', 'weather-map']) {
+    const source = `/images/illustrations/${name}.webp`;
+    images[name] = await Promise.all([88, 176, 264, 464].map(width => variant(source, width, 92)));
+  }
+  return images;
+}
 const manifest = {
   sources,
   globe: {
@@ -33,6 +41,7 @@ const manifest = {
     },
   },
   harbour: await Promise.all([640, 960, 1280].map(width => variant('/images/scenic/vancouver-harbour-map-aligned.webp', width, 90))),
+  illustrations: await projectIllustrations(),
   icons: {
     '/projects/foliobruma-scanner-icon.png': await Promise.all([40, 80, 120].map(width => variant('/projects/foliobruma-scanner-icon.png', width, 90))),
   },

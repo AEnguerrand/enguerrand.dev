@@ -1,0 +1,100 @@
+---
+import Scene from "../components/Scene.astro";
+import Art from "../components/Art.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Notes from "../components/Notes.astro";
+import Projects from "../components/Projects.astro";
+import { ArrowRight, MapPin, AirplaneTilt, HouseLine, EnvelopeOpen } from "@phosphor-icons/react";
+import { talks, number } from "../components/content";
+const stops = [
+  { city: "Vancouver", art: "post", subtitle: "Home" },
+  { city: "Paris", art: "paris", subtitle: "France" },
+  { city: "Salt Lake City", art: "slc", subtitle: "Utah" },
+  { city: "Hong Kong", art: "hk", subtitle: "KubeCon China" },
+];
+---
+
+<div class="travel-book" data-switch data-default="1">
+  <header class="postmark">
+    <div>
+      <span class="clue"><EnvelopeOpen size={18} aria-hidden="true" />Postcards from the road</span>
+      <h1>Bonjour, I’m <span>Enguerrand.</span></h1>
+      <p class="role-line"><Role /></p>
+    </div>
+    <Contact compact />
+  </header>
+  <div class="air-route" data-tabs aria-label="Postcards by city">
+    {
+      stops.map(({ city }, i) => (
+        <button type="button" data-tab>
+          <span>
+            {i === 0 ? (
+              <HouseLine weight="duotone" size={17} aria-hidden="true" />
+            ) : (
+              <MapPin size={18} weight="fill" aria-hidden="true" />
+            )}
+            <AirplaneTilt size={21} weight="fill" aria-hidden="true" />
+          </span>
+          {city}
+        </button>
+      ))
+    }
+  </div>
+  <div class="album" id="selected-talks">
+    <Scene id="post" label="postcard animation">
+      <div slot="objects" class="prints">
+        {
+          stops.map(({ art }, i) => (
+            <div data-illustration={i}>
+              <Art name={art} />
+            </div>
+          ))
+        }
+      </div>
+    </Scene>
+    <div class="reverse">
+      {
+        stops.map(({ city, subtitle }, i) => (
+          <section data-panel>
+            <p class="clue">
+              Nº {number(i + 1)} / {number(stops.length)} · {subtitle}
+            </p>
+            <h2>{city}</h2>
+            {i === 0 ? (
+              <>
+                <p class="address-note">I’m based in Vancouver. I build secure and reliable cloud platforms.</p>
+                <a class="under-link" href="/about/">
+                  More about me <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              </>
+            ) : (
+              <ul class="short-list">
+                {talks
+                  .filter((t) => t.city === city)
+                  .map((t) => (
+                    <li>
+                      <a href={t.href}>
+                        <small>
+                          {t.short} · <time datetime={t.date}>{t.when}</time>
+                        </small>
+                        <strong>{t.name}</strong>
+                        <ArrowRight size={19} aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+      <div class="button-pair">
+        <a href="/talks/" class="under-link">All talks <ArrowRight size={16} aria-hidden="true" /></a>
+        <button type="button" data-step="1"
+          >Next postcard <AirplaneTilt size={16} weight="fill" aria-hidden="true" /></button
+        >
+      </div>
+    </div>
+  </div>
+</div>
+<div class="lab-stack spread"><Projects mode="list" /><Notes /></div>

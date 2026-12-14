@@ -7,7 +7,7 @@ import { captureRegressions } from "./review-regressions.mjs";
 
 const routes = ["/", "/talks/kubecon-na-2024/", "/blog/", "/talks/aws-summit-paris-2025/", "/github-stars/"];
 const widths = [390, 768, 1440];
-const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const mime = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ico": "image/x-icon", ".pdf": "application/pdf" };
 const walk = (node) => [node, ...(node.childNodes ?? []).flatMap(walk)];
 const attrs = (node) => Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
 const text = (node) => ["script", "style"].includes(node.tagName) ? "" : node.value ?? (node.childNodes ?? []).map(text).join("");
@@ -128,6 +128,26 @@ export async function captureBrowser(dist, output, candidate) {
             await page.keyboard.press("ControlOrMeta+k");
             await page.locator("#command-dialog-input").fill("SLSA");
             await page.locator('#command-dialog-results a[href="/talks/kubecon-na-2024/"]').waitFor({ state: "visible" });
+            if (candidate) {
+              const input = page.locator("#command-dialog-input");
+              await input.fill("cosign");
+              await page.locator('#command-dialog-results a[href="/talks/kubecon-na-2024/"]').waitFor();
+              await page.locator('#command-dialog-results a[href="/talks/kubecon-china-2024/"]').waitFor();
+              await page.locator('#command-dialog-results a[href="/radar/"]').waitFor();
+              await page.keyboard.press("ArrowDown");
+              const selected = page.locator('#command-dialog-results [aria-selected="true"]');
+              if (await selected.getAttribute("id") !== await input.getAttribute("aria-activedescendant"))
+                errors.push("Search focus and selection disagree");
+              await page.keyboard.press("Tab");
+              await page.keyboard.press("Tab");
+              if (!await page.locator("[data-command-more]").evaluate(link => link === document.activeElement))
+                errors.push("Tab must skip the search options and reach full search");
+              await input.fill("missing + &");
+              const url = new URL(await page.locator("[data-command-more]").getAttribute("href"), origin);
+              if (url.pathname !== "/search/" || url.searchParams.get("q") !== "missing + &")
+                errors.push("Full search lost the query");
+              if (await input.getAttribute("aria-activedescendant")) errors.push("Empty search has a stale selection");
+            }
             await page.keyboard.press("Escape");
             // Chromium first uses Escape to clear a non-empty native search input.
             // With the query cleared, the next Escape must close the dialog.

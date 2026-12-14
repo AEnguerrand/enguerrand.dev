@@ -5,14 +5,15 @@ interface Props {
   href: string;
   label: string;
   class?: string;
+  projectName?: string;
 }
 
-const { href, label, class: className } = Astro.props;
+const { href, label, projectName, class: className } = Astro.props;
 const isGitHub = new URL(href).hostname === "github.com";
 const Icon = isGitHub ? GithubLogo : GlobeHemisphereWest;
 ---
 
-<a class={className} href={href}>
+<a class={className} href={href} aria-label={projectName ? `${label} for ${projectName}` : undefined}>
   <Icon size={18} weight="regular" aria-hidden="true" />
   <span>{label}</span>
 </a>

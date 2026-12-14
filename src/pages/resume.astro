@@ -12,7 +12,7 @@ import { certifications, community, education, experience, resumeProfile, resume
   description="Resume of Enguerrand Allamel, a Senior Platform Security Engineer specializing in AI development guardrails, AWS, Kubernetes, SLSA, SRE, and secure CI/CD."
 >
   <div class="resume-page">
-    <PageIntro title={resumeProfile.name} eyebrow={resumeProfile.eyebrow} class="resume-header">
+    <PageIntro scene="inlet" still title={resumeProfile.name} eyebrow={resumeProfile.eyebrow} class="resume-header">
       <p class="resume-title">{resumeProfile.title}</p>
       <p class="resume-intro">{resumeProfile.intro}</p>
       <div class="site-action-row">
@@ -90,6 +90,13 @@ import { certifications, community, education, experience, resumeProfile, resume
             </div>
           ))}
         </div>
+        <details class="logo-credits">
+          <summary>Logo credits</summary>
+          <p>
+            <a class="site-text-link" href="https://commons.wikimedia.org/wiki/File:Kubernetes_logo_without_workmark.svg">Kubernetes</a> by Google (<a class="site-text-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and{" "}
+            <a class="site-text-link" href="https://commons.wikimedia.org/wiki/File:Amazon_Web_Services_Logo.svg">AWS</a> by Amazon.com, Inc. Both logos were resized and converted to WebP.
+          </p>
+        </details>
       </div>
       <dl class="resume-skills-list">
         {skills.map(([label, value]) => (
@@ -101,8 +108,7 @@ import { certifications, community, education, experience, resumeProfile, resume
 </BaseLayout>
 
 <style>
-  .resume-page {max-width:58rem;}
-  .resume-page :global(.resume-header) {max-width:46rem;}
+  .resume-page > section {max-width:58rem;}
   .resume-title {margin-top:12px;color:hsl(var(--primary));font-size:1.125rem;font-weight:500;}
   .resume-intro {max-width:65ch;margin-top:16px;color:hsl(var(--muted-foreground));font-size:1rem;line-height:1.75;}
   .resume-link {min-height:44px;font-size:.875rem;}
@@ -127,6 +133,9 @@ import { certifications, community, education, experience, resumeProfile, resume
   .resume-school > p:last-child {margin-top:5px;}
   .resume-certifications {margin-top:24px;}
   .resume-certifications h3 {font-family:var(--font-sans);}
+  .logo-credits {margin-top:10px;color:hsl(var(--muted-foreground));font-size:.8125rem;line-height:1.6;}
+  .logo-credits summary {width:fit-content;padding:5px 0;cursor:pointer;}
+  .logo-credits summary:hover {color:hsl(var(--primary));}
   .resume-certification-list {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;margin-top:14px;}
   .resume-certification {display:flex;align-items:center;gap:12px;font-size:.875rem;line-height:1.5;}
   .resume-certification img {width:40px;height:40px;flex-shrink:0;object-fit:contain;}
@@ -145,7 +154,7 @@ import { certifications, community, education, experience, resumeProfile, resume
   @media print {
     .resume-page :global(.resume-header) {padding-bottom:16px;}
     .resume-title {font-size:13pt;}
-    .resume-link {display:none;}
+    .resume-link,.logo-credits {display:none;}
     .resume-company {grid-template-columns:100px minmax(0,1fr);gap:24px;padding:18px 0;}
     .resume-role-heading,.resume-company-heading {break-after:avoid;}
     .resume-bullets li {break-inside:avoid;}

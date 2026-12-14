@@ -18,11 +18,11 @@ resources:
     url: "https://www.youtube.com/watch?v=733HXxEnm0I"
   - label: "English Slides"
     language: "English"
-    url: "https://static.sched.com/hosted_files/kccncossaidevchn2024/91/English%20-%20Securing%20the%20Supply%20Chain%20A%20Practical%20Guide%20to%20SLSA%20Compliance%20from%20Build%20to%20Runtime.pdf"
+    url: "/slides/kubecon-china-2024-en.pdf"
   - label: "Chinese Slides"
     language: "Chinese"
     translation: "automatic"
-    url: "https://static.sched.com/hosted_files/kccncossaidevchn2024/3d/Chinese%20%28Automatic%20Translation%29%20-%20Securing%20the%20Supply%20Chain%20A%20Practical%20Guide%20to%20SLSA%20Compliance%20from%20Build%20to%20Runtime.pdf"
+    url: "/slides/kubecon-china-2024-zh.pdf"
 ---
 
 ## Talk overview

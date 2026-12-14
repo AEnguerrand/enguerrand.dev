@@ -1,0 +1,56 @@
+{
+  "way": 456237945,
+  "route": [
+    {
+      "node": 4525161753, "lat": 49.372408, "lon": -123.0989551,
+      "ground": 292, "downhill": 1386.3, "cable": 305.5
+    },
+    {
+      "node": 1337858942, "lat": 49.3761106, "lon": -123.0910781,
+      "ground": 668, "downhill": 695.5, "cable": 722.5
+    },
+    {
+      "node": 1337859133, "lat": 49.3792545, "lon": -123.0843976,
+      "ground": 1062, "downhill": 84, "cable": 1090.5
+    },
+    {
+      "node": 473408840, "lat": 49.3796959, "lon": -123.083459,
+      "ground": 1090, "downhill": 0, "cable": 1105.1
+    }
+  ],
+  "gauge": 9.6,
+  "view": {
+    "lat": 49.3796392, "lon": -123.0843812,
+    "downhill": 58, "across": 34, "elevation": 1096,
+    "left": 94, "sweep": 144, "horizon": 169, "verticalScale": 465,
+    "horizonStretch": 50, "focus": 0.094, "spread": 0.061
+  },
+  "landmarks": [
+    { "name": "Downtown Vancouver", "lat": 49.286, "lon": -123.1239, "elevation": 125 },
+    { "name": "Stanley Park", "lat": 49.3015, "lon": -123.144, "elevation": 42 },
+    { "name": "Lions Gate Bridge", "lat": 49.3150665, "lon": -123.1389042, "elevation": 62 }
+  ],
+  "blue": {
+    "way": 1232218748,
+    "gauge": 5.6,
+    "route": [
+      { "number": null, "node": 11429360828, "lat": 49.3791, "lon": -123.0826648, "ground": 1085, "cable": 1091 },
+      { "number": 15, "node": 12428805055, "lat": 49.3789991, "lon": -123.0829266, "ground": 1086, "cable": 1093 },
+      { "number": 14, "node": 12428805054, "lat": 49.3788922, "lon": -123.083204, "ground": 1085, "cable": 1096 },
+      { "number": 13, "node": 12428805053, "lat": 49.3787161, "lon": -123.083661, "ground": 1077, "cable": 1094 },
+      { "number": 12, "node": 12428805052, "lat": 49.3786896, "lon": -123.0837297, "ground": 1077, "cable": 1091 },
+      { "number": 11, "node": 12428805051, "lat": 49.378654, "lon": -123.0838219, "ground": 1075, "cable": 1087 },
+      { "number": 10, "node": 13417074307, "lat": 49.3778139, "lon": -123.0859911, "ground": 941, "cable": 968 },
+      { "number": 9, "node": 13417074308, "lat": 49.3769907, "lon": -123.088117, "ground": 819, "cable": 847 },
+      { "number": 8, "node": 13417074306, "lat": 49.3762469, "lon": -123.0900375, "ground": 724, "cable": 760 },
+      { "number": 7, "node": 13417074305, "lat": 49.375928, "lon": -123.090861, "ground": 691, "cable": 716 },
+      { "number": 6, "node": 13417074304, "lat": 49.3755046, "lon": -123.0919543, "ground": 620, "cable": 646 },
+      { "number": 5, "node": 13417074303, "lat": 49.3748788, "lon": -123.0935673, "ground": 513, "cable": 540 },
+      { "number": 4, "node": 13417074302, "lat": 49.3737923, "lon": -123.0964383, "ground": 370, "cable": 396 },
+      { "number": 3, "node": 12442305881, "lat": 49.3732145, "lon": -123.0979349, "ground": 305, "cable": 326 },
+      { "number": 2, "node": 12228360234, "lat": 49.3728338, "lon": -123.0989225, "ground": 296, "cable": 310 },
+      { "number": 1, "node": 12228360233, "lat": 49.3727501, "lon": -123.0991397, "ground": 295, "cable": 305 },
+      { "number": null, "node": 11429360829, "lat": 49.3726086, "lon": -123.0995065, "ground": 290, "cable": 298 }
+    ]
+  }
+}

@@ -37,7 +37,7 @@ const structuredData = {
   description="Browse conference talks and practical resources by cloud security, software supply chain security, Kubernetes, AWS, npm, SLSA, and related topics."
   structuredData={structuredData}
 >
-  <PageIntro title="Talk topics" description="Browse talks by subject, tool, or event." />
+  <PageIntro scene="inlet" title="Talk topics" description="Browse talks by subject, tool, or event." />
   {groups.map((group) => (
     <section aria-labelledby={`${group.id}-heading`} class="topic-group">
     <h2 id={`${group.id}-heading`} class="site-section-title">{group.title}</h2>

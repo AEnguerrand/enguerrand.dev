@@ -58,17 +58,17 @@ const structuredData = [
 ---
 
 <BaseLayout title={`${name} Talks`} description={description} structuredData={structuredData}>
-  <nav aria-label="Breadcrumb" class="pt-3 text-sm text-muted-foreground sm:pt-6">
-    <ol class="flex flex-wrap items-center gap-2">
-      <li><a class="hover:text-foreground" href="/">Home</a></li>
-      <li aria-hidden="true">/</li>
-      <li><a class="hover:text-foreground" href="/topics/">Talk topics</a></li>
-      <li aria-hidden="true">/</li>
-      <li aria-current="page" class="text-foreground">{name}</li>
-    </ol>
-  </nav>
-
-  <PageIntro title={name} description={description} />
+  <PageIntro scene="inlet" title={name} description={description}>
+    <nav slot="breadcrumb" aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <li><a class="inline-flex min-h-6 items-center hover:text-foreground" href="/">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a class="inline-flex min-h-6 items-center hover:text-foreground" href="/topics/">Talk topics</a></li>
+        <li aria-hidden="true" class="hidden sm:block">/</li>
+        <li aria-current="page" class="sr-only text-foreground sm:not-sr-only">{name}</li>
+      </ol>
+    </nav>
+  </PageIntro>
   {isAlias && <p class="topic-alias">This subject is also listed under <a href={topicHref(canonical)} class="site-text-link">{topicTitle(canonical)}</a>. Both pages include the same talks.</p>}
 
   <section aria-labelledby="talks-heading">

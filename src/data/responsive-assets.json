@@ -4,7 +4,10 @@
     "/images/earth/earth-normal.webp": "830638ffc24a6e37d90986ef6123109802440a2caba05df95b1dd873207d24b6",
     "/images/earth/earth-elevation.webp": "f4dc4c9c05796f7639a4ebcf601f2941b9c45f5a45f38fc35422c6b60e4adf23",
     "/images/earth/earth-clouds.webp": "7589991d37037fab75553cd23e46b44efbb2a9c98433961e5b9294694beb52fc",
-    "/images/scenic/vancouver-harbour-map-aligned.webp": "0c8d4ec33846f86ecff2821e7c5eb60c8890e691e18a40a396f033ca0222d702",
+    "/images/scenic/vancouver-harbour-map-aligned.webp": "bc01f3b10fe77c3e339ddba2925d21e0d86812ae3418f5f4257ac6b7e21454c1",
+    "/images/illustrations/document-to-pdf.webp": "1cf9a45f540bfe9c379e8e2ecd00b2a53393bfc3d574f4d13281e4eae6baa258",
+    "/images/illustrations/archive-box.webp": "a20bfa1182a6a1916edc7de5f74de2e198edb00f4c7c26bc924afcb3b6ec3b02",
+    "/images/illustrations/weather-map.webp": "09d58d296ce0fbcc2c0d42bb0e2811bb189e2a62af587d65c0dbc4a14fcfb052",
     "/projects/foliobruma-scanner-icon.png": "666c71d5619ba9b086479b1f7d8fe7985f17a840db7f3a1dba620675c1e450fc"
   },
   "globe": {
@@ -63,24 +66,104 @@
   },
   "harbour": [
     {
-      "src": "/images/optimized/vancouver-harbour-map-aligned-640.3a5a38f8d52a.webp",
+      "src": "/images/optimized/vancouver-harbour-map-aligned-640.c4163d142df6.webp",
       "width": 640,
       "height": 360,
-      "bytes": 68070
+      "bytes": 74648
     },
     {
-      "src": "/images/optimized/vancouver-harbour-map-aligned-960.c2976b2d2c01.webp",
+      "src": "/images/optimized/vancouver-harbour-map-aligned-960.c000b25e3890.webp",
       "width": 960,
       "height": 540,
-      "bytes": 139268
+      "bytes": 151456
     },
     {
-      "src": "/images/optimized/vancouver-harbour-map-aligned-1280.d73f2d02442e.webp",
+      "src": "/images/optimized/vancouver-harbour-map-aligned-1280.8b30b5fee6c5.webp",
       "width": 1280,
       "height": 720,
-      "bytes": 216534
+      "bytes": 235992
     }
   ],
+  "illustrations": {
+    "document-to-pdf": [
+      {
+        "src": "/images/optimized/document-to-pdf-88.9185c08b19a1.webp",
+        "width": 88,
+        "height": 66,
+        "bytes": 3124
+      },
+      {
+        "src": "/images/optimized/document-to-pdf-176.8681567a7d7d.webp",
+        "width": 176,
+        "height": 132,
+        "bytes": 8854
+      },
+      {
+        "src": "/images/optimized/document-to-pdf-264.d04c28508bcb.webp",
+        "width": 264,
+        "height": 198,
+        "bytes": 16974
+      },
+      {
+        "src": "/images/optimized/document-to-pdf-464.6e4250b12b7f.webp",
+        "width": 464,
+        "height": 348,
+        "bytes": 40204
+      }
+    ],
+    "archive-box": [
+      {
+        "src": "/images/optimized/archive-box-88.b144fb0298d1.webp",
+        "width": 88,
+        "height": 66,
+        "bytes": 3568
+      },
+      {
+        "src": "/images/optimized/archive-box-176.c3c095eefac3.webp",
+        "width": 176,
+        "height": 132,
+        "bytes": 9692
+      },
+      {
+        "src": "/images/optimized/archive-box-264.c6b1c819d38a.webp",
+        "width": 264,
+        "height": 198,
+        "bytes": 18258
+      },
+      {
+        "src": "/images/optimized/archive-box-464.1ccefc355c96.webp",
+        "width": 464,
+        "height": 348,
+        "bytes": 40928
+      }
+    ],
+    "weather-map": [
+      {
+        "src": "/images/optimized/weather-map-88.da5499c15850.webp",
+        "width": 88,
+        "height": 66,
+        "bytes": 4000
+      },
+      {
+        "src": "/images/optimized/weather-map-176.53562dfa49bb.webp",
+        "width": 176,
+        "height": 132,
+        "bytes": 11306
+      },
+      {
+        "src": "/images/optimized/weather-map-264.003f11864ff3.webp",
+        "width": 264,
+        "height": 198,
+        "bytes": 22014
+      },
+      {
+        "src": "/images/optimized/weather-map-464.3946f55a737b.webp",
+        "width": 464,
+        "height": 348,
+        "bytes": 50664
+      }
+    ]
+  },
   "icons": {
     "/projects/foliobruma-scanner-icon.png": [
       {

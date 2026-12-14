@@ -24,7 +24,7 @@ const talks = defineCollection({
         .array(
           z.object({
             label: z.string(),
-            url: z.url(),
+            url: z.union([z.url(), z.string().regex(/^\/slides\/[a-z0-9][a-z0-9-]*\.pdf$/)]),
             language: z.string().trim().min(1).optional(),
             translation: z.enum(["automatic"]).optional(),
           })
@@ -55,6 +55,7 @@ const pages = defineCollection({
         .array(
           z.object({
             title: z.string(),
+            href: z.string().startsWith("/talks/").optional(),
             description: z.string(),
           })
         )

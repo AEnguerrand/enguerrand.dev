@@ -2,6 +2,7 @@ import { getCollection, getEntry } from "astro:content";
 import { getPosts, postHref } from "./posts";
 import { starsGroups, starsListHref, starsListName, starsListDescription } from "./stars";
 import { canonicalTopics, topicDescription, topicHref, topicTitle } from "./topics";
+import { signals } from "./radar";
 import { resumeSearchText } from "@/data/resume";
 
 export const searchLabels = {
@@ -19,6 +20,7 @@ export interface SearchItem {
   tags?: string[];
   event?: string;
   fullTitle?: string;
+  keywords?: string;
   date?: string;
 }
 
@@ -41,9 +43,14 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     getEntry("pages", "home"), getCollection("talks"), getPosts(),
   ]);
   const topics = canonicalTopics(talks.flatMap(talk => talk.data.tags ?? []));
+  // A tool can be linked in one session and named in plain text in another.
+  const linkLabels = [...new Set(talks.flatMap(talk =>
+    Array.from((talk.body ?? "").matchAll(/\[([^\]]+)\]\(/g), match => match[1])
+  ))];
   return [
     ...pages.filter(([id]) => id !== "blog" || posts.length > 0).map(([id, title, href, summary]): SearchItem => ({
       id: `page-${id}`, kind: "page", title, href, summary,
+      keywords: id === "radar" ? signals.map(signal => signal.title).join(" ") : undefined,
       content: id === "resume" ? resumeSearchText : undefined,
     })),
     ...(home?.data.projects ?? []).map((project, i): SearchItem => ({
@@ -54,6 +61,11 @@ export async function getSearchItems(): Promise<SearchItem[]> {
       id: `talk-${talk.id}`, kind: "talk", title: talk.data.displayTitle ?? talk.data.title,
       href: `/talks/${talk.id}/`, summary: talk.data.summary, event: talk.data.event,
       fullTitle: talk.data.displayTitle ? talk.data.title : undefined,
+      // Keep quick search small. Include resource names and linked tools from the notes.
+      keywords: [
+        ...(talk.data.resources ?? []).map(resource => resource.label),
+        ...linkLabels.filter(label => talk.body?.includes(label)),
+      ].join(" "),
       date: talk.data.date, tags: talk.data.tags, content: [talk.data.title, talk.body].join(" "),
     })),
     ...posts.map((post): SearchItem => ({

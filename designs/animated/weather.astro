@@ -1,0 +1,80 @@
+---
+import Scene from "../components/Scene.astro";
+import Role from "../components/Role.astro";
+import Contact from "../components/Contact.astro";
+import Talks from "../components/Talks.astro";
+import Notes from "../components/Notes.astro";
+import Projects from "../components/Projects.astro";
+import { ArrowUpRight, ArrowRight, CloudRain, Wind, Sun, MapPin, CloudSun } from "@phosphor-icons/react";
+import { projects } from "../components/content";
+const project = projects[2];
+const skies = [
+  { name: "Sun", Icon: Sun, description: "Sunbeams and a flock of birds." },
+  { name: "Wind", Icon: Wind, description: "A red kite on a gusty day." },
+  { name: "Rain", Icon: CloudRain, description: "Raindrops fall and ripple in puddles." },
+];
+const stations = [
+  { city: "Vancouver", region: "British Columbia, Canada", zone: "America/Vancouver" },
+  { city: "Grospierres", region: "Ardèche, France", zone: "Europe/Paris" },
+];
+---
+
+<div class="almanac">
+  <header class="clocks">
+    {
+      stations.map(({ city, region, zone }) => (
+        <div class="station">
+          <div>
+            <>
+              <strong>{city}</strong>
+              <span>{region}</span>
+            </>
+          </div>
+          <time data-clock={zone}>{city === "Vancouver" ? "PT" : "CET"}</time>
+        </div>
+      ))
+    }
+  </header>
+  <div class="airspace" data-switch data-default="1">
+    <div class="sky-text">
+      <h1>Hi, I’m <span>Enguerrand.</span></h1>
+      <p class="lab-lead">I build secure and reliable cloud platforms.</p>
+      <p class="lab-about"><Role /></p>
+      <Contact compact />
+    </div>
+    <div class="sky-control">
+      <Scene id="weather" art="weather" label="illustrated weather" />
+      <div class="studio-controls">
+        <p class="clue">Change the sky</p>
+        <div data-tabs aria-label="Choose an illustrated sky">
+          {
+            skies.map(({ name, Icon }) => (
+              <button type="button" data-tab>
+                <Icon weight="duotone" size={19} aria-hidden="true" />
+                {name}
+              </button>
+            ))
+          }
+        </div>
+        {
+          skies.map(({ description }) => (
+            <p class="sr-only" data-panel>
+              {description}
+            </p>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <section class="weather-spot" aria-label="Weather project" id="weather">
+    <img src={project.illustration} alt="" width="170" height="130" />
+    <div><span class="clue">Weather project</span><h2>{project.title}</h2><p>{project.description}</p></div>
+    <a class="visit" href={project.url}>See rankings <ArrowUpRight size={18} aria-hidden="true" /></a>
+  </section>
+</div>
+<div class="lab-stack">
+  <div class="spread">
+    <Talks mode="index" /><Projects mode="list" title="Other projects" featured={projects.slice(0, 2)} />
+  </div>
+  <Notes />
+</div>

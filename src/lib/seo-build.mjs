@@ -82,7 +82,7 @@ export function createSeoBuild() {
           let cards = 0;
           for (const file of files) {
             const metadata = headMetadata(await readFile(join(output, file), "utf8"));
-            const path = file === "404.html" ? "/404/" : `/${file.replace(/index\.html$/, "")}`;
+            const path = file === "404.html" ? "/404" : `/${file.replace(/index\.html$/, "")}`;
             const pageUrl = new URL(path, site).toString();
             // Aliases stay accessible. Only the preferred page goes in the sitemap and writes its card.
             if (metadata.canonical !== pageUrl) continue;

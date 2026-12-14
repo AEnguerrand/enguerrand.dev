@@ -11,11 +11,16 @@
     const dialog = document.getElementById("site-command-dialog");
     const input = dialog?.querySelector("[data-command-input]");
     const results = dialog?.querySelector("[data-command-results]");
+    const more = dialog?.querySelector("[data-command-more]");
     const status = dialog?.querySelector("[data-command-status]");
 
-    if (!(dialog instanceof HTMLDialogElement) || !(input instanceof HTMLInputElement) || !results || !status) {
+    if (!(dialog instanceof HTMLDialogElement) || !(input instanceof HTMLInputElement) || !results || !status || !(more instanceof HTMLAnchorElement)) {
       return;
     }
+
+    document.querySelectorAll("[data-command-palette-open]").forEach(button => {
+      button.hidden = false;
+    });
 
     let activeIndex = 0;
     let visibleItems = items.slice(0, 8);
@@ -72,7 +77,9 @@
       results.replaceChildren();
       for (const [index, item] of visibleItems.entries()) {
         const row = document.createElement("li");
+        row.setAttribute("role", "none");
         const link = document.createElement("a");
+        link.tabIndex = -1;
         const title = document.createElement("span");
         const kind = document.createElement("span");
         link.href = item.href;
@@ -87,22 +94,19 @@
         results.append(row);
       }
 
-      if (!visibleItems.length) {
-        const empty = document.createElement("li");
-        empty.className = "command-dialog-empty";
-        empty.textContent = "No results found.";
-        results.append(empty);
-      }
-
-      status.textContent = query
-        ? `${visibleItems.length} ${visibleItems.length === 1 ? "result" : "results"}`
-        : "Quick links";
+      const hasResults = visibleItems.length > 0;
+      results.hidden = !hasResults;
+      input.setAttribute("aria-expanded", String(hasResults));
+      more.hidden = !query;
+      more.href = query ? `/search/?${new URLSearchParams({ q: input.value.trim() })}` : "/search/";
+      status.textContent = !query ? "Quick links" : hasResults
+        ? `${visibleItems.length} quick ${visibleItems.length === 1 ? "result" : "results"}`
+        : "No quick results. Try the full search.";
       setActive(0);
     };
 
     const open = () => {
       if (!dialog.open) dialog.showModal();
-      input.setAttribute("aria-expanded", "true");
       input.value = "";
       render();
       window.requestAnimationFrame(() => input.focus());
@@ -114,10 +118,17 @@
         open();
       }
     }, { signal: controller.signal });
-    window.addEventListener("site-command:open", open, { signal: controller.signal });
+    window.addEventListener("site-command:open", (event) => {
+      event.preventDefault();
+      open();
+    }, { signal: controller.signal });
     input.addEventListener("input", render, { signal: controller.signal });
     input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown") {
+      if (event.isComposing) return;
+      if (event.key === "Enter" && !visibleItems.length && !more.hidden) {
+        event.preventDefault();
+        more.click();
+      } else if (event.key === "ArrowDown") {
         event.preventDefault();
         setActive(activeIndex + 1);
       } else if (event.key === "ArrowUp") {

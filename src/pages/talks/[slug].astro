@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import TalkVideo from "@/components/TalkVideo.astro";
+import SummerScene from "@/components/SummerScene.astro";
+import { talkPlaces } from "@/lib/talk-globe";
 import { getCollection, render } from "astro:content";
 import { getTalkPresentation } from "@/lib/talk-presentation";
 import { topicHref, topicTitle } from "@/lib/topics";
@@ -9,25 +11,39 @@ export async function getStaticPaths() {
   return (await getCollection("talks")).map(talk => ({ params: {slug: talk.id}, props: {talk} }));
 }
 const {talk} = Astro.props;
-const {Content} = await render(talk);
+const {Content, headings} = await render(talk);
+const place = talkPlaces.find(city => city.matches(talk.data.location ?? ""));
+const city = place?.id;
+const scene = city === "paris" || city === "salt-lake-city" || city === "hong-kong" ? city : "inlet";
+const labGuide = headings.find(heading => heading.depth === 2 && heading.slug === "start-with-the-lab");
 const {formattedDate,resources,videoResource,videoEmbedUrl,talkMetadata,structuredData} = getTalkPresentation(talk,Astro.site);
 const contentLabel = talk.id === "aws-summit-paris-2025" ? "Read abstract" : "Read notes";
 const slides = resources.find(resource => /slides/i.test(resource.label));
 const primary = videoEmbedUrl ? {url:"#video",label:"Watch talk"} : slides ? {url:slides.url,label:"View slides"} : {url:"#content",label:contentLabel};
 const secondary = primary.url !== "#content" ? {url:"#content",label:`${contentLabel} ↓`} : resources.length ? {url:"#resources",label:"View sources ↓"} : null;
 const quickResources = resources.filter(resource => /slides|presentation|lab/i.test(resource.label) && resource.url !== primary.url);
+// Let the browser open local PDFs without an Astro transition or hover download.
+const slideAttributes = (url: string) => url.startsWith("/slides/")
+  ? { type: "application/pdf", "data-astro-reload": true, "data-astro-prefetch": "false" }
+  : {};
 const sectionClass = "site-article-section site-section-divider talk-section scroll-mt-40";
 ---
 <BaseLayout title={talk.data.seoTitle ?? talk.data.title} description={talk.data.summary} type="article" publishedTime={`${talk.data.date}T00:00:00.000Z`} structuredData={structuredData}>
-  <header class="site-page-header talk-page-header">
+  <header class="site-page-header talk-page-header article-intro" data-lab-guide={labGuide ? "" : undefined}>
     <a href="/talks/" class="site-back-link">← All talks</a>
+    <SummerScene scene={scene} />
     <p class="site-page-meta"><time datetime={talk.data.date}>{formattedDate}</time>{talk.data.event && <span>· {talk.data.event}</span>}</p>
     <h1 class="site-page-title talk-title">{talk.data.displayTitle ?? talk.data.title}</h1>
-    {talk.data.summary && <p class="site-lead">{talk.data.summary}</p>}
+    {talk.data.summary && <p class="site-lead">
+      {talk.data.summary}
+      {labGuide && <> <a class="site-inline-link" href={`#${labGuide.slug}`}>{labGuide.text}</a></>}
+    </p>}
     <div class="site-action-row" aria-label="Session resources">
-      <a href={primary.url} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{primary.label}</a>
+      <a href={primary.url} {...slideAttributes(primary.url)} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{primary.label}</a>
       {secondary && <a href={secondary.url} class="site-text-link text-sm font-medium">{secondary.label}</a>}
-      {quickResources.map(resource => <a href={resource.url} class="site-text-link font-medium">{resource.displayLabel} ↗</a>)}
+      {quickResources.map(resource => <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link font-medium">
+        {labGuide && resource.label.startsWith("Lab:") ? "Lab repository" : resource.displayLabel} ↗
+      </a>)}
     </div>
     <details id="overview" class="session-details">
       <summary>Session details</summary>
@@ -53,7 +69,7 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
     {resources.length ? <ul class="site-list">{resources.map(resource => (
       <li class="site-list-row py-3">
         <div>
-          <a href={resource.url} class="site-text-link text-sm font-medium">{resource.displayLabel} ↗</a>
+          <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link text-sm font-medium">{resource.displayLabel} ↗</a>
           {resource.language && !resource.displayLabel.toLowerCase().includes(resource.language.toLowerCase()) && (
             <p class="mt-1 text-xs text-muted-foreground">{resource.language}</p>
           )}
@@ -64,11 +80,38 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
 </BaseLayout>
 
 <style>
-  .talk-page-header {max-width:48rem;}
+  /* Match the approximate line lengths of the two web fonts before they load. */
+  @font-face {
+    font-family:"Adjusted Georgia";
+    src:local("Georgia");
+    size-adjust:108.5%;
+  }
+  @font-face {
+    font-family:"Adjusted Times";
+    src:local("Times New Roman"),local("Liberation Serif");
+    size-adjust:119%;
+  }
+  @font-face {
+    font-family:"Adjusted Arial";
+    src:local("Arial"),local("Liberation Sans");
+    size-adjust:109%;
+  }
   .talk-page-header .site-page-meta {margin-top:20px;line-height:1.6;}
-  .talk-title {margin-top:12px;}
-  .talk-page-header .site-lead {max-width:65ch;margin-top:12px;font-size:1rem;line-height:1.7;}
+  .talk-title {margin-top:12px;font-family:var(--font-display-face),"Adjusted Georgia","Adjusted Times",serif;}
+  .talk-page-header .site-lead {max-width:65ch;margin-top:12px;font-family:var(--font-sans-face),"Adjusted Arial",sans-serif;font-size:1rem;line-height:1.7;}
   .talk-page-header .site-action-row {margin-top:20px;gap:12px 20px;}
+  /* Reserve the wrapped lines on small phones, even if local fonts are unavailable. */
+  @media (width < 22.5rem) {
+    .talk-page-header[data-lab-guide] .site-page-meta {min-block-size:calc(3lh + 4px);}
+  }
+  @media (max-width:22rem) {
+    .talk-page-header[data-lab-guide] .talk-title {min-block-size:3lh;}
+    .talk-page-header[data-lab-guide] .site-lead {min-block-size:4lh;}
+  }
+  /* Keep the extra resources on stable rows while Space Grotesk loads. */
+  @media (max-width: 410px) {
+    .talk-page-header .site-action-row > a:nth-child(n+3) {flex-basis:100%;}
+  }
   .session-details {margin-top:24px;border-top:1px solid hsl(var(--border));font-size:.875rem;}
   .session-details summary {width:fit-content;min-height:44px;padding-block:12px;cursor:pointer;color:hsl(var(--muted-foreground));}
   .session-details summary:hover,.session-details[open] summary {color:hsl(var(--foreground));}

@@ -1,0 +1,577 @@
+---
+import {
+  CaretDown,
+  EnvelopeSimple,
+  GithubLogo,
+  LinkedinLogo,
+  Mountains,
+  Pause,
+  Play,
+} from "@phosphor-icons/react";
+import wide from "@/assets/summer/grouse.webp";
+import small from "@/assets/summer/grouse-small.webp";
+import extended from "@/assets/summer/grouse-wide.webp";
+import { sights } from "@/lib/skyride";
+import data from "@/data/skyride.json";
+import Skyride from "./Skyride.astro";
+import Flight from "../Flight.astro";
+---
+
+<section class="summer-hero" aria-label="Introduction" data-hero-motion>
+  <div class="intro">
+    <div class="copy" data-hero-item>
+      <h1>Hi, I'm <span class="home-name">Enguerrand.</span></h1>
+      <p class="mission">I build secure and reliable cloud platforms.</p>
+      <p class="role">
+        I'm a <a
+          class="site-inline-link"
+          href="/resume/"
+          aria-label="Senior Platform Security Engineer — read my resume">Senior Platform Security Engineer</a
+        > at Procurify, based in Vancouver. Here I share talks, notes, and side projects.
+      </p>
+      <div id="contact" class="home-contact" aria-label="Contact links">
+        <a class="site-action site-action-primary" href="mailto:hello@enguerrand.dev"
+          ><EnvelopeSimple size={20} aria-hidden="true" />hello@enguerrand.dev</a
+        >
+        <a class="social" href="https://github.com/AEnguerrand" aria-label="GitHub"
+          ><GithubLogo size={24} aria-hidden="true" /></a
+        >
+        <a class="social" href="https://www.linkedin.com/in/enguerrandallamel/" aria-label="LinkedIn"
+          ><LinkedinLogo size={24} aria-hidden="true" /></a
+        >
+      </div>
+    </div>
+    <div class="forest" data-motion-story>
+      <div class="painting">
+        <div class="panorama">
+          <picture>
+            <source media="(max-width: 800px)" srcset={small.src} />
+            <source media="(min-width: 1850px)" srcset={extended.src} />
+            <img
+              src={wide.src}
+              width={wide.width}
+              height={wide.height}
+              alt="The Red Skyride and small blue gondolas above the forest, looking south across Burrard Inlet to downtown Vancouver."
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="markers" aria-hidden="true">
+            {
+              sights.map(({ x, y }, i) => (
+                <span style={{ left: x + "%", top: y + "%" }}>
+                  <b>{i + 1}</b>
+                </span>
+              ))
+            }
+          </div>
+          <div class="lift"><Flight delay={-8} /><Skyride /></div>
+        </div>
+      </div>
+    </div>
+    <label class="ride-switch">
+      <input type="checkbox" class="sr-only" aria-label="Pause Skyride animation" />
+      <Pause weight="fill" size={15} className="pause" aria-hidden="true" />
+      <Play weight="fill" size={15} className="play" aria-hidden="true" />
+    </label>
+  </div>
+  <details class="view-guide">
+    <summary>
+      <Mountains size={22} weight="duotone" aria-hidden="true" />
+      <span>Grouse Mountain<span class="sr-only"> landmarks</span></span>
+      <CaretDown size={14} aria-hidden="true" />
+    </summary>
+    <div class="guide-body">
+      <ol aria-label="Landmarks and approximate distances from Grouse Mountain">
+        {
+          sights.map(({ name, km }, i) => (
+            <li>
+              <b aria-hidden="true">{i + 1}</b> {name} <span>≈{km} km</span>
+            </li>
+          ))
+        }
+      </ol>
+      <details class="sources">
+        <summary>Credits <CaretDown size={14} aria-hidden="true" /></summary>
+        <p>
+          <a href="https://www.grousemountain.com/skyride">Grouse Mountain</a> ·{" "}
+          <a href={`https://www.openstreetmap.org/way/${data.way}`}>Red Skyride</a> and{" "}
+          <a href={`https://www.openstreetmap.org/way/${data.blue.way}`}>Blue Grouse Gondola</a> · Map ©{" "}
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via{" "}
+          <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a
+          >.{" "}
+          <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain</a> includes data under the{" "}
+          <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.{
+            " "
+          }
+          <a
+            href="https://open-data-portal-metrovancouver.hub.arcgis.com/datasets/metrovancouver::north-vancouver-area-classified-lidar-2022"
+            >2022 LiDAR</a
+          >.{" "}
+          Contains information licensed under the{" "}
+          <a href="https://open-data-portal-metrovancouver.hub.arcgis.com/pages/Open%20Government%20Licence"
+            >Open Government Licence – Metro Vancouver</a
+          >.
+        </p>
+      </details>
+    </div>
+  </details>
+</section>
+<style>
+  .summer-hero {
+    position: relative;
+    isolation: isolate;
+    --paper: hsl(var(--background));
+  }
+  .intro {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(500px, 40vw, 560px);
+    padding-block: 52px 90px;
+  }
+  .copy {
+    position: relative;
+    width: min(45%, 29rem);
+    z-index: 1;
+  }
+  h1 {
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    line-height: 1.01;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+  .home-name {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .mission {
+    margin-top: 1.2rem;
+    font-size: clamp(1.24rem, 1.54vw, 1.45rem);
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .role {
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.58;
+    color: hsl(var(--muted-foreground));
+    text-wrap: pretty;
+    max-width: 44ch;
+  }
+  .home-contact {
+    gap: 6px;
+    margin-top: 22px;
+  }
+  .home-contact a {
+    min-height: 44px;
+  }
+  .home-contact .site-action {
+    margin-right: 8px;
+    padding-inline: 18px;
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.16);
+  }
+  .social {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    border-radius: var(--radius);
+    color: hsl(var(--foreground));
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .social:is(:hover, :focus-visible) {
+    color: hsl(var(--primary));
+    background: hsl(var(--card) / 0.8);
+  }
+  .forest {
+    mask-image: linear-gradient(transparent, black 9%, black 90%, transparent);
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: 100%;
+    max-height: 560px;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .painting {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    isolation: isolate;
+  }
+  /* One north-side view for the map, landmark pins and both lifts. */
+  .panorama {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 100%;
+    aspect-ratio: 1600 / 620;
+    transform: translateY(-50%);
+  }
+  picture,
+  .markers {
+    position: absolute;
+    inset: 0;
+  }
+  picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  picture {
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  /* Fade the trees, lifts and hillside together. The wide painting extends past both edges. */
+  .panorama::before {
+    content: "";
+    position: absolute;
+    inset: 0 -50%;
+    z-index: 1;
+    background: linear-gradient(transparent 81%, var(--paper));
+  }
+  .panorama::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Keep the page colour behind the type and let the trees show at the edges. */
+    background: linear-gradient(
+      102deg,
+      transparent calc(50% - 860px),
+      hsl(var(--background) / 0.86) calc(50% - 610px),
+      var(--paper) calc(50% - 470px) calc(50% - 106px),
+      hsl(var(--background) / 0.94) calc(50% - 35px),
+      transparent calc(50% + 142px)
+    );
+    mask-image: linear-gradient(black 60%, rgb(0 0 0 / 84%) 73%, transparent 97%);
+  }
+  .lift {
+    --scene-state: var(--ride-state, paused);
+    --birds-width: 9%;
+    --birds-left: 84%;
+    --birds-top: 16%;
+    position: absolute;
+    inset: 0;
+  }
+  .forest[data-motion-active] {
+    --ride-state: running;
+  }
+  .intro:has(input:checked) .forest {
+    --ride-state: paused;
+  }
+  .intro:not(:has([data-motion-ready])) + .view-guide > summary {
+    right: 0;
+    max-width: 100%;
+  }
+  .ride-switch,
+  summary {
+    align-items: center;
+    cursor: pointer;
+  }
+  .ride-switch,
+  .view-guide > summary {
+    justify-content: center;
+    color: hsl(var(--foreground));
+    border-radius: 999px;
+    background: hsl(var(--card) / 0.92);
+    border: 1px solid hsl(var(--border) / 0.58);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .ride-switch {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    width: 40px;
+    height: 40px;
+  }
+  .intro:has([data-motion-ready]) .ride-switch {
+    display: flex;
+  }
+  .ride-switch input:checked ~ :global(.pause),
+  .ride-switch input:not(:checked) ~ :global(.play) {
+    display: none;
+  }
+  summary {
+    display: flex;
+    position: absolute;
+    min-height: 40px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    list-style: none;
+  }
+  .view-guide > summary {
+    right: 48px;
+    top: -44px;
+    width: fit-content;
+    max-width: calc(100% - 48px);
+    padding: 6px 14px;
+    gap: 8px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .view-guide {
+    position: relative;
+    z-index: 2;
+  }
+  .ride-switch:focus-within,
+  summary:focus-visible,
+  .social:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 4px;
+  }
+  .ride-switch:hover,
+  summary:hover,
+  details[open] > summary {
+    background: var(--paper);
+    color: hsl(var(--primary-emphasis));
+  }
+  details[open] > summary :global(svg:last-child) {
+    transform: rotate(180deg);
+  }
+  .guide-body {
+    position: relative;
+    padding-block: 8px;
+    border-bottom: 1px solid hsl(var(--border));
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .guide-body ol {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 40px;
+    margin-right: 5.5rem;
+    gap: 6px clamp(1rem, 3vw, 2.5rem);
+  }
+  .guide-body li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .guide-body li b {
+    flex-shrink: 0;
+    width: 23px;
+    height: 23px;
+    font-size: 0.75rem;
+    border: 0;
+  }
+  .guide-body li span {
+    white-space: nowrap;
+  }
+  .guide-body li span,
+  .sources {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+  }
+  .sources summary {
+    top: 8px;
+    right: 0;
+    gap: 4px;
+    color: hsl(var(--primary-emphasis));
+  }
+  .sources p {
+    padding-block: 6px;
+  }
+  .sources a,
+  .sources summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .markers {
+    display: none;
+    z-index: 2;
+    /* Draw the pins separately so opening the guide does not repaint the gradient. */
+    transform: translateZ(0);
+  }
+  /* Keep each line anchored to its mapped point, even in the phone crop. */
+  .markers span {
+    position: absolute;
+    --angle: 0deg;
+    --reach: clamp(28px, 4vw, 50px);
+  }
+  .markers span:nth-child(2) {
+    --angle: -54deg;
+    --reach: clamp(22px, 3vw, 38px);
+  }
+  .markers span:last-child {
+    --angle: 48deg;
+    --reach: clamp(26px, 3vw, 38px);
+  }
+  .markers span::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    height: var(--reach);
+    transform-origin: bottom;
+    transform: rotate(var(--angle));
+    background: white;
+    box-shadow: 0 0 3px hsl(var(--harbour-ink));
+  }
+  .markers span b {
+    position: absolute;
+    bottom: calc(cos(var(--angle)) * var(--reach) - 14px);
+    left: calc(sin(var(--angle)) * var(--reach) - 14px);
+    box-shadow: 0 2px 6px hsl(var(--harbour-ink) / 0.4);
+  }
+  .summer-hero b {
+    display: grid;
+    place-items: center;
+    background: hsl(var(--primary));
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid white;
+    font-size: 0.875rem;
+  }
+  .summer-hero:has(.view-guide[open]) .markers {
+    display: block;
+  }
+  @media (max-width: 52rem) {
+    .guide-body ol {
+      display: grid;
+      width: fit-content;
+      margin-right: 0;
+    }
+    .guide-body li span {
+      margin-left: auto;
+    }
+    .sources summary {
+      min-height: 30px;
+    }
+  }
+  @media (max-width: 23rem) {
+    .sources summary {
+      position: static;
+      width: fit-content;
+    }
+  }
+  @media (min-width: 1550px) {
+    .panorama {
+      top: calc(50% - clamp(0px, 13vw - 201.5px, 39px));
+    }
+    .panorama::after {
+      mask-image: linear-gradient(black 56%, rgb(0 0 0 / 84%) calc(56% + 96px), transparent calc(56% + 228px));
+    }
+    .forest {
+      mask-image: linear-gradient(transparent, black 17%, black 76%, transparent);
+    }
+  }
+  /* Extend the map by 72° at each edge. Keep the same central field of
+     view for the lifts and pins, including on ultrawide displays. */
+  @media (min-width: 1850px) {
+    .panorama {
+      width: 1850px;
+      right: 50%;
+      transform: translate(50%, -50%);
+    }
+    picture,
+    .panorama::after {
+      inset-inline: -50%;
+    }
+    picture {
+      mask-image:
+        linear-gradient(transparent, black 22%),
+        linear-gradient(to right, transparent, black 4% 96%, transparent);
+      mask-composite: intersect;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1080px) {
+    .copy {
+      width: 48%;
+    }
+    .intro {
+      padding-block: 40px 86px;
+    }
+    .panorama {
+      width: max(100%, 900px);
+      top: 53%;
+    }
+    .panorama::after {
+      background: linear-gradient(97deg, var(--paper) 43%, hsl(var(--background) / 0.95) 54%, transparent 61%);
+      mask-image: linear-gradient(black 66%, rgb(0 0 0 / 88%) 77%, transparent 96%);
+    }
+  }
+  @media (max-width: 767px) {
+    .summer-hero {
+      --landscape-height: clamp(244px, 54vw, 352px);
+      --guide-space: 24px;
+    }
+    .intro {
+      min-height: auto;
+      display: block;
+      padding-block: 32px calc(var(--landscape-height) + var(--guide-space) + 10px);
+    }
+    .copy {
+      width: 100%;
+      max-width: 32rem;
+    }
+    h1 {
+      font-size: clamp(2.45rem, 9.8vw, 3.35rem);
+    }
+    .home-name {
+      display: inline-block;
+    }
+    .mission {
+      font-size: 1.32rem;
+      margin-top: 16px;
+    }
+    .role {
+      font-size: 0.975rem;
+      margin-top: 10px;
+    }
+    .home-contact {
+      margin-top: 14px;
+      gap: 1px;
+    }
+    .home-contact .site-action {
+      padding-inline: 10px;
+      margin-right: 0;
+      gap: 6px;
+      font-size: 0.8125rem;
+    }
+    .forest {
+      /* Leave room below the distant cabin for the guide and pause button. */
+      bottom: var(--guide-space);
+      height: var(--landscape-height);
+    }
+    .panorama {
+      width: clamp(630px, 139%, 908px);
+    }
+    .panorama::after {
+      display: none;
+    }
+    picture {
+      mask-image: linear-gradient(transparent, black 26%);
+    }
+    .panorama::before {
+      background: linear-gradient(transparent 77%, var(--paper) 99%);
+    }
+    .ride-switch {
+      bottom: 0;
+    }
+    .view-guide > summary {
+      top: -40px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro:has([data-motion-ready]) .ride-switch {
+      display: none;
+    }
+    .view-guide > summary {
+      right: 0;
+      max-width: 100%;
+    }
+  }
+</style>

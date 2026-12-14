@@ -15,6 +15,8 @@
     "src/lib/posts.ts",
     "src/lib/talk-globe.ts",
     "src/lib/harbour-motion.ts",
+    "src/lib/skyride.ts",
+    "src/pages/styles/skyride.css.ts",
     "src/pages/images/scenic/floatplane-[view].webp.ts",
     "src/pages/styles/harbour-motion.css.ts",
     "src/scripts/talk-globe.ts",

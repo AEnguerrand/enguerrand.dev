@@ -1,0 +1,17 @@
+---
+import sizes from "../art.json";
+const { name, alt = "", styleClass = "", wide = false } = Astro.props;
+const { width, height, lowWidth } = sizes[name as keyof typeof sizes];
+---
+
+<img
+  class:list={["main-art", styleClass]}
+  src={"/lab/art/" + name + ".webp"}
+  srcset={"/lab/art/" + name + "-small.webp " + lowWidth + "w, /lab/art/" + name + ".webp " + width + "w"}
+  sizes={name === "stage" ? "150px" : wide ? "100vw" : "(max-width: 767px) 100vw, (max-width: 1280px) 54vw, 650px"}
+  {width}
+  {height}
+  {alt}
+  decoding="async"
+  fetchpriority="high"
+/>

@@ -1,0 +1,107 @@
+{
+  "dawn": {
+    "width": 1942,
+    "height": 809,
+    "lowWidth": 971
+  },
+  "otter": {
+    "width": 1250,
+    "height": 868,
+    "lowWidth": 625
+  },
+  "post": {
+    "width": 1250,
+    "height": 833,
+    "lowWidth": 625
+  },
+  "field": {
+    "width": 1250,
+    "height": 1250,
+    "lowWidth": 625
+  },
+  "dusk": {
+    "width": 1920,
+    "height": 819,
+    "lowWidth": 960
+  },
+  "desk": {
+    "width": 1250,
+    "height": 1000,
+    "lowWidth": 625
+  },
+  "stage": {
+    "width": 400,
+    "height": 400,
+    "lowWidth": 200
+  },
+  "islands": {
+    "width": 2172,
+    "height": 724,
+    "lowWidth": 1086
+  },
+  "pixel": {
+    "width": 1881,
+    "height": 836,
+    "lowWidth": 941
+  },
+  "weather": {
+    "width": 1250,
+    "height": 937,
+    "lowWidth": 625
+  },
+  "snow": {
+    "width": 1898,
+    "height": 829,
+    "lowWidth": 949
+  },
+  "inlet": {
+    "width": 2022,
+    "height": 778,
+    "lowWidth": 1011
+  },
+  "tram": {
+    "width": 305,
+    "height": 305,
+    "lowWidth": 153
+  },
+  "archipelago": {
+    "width": 2022,
+    "height": 778,
+    "lowWidth": 1011
+  },
+  "ferry": {
+    "width": 345,
+    "height": 230,
+    "lowWidth": 173
+  },
+  "fish": {
+    "width": 268,
+    "height": 134,
+    "lowWidth": 134
+  },
+  "hk": {
+    "width": 1180,
+    "height": 787,
+    "lowWidth": 590
+  },
+  "paris": {
+    "width": 1180,
+    "height": 787,
+    "lowWidth": 590
+  },
+  "slc": {
+    "width": 1180,
+    "height": 787,
+    "lowWidth": 590
+  },
+  "pixelday": {
+    "width": 1881,
+    "height": 836,
+    "lowWidth": 941
+  },
+  "butterfly": {
+    "width": 206,
+    "height": 137,
+    "lowWidth": 103
+  }
+}

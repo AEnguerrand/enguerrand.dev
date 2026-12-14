@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "../styles/interiors.css";
+import navigation from "@/scripts/navigation.js?raw";
 import siteShellUrl from "@/scripts/site-shell.js?url";
 import HarbourFooter from "@/components/HarbourFooter.astro";
 import CommandPalette from "@/components/CommandPalette.astro";
@@ -118,7 +119,7 @@ const commandItems = searchItems.map(item => ({
   title: item.title, href: item.href, kind: searchLabels[item.kind],
   // Topic titles already contain their search term. Keep long descriptions in full search.
   keywords: item.kind === "topic" ? undefined :
-    [item.summary, item.fullTitle, item.event, ...(item.tags ?? []),
+    [item.summary, item.fullTitle, item.event, item.keywords, ...(item.tags ?? []),
       item.id === "page-resume" ? [...new Set((item.content ?? "").toLowerCase().match(/[a-z0-9+#-]{3,}/g) ?? [])].join(" ") : undefined].filter(Boolean).join(" "),
 }));
 ---
@@ -178,6 +179,7 @@ const commandItems = searchItems.map(item => ({
             type="button"
             aria-expanded="false"
             aria-controls="site-nav-links"
+            aria-haspopup="dialog"
             aria-label="Open navigation"
             data-site-nav-toggle
           >
@@ -192,10 +194,12 @@ const commandItems = searchItems.map(item => ({
             <a href="/about/" aria-current={Astro.url.pathname.startsWith("/about/") || Astro.url.pathname.startsWith("/resume/") ? "page" : undefined}>About</a>
           </div>
         </nav>
+        <dialog class="site-menu site-shell" aria-label="Site menu" data-site-menu></dialog>
+        <script is:inline set:html={navigation} />
       </header>
 
       <main class="site-main site-shell">
-        <span id="main-content" tabindex="-1" class="skip-target" aria-label="Main content"></span>
+        <span id="main-content" tabindex="-1" class="skip-target"></span>
         <slot />
       </main>
 

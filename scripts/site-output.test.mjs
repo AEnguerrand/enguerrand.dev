@@ -99,6 +99,32 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.doesNotMatch(text(home.nodes[0]), /Sample content|Example project|titles to confirm/);
 });
 
+test("Home and Projects use the same versioned project illustrations", async () => {
+  const { illustrations } = JSON.parse(await readFile(new URL("../src/data/responsive-assets.json", import.meta.url), "utf8"));
+  const names = ["document-to-pdf", "archive-box", "weather-map"];
+  for (const { nodes } of [home, projectsPage]) {
+    const pictures = nodes.filter((node) => attrs(node).class?.split(" ").includes("project-illustration"));
+    assert.equal(pictures.length, names.length);
+    for (const [index, picture] of pictures.entries()) {
+      const image = attrs(walk(picture).find((node) => node.tagName === "img"));
+      const variants = illustrations[names[index]];
+      assert.equal(image.alt, "");
+      assert.ok(variants.some(({ src }) => src === image.src));
+      assert.equal(image.srcset, variants.map(({ src, width }) => `${src} ${width}w`).join(", "));
+      assert.ok(image.sizes);
+    }
+  }
+});
+
+test("Project illustrations stay out of the client JavaScript", async () => {
+  const files = (await readdir(new URL("_astro/", output))).filter((file) => file.endsWith(".js"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const script = await load(`_astro/${file}`);
+    assert.doesNotMatch(script, /\/images\/(?:optimized|illustrations)\/(?:document-to-pdf|archive-box|weather-map)[.-]/, file);
+  }
+});
+
 test("Talks and Projects indexes start directly with useful content", async () => {
   const talksIndex = await page("talks/index.html");
   const projectsText = text(projectsPage.nodes[0]);
@@ -120,6 +146,22 @@ test("Talks and Projects indexes start directly with useful content", async () =
   }
   const main = talksIndex.nodes.find(node => node.tagName === "main");
   assert.equal(walk(main).filter(node => node.tagName === "a" && attrs(node).href?.startsWith("/talks/")).length, 5, "All talks remain reachable without JavaScript");
+});
+
+test("Talks serves a transparent globe at both sizes before the first drag", async () => {
+  const { nodes } = await page("talks/index.html");
+  const globe = nodes.find((node) => node.tagName === "talk-globe");
+  const elements = walk(globe);
+  const poster = elements.find((node) => node.tagName === "picture");
+  const phone = attrs(walk(poster).find((node) => node.tagName === "source"));
+  const desktop = attrs(walk(poster).find((node) => node.tagName === "img"));
+  assert.equal(desktop.alt, "");
+  assert.equal(phone.media, "(max-width: 850px)");
+  assert.ok(elements.some((node) => "data-defer-until-drag" in attrs(node)));
+  for (const [url, width] of [[phone.srcset, 560], [desktop.src, 829]]) {
+    const frame = await sharp(await readFile(new URL(url.slice(1), output))).metadata();
+    assert.deepEqual([frame.width, frame.height, frame.hasAlpha], [width, width, true]);
+  }
 });
 
 test("Talk keeps source resources, full structured title, and a stable calendar date", async () => {
@@ -149,6 +191,10 @@ test("Talk keeps source resources, full structured title, and a stable calendar 
     /November 15, 2024/,
   );
   const topResources = talk.nodes.find((n) => attrs(n)["aria-label"] === "Session resources");
+  const intro = talk.nodes.find(n => attrs(n).class?.split(" ").includes("talk-page-header"));
+  assert.ok(walk(intro).some(n => attrs(n).href === "#start-with-the-lab" && text(n) === "Start with the lab"));
+  assert.ok(walk(topResources).some(n => text(n).includes("Lab repository") &&
+    attrs(n).href === "https://github.com/AEnguerrand/kubecon-cloudnativecon-na-2024-supply-chain-security-lab"));
   assert.ok(
     walk(topResources).some(
       (n) =>
@@ -333,7 +379,7 @@ test("SEO: every indexed page has unique metadata, a matching canonical, and a s
     const description = meta(nodes, "description");
     assert.ok(title && description, `${file}: missing metadata`);
     const url = canonical(nodes);
-    const expectedPath = file === "404.html" ? "/404/" : file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`;
+    const expectedPath = file === "404.html" ? "/404" : file === "index.html" ? "/" : `/${file.replace(/index\.html$/, "")}`;
     const expectedCanonical = expectedPath === "/topics/supply-chain/" ? "/topics/software-supply-chain-security/" : expectedPath;
     assert.equal(url, `https://enguerrand.dev${expectedCanonical}`, file);
     if (expectedPath !== expectedCanonical)
@@ -465,6 +511,8 @@ test("Every page reuses the homepage navigation and footer", () => {
     const nav = nodes.find(node => node.tagName === "nav" && attrs(node)["aria-label"] === "Main navigation");
     const footer = nodes.find(node => node.tagName === "footer");
     assert.ok(nav && footer, "Each page needs the shared navigation and footer");
+    const flag = walk(footer).find(node => node.tagName === "span" && text(node) === "🇨🇦");
+    assert.ok(flag && attrs(flag)["aria-hidden"] === "true", "The flag is decorative after Canada");
     return { navigation: links(nav), footerLinks: links(footer),
       footerText: text(footer).replace(/\s+/g, " ").trim(),
       footerImages: walk(footer).filter(node => node.tagName === "img").map(node => attrs(node).src) };
@@ -507,7 +555,7 @@ test("Review fixes keep the concise Home introduction, talks list, and search st
   const search = await page("search/index.html");
   assert.equal(search.nodes.filter(n => attrs(n)["aria-pressed"] === "true").length, 1);
   assert.deepEqual(search.nodes.filter(n => "data-search-filter" in attrs(n)).map(n => attrs(n)["data-search-filter"]),
-    ["all", "talk", "project", "post", "topic", "repository", "page"]);
+    ["all", "talk", "project", ...(hasPosts ? ["post"] : []), "topic", "repository", "page"]);
   assert.ok(search.nodes.some(n => attrs(n).role === "status" && attrs(n)["aria-live"] === "polite"));
   for (const current of builtPages.filter(p => p.file.startsWith("talks/") && p.file !== "talks/index.html")) {
     assert.ok(!graph(current.nodes).some(n => n["@type"] === "VideoObject"), "Do not publish recording metadata with an unverified upload date");
@@ -520,5 +568,53 @@ test("Review fixes keep the concise Home introduction, talks list, and search st
     for (const link of walk(resources).filter(n => n.tagName === "a" && /slides|presentation|lab/i.test(text(n)))) {
       assert.ok(actionLinks.some(n => attrs(n).href === attrs(link).href), `Missing direct resource action: ${text(link)}`);
     }
+  }
+});
+
+test("The shared search dialog has one keyboard selection and a native full search link", () => {
+  for (const { file, nodes } of builtPages) {
+    const list = nodes.find(node => attrs(node).id === "command-dialog-results");
+    assert.ok(attrs(list)["aria-label"], file);
+    const options = walk(list).filter(node => attrs(node).role === "option");
+    assert.ok(options.length, file);
+    assert.equal(options.filter(node => attrs(node)["aria-selected"] === "true").length, 1, file);
+    for (const option of options) {
+      assert.equal(attrs(option.parentNode).role, "none", file);
+      assert.equal(attrs(option).tabindex, "-1", file);
+    }
+    assert.ok(nodes.some(node => "data-command-more" in attrs(node) && attrs(node).href === "/search/"), file);
+    const target = nodes.find(node => attrs(node).id === "main-content");
+    assert.equal(attrs(target).tabindex, "-1", file);
+    assert.equal(attrs(target)["aria-label"], undefined, file);
+  }
+});
+
+test("The workshop links to current installation instructions", () => {
+  const links = talk.nodes.filter(node => node.tagName === "a").map(node => attrs(node).href);
+  assert.ok(links.includes("https://github.com/cli/cli#installation"));
+  assert.ok(links.includes("https://docs.sigstore.dev/cosign/system_config/installation/"));
+});
+
+test("both KubeCon China slide links open the original local PDF in the correct language", async () => {
+  const china = await page("talks/kubecon-china-2024/index.html");
+  const slides = china.nodes.filter(node => node.tagName === "a" && attrs(node).href?.endsWith(".pdf"));
+  assert.equal(slides.length, 4, "Both PDFs must be available in the header and the resource list");
+  for (const [lang, label, digest] of [
+    ["en", "English Slides", "5c6e0ad97813d59f2a010454f27b8c0412ca2f4fe5086289a7a9a2b7f27665f0"],
+    ["zh", "Chinese Slides (automatic translation)", "0bf179343bc7f70c42c2408417d478ebe1eb8f91444881c8ec37a3af9f901573"],
+  ]) {
+    const path = `slides/kubecon-china-2024-${lang}.pdf`;
+    for (const section of ["header", "resources"]) {
+      const root = china.nodes.find(n => section === "header"
+        ? attrs(n)["aria-label"] === "Session resources" : attrs(n).id === "resources");
+      const link = walk(root).find(n => n.tagName === "a" && attrs(n).href === `/${path}`);
+      assert.ok(link, `Missing ${label} in ${section}`);
+      assert.ok(text(link).includes(label));
+      assert.equal(attrs(link).type, "application/pdf");
+      assert.ok("data-astro-reload" in attrs(link));
+      assert.equal(attrs(link)["data-astro-prefetch"], "false");
+    }
+    const pdf = await readFile(new URL(path, output));
+    assert.equal(createHash("sha256").update(pdf).digest("hex"), digest, label);
   }
 });
