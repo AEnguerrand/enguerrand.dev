@@ -1,10 +1,11 @@
 ---
+import { statSync } from "node:fs";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import TalkVideo from "@/components/TalkVideo.astro";
 import SummerScene from "@/components/SummerScene.astro";
 import { talkPlaces } from "@/lib/talk-globe";
 import { getCollection, render } from "astro:content";
-import { getTalkPresentation } from "@/lib/talk-presentation";
+import { getTalkPresentation, talkTextLabel } from "@/lib/talk-presentation";
 import { topicHref, topicTitle } from "@/lib/topics";
 
 export async function getStaticPaths() {
@@ -17,11 +18,19 @@ const city = place?.id;
 const scene = city === "paris" || city === "salt-lake-city" || city === "hong-kong" ? city : "inlet";
 const labGuide = headings.find(heading => heading.depth === 2 && heading.slug === "start-with-the-lab");
 const {formattedDate,resources,videoResource,videoEmbedUrl,talkMetadata,structuredData} = getTalkPresentation(talk,Astro.site);
-const contentLabel = talk.id === "aws-summit-paris-2025" ? "Read abstract" : "Read notes";
+const textLabel = talkTextLabel(talk.id).toLowerCase();
+const contentLabel = `Read ${textLabel}`;
 const slides = resources.find(resource => /slides/i.test(resource.label));
-const primary = videoEmbedUrl ? {url:"#video",label:"Watch talk"} : slides ? {url:slides.url,label:"View slides"} : {url:"#content",label:contentLabel};
+const primary = videoEmbedUrl ? {url:"#video",label:"Go to video ↓"} : slides ? {url:slides.url,label:"View slides"} : {url:"#content",label:contentLabel};
 const secondary = primary.url !== "#content" ? {url:"#content",label:`${contentLabel} ↓`} : resources.length ? {url:"#resources",label:"View sources ↓"} : null;
 const quickResources = resources.filter(resource => /slides|presentation|lab/i.test(resource.label) && resource.url !== primary.url);
+// The slide files are copied unchanged from public/. Use their build-time sizes.
+const pdfSizes = new Map(resources.filter(r => r.url.startsWith("/slides/")).map(({url}) => {
+  const bytes = statSync(`public${url}`).size;
+  const size = bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.ceil(bytes / 1_000)} kB`;
+  return [url, ` · PDF · ${size}`] as const;
+}));
+const resourceLabel = (label: string, url: string) => label + (pdfSizes.get(url) ?? (url.startsWith("https://") ? " ↗" : ""));
 // Let the browser open local PDFs without an Astro transition or hover download.
 const slideAttributes = (url: string) => url.startsWith("/slides/")
   ? { type: "application/pdf", "data-astro-reload": true, "data-astro-prefetch": "false" }
@@ -39,10 +48,10 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
       {labGuide && <> <a class="site-inline-link" href={`#${labGuide.slug}`}>{labGuide.text}</a></>}
     </p>}
     <div class="site-action-row" aria-label="Session resources">
-      <a href={primary.url} {...slideAttributes(primary.url)} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{primary.label}</a>
+      <a href={primary.url} {...slideAttributes(primary.url)} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{resourceLabel(primary.label, primary.url)}</a>
       {secondary && <a href={secondary.url} class="site-text-link text-sm font-medium">{secondary.label}</a>}
       {quickResources.map(resource => <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link font-medium">
-        {labGuide && resource.label.startsWith("Lab:") ? "Lab repository" : resource.displayLabel} ↗
+        {resourceLabel(labGuide && resource.label.startsWith("Lab:") ? "Lab repository" : resource.displayLabel, resource.url)}
       </a>)}
     </div>
     <details id="overview" class="session-details">
@@ -61,7 +70,7 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
       {videoResource && <TalkVideo embedUrl={videoEmbedUrl} sourceUrl={videoResource.url} title={talk.data.title} />}
     </section>
   )}
-  <section id="content" class={sectionClass} aria-label={talk.id === "aws-summit-paris-2025" ? "Talk abstract" : "Talk notes"}>
+  <section id="content" class={sectionClass} aria-label={`Talk ${textLabel}`}>
     <div class="prose site-reading-measure talk-notes prose-headings:mt-6 prose-p:leading-relaxed"><Content /></div>
   </section>
   <section id="resources" class={sectionClass} aria-labelledby="resources-heading">
@@ -69,7 +78,7 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
     {resources.length ? <ul class="site-list">{resources.map(resource => (
       <li class="site-list-row py-3">
         <div>
-          <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link text-sm font-medium">{resource.displayLabel} ↗</a>
+          <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link text-sm font-medium">{resourceLabel(resource.displayLabel, resource.url)}</a>
           {resource.language && !resource.displayLabel.toLowerCase().includes(resource.language.toLowerCase()) && (
             <p class="mt-1 text-xs text-muted-foreground">{resource.language}</p>
           )}

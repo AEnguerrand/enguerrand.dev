@@ -61,7 +61,7 @@ function toSearchText(value: string | undefined, maxLength = 4500): string {
 
 const sources = import.meta.glob<string>([
   "./{index,projects,radar,github-stars,about,privacy}.astro", "./talks/index.astro",
-  "../components/home/ScenicHero.astro",
+  "../components/home/SummerHero.astro",
 ], { eager: true, query: "?raw", import: "default" });
 const page = (await getEntry("pages", "search"))!;
 const searchItems = (await getSearchItems()).map(item => {
@@ -69,7 +69,7 @@ const searchItems = (await getSearchItems()).map(item => {
   if (item.kind === "page" && !content) {
     const sourcePath = item.href === "/" ? "./index.astro" : `.${item.href.replace(/\/$/, "")}.astro`;
     const source = item.href === "/talks/" ? sources["./talks/index.astro"] : sources[sourcePath];
-    const hero = item.href === "/" ? sources["../components/home/ScenicHero.astro"] : "";
+    const hero = item.href === "/" ? sources["../components/home/SummerHero.astro"] : "";
     content = stripAstroSource(source ?? "") + " " + stripAstroSource(hero ?? "");
   }
   return { ...item, content: toSearchText(content, item.id === "page-resume" ? Infinity : 4500) };
@@ -82,7 +82,7 @@ const PageContent = renderedPage?.Content;
 ---
 
 <BaseLayout title={page.data.title ?? "Search"} noindex={true}>
-  <PageIntro scene="lookout" title={page.data.title ?? "Search"} description="Find talks, projects, topics, and pages." />
+  <PageIntro scene="lookout" title={page.data.title ?? "Search"} description="Find talks, projects, repositories, and topics." />
 
   <SiteSearch items={searchItems} placeholder={placeholder} />
 

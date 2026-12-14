@@ -20,6 +20,7 @@ import {
 import {
   starsDataset,
   starsGroups,
+  unsortedGroup,
   starsDate,
   starsListHref,
   starsListName,
@@ -78,7 +79,14 @@ const topicIcons = {
                 <ArrowUpRight size={18} className="motion-arrow motion-arrow-external shrink-0" aria-hidden="true" />
               </a>
             </h3>
-            <p class="radar-signal-note">{signal.note}</p>
+            <div class="radar-signal-note">
+              <p>{signal.note}</p>
+              {signal.workshop && (
+                <a class="site-text-link mt-2 inline-block text-sm" href={signal.workshop.href}>
+                  Related workshop · {signal.workshop.title} <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -87,7 +95,19 @@ const topicIcons = {
 
   <section class="radar-section" aria-labelledby="radar-topics-title" data-reveal>
     <SectionHeading id="radar-topics-title" title="Bookmark library" href="/github-stars/" action="All repository topics" />
-    <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Bookmarks for reference and further reading.</p>
+    <div class="mt-2 flex flex-wrap gap-x-6">
+      <a class="site-text-link" href="/search/?filter=bookmark&focus=1">
+        <MagnifyingGlass size={18} className="shrink-0" aria-hidden="true" />
+        {Number.isInteger(starsDataset.total_repos)
+          ? `Search ${starsDataset.total_repos.toLocaleString("en-US")} saved repositories`
+          : "Search saved repositories"}
+      </a>
+      {unsortedGroup && (
+        <a class="site-text-link" href={starsListHref(unsortedGroup.slug)}>
+          {starsListName(unsortedGroup.name)} ({unsortedGroup.repos.length}) <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
 
     <ul class="radar-topic-list mt-5 grid sm:grid-cols-2 sm:gap-x-8">
       {featuredGroups.map((group) => {
@@ -121,7 +141,7 @@ const topicIcons = {
       class="radar-search-trigger"
     >
       <MagnifyingGlass size={20} className="shrink-0 text-primary" aria-hidden="true" />
-      <span class="min-w-0 flex-1">Search talks, projects, topics, and pages</span>
+      <span class="min-w-0 flex-1">Search talks, projects, and repositories</span>
       <kbd class="hidden shrink-0 rounded-md border border-border bg-background/75 px-2 py-1 font-sans text-xs text-muted-foreground sm:inline-flex">⌘ K</kbd>
     </button>
     <a class="site-text-link radar-search-page" href="/search/">Open the search page →</a>

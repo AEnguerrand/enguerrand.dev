@@ -99,6 +99,20 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.doesNotMatch(text(home.nodes[0]), /Sample content|Example project|titles to confirm/);
 });
 
+test("Project rows and the résumé keep descriptive actions beside their content", async () => {
+  const projects = home.nodes.find(n => attrs(n).id === "projects");
+  for (const caption of ["Scan paper to PDF · macOS", "Archive family records · Web", "Compare temperatures · Web"])
+    assert.ok(text(projects).includes(caption));
+  const actions = projectsPage.nodes.find(n => attrs(n).class === "project-actions");
+  const links = walk(actions).filter(n => n.tagName === "a");
+  assert.deepEqual(links.map(n => attrs(n)["aria-label"]), ["Watch demo of Foliobruma Scanner", "View source for Foliobruma Scanner"]);
+  assert.equal(attrs(links[0]).href, `${attrs(links[1]).href}/blob/main/Resources/Brand/review-demo.gif`);
+  const resume = await page("resume/index.html");
+  const contact = walk(resume.nodes.find(n => attrs(n).class === "site-action-row"));
+  assert.ok(contact.some(n => attrs(n).href?.startsWith("https://www.linkedin.com/")));
+  assert.ok(contact.some(n => attrs(n).href === "mailto:hello@enguerrand.dev" && text(n).trim() === "hello@enguerrand.dev"));
+});
+
 test("Home and Projects use the same versioned project illustrations", async () => {
   const { illustrations } = JSON.parse(await readFile(new URL("../src/data/responsive-assets.json", import.meta.url), "utf8"));
   const names = ["document-to-pdf", "archive-box", "weather-map"];
@@ -217,6 +231,8 @@ test("Talk keeps source resources, full structured title, and a stable calendar 
   const video = talk.nodes.find((n) => n.tagName === "talk-video");
   assert.equal(attrs(video)["data-embed-url"], "https://www.youtube.com/embed/0w_dBmvu5l8");
   const button = walk(video).find((n) => "data-video-load" in attrs(n));
+  assert.equal(text(button).trim(), "Load YouTube player");
+  assert.ok(talk.nodes.some(n => attrs(n).href === "#video" && text(n).trim() === "Go to video ↓"));
   assert.ok("hidden" in attrs(button), "Without JavaScript use the native video link");
   assert.equal(walk(video).filter((n) => n.tagName === "a").length, 0, "The enabled player has no duplicate provider link");
   const videoWithoutJs = walk(parse(talk.html, { scriptingEnabled: false })).find((n) => n.tagName === "talk-video");
@@ -256,10 +272,59 @@ test("Stars and Radar use the checked-in dataset in production output", async ()
   assert.ok(radar.includes(`${count} topics`));
   assert.ok(radar.includes("Current signals"));
   const radarPage = await page("radar/index.html");
+  const search = radarPage.nodes.find(n => attrs(n).href === "/search/?filter=bookmark&focus=1");
+  assert.equal(text(search).trim(), `Search ${dataset.total_repos.toLocaleString("en-US")} saved repositories`);
+  const cosign = radarPage.nodes.find(n => n.tagName === "article" &&
+    walk(n).some(link => attrs(link).href === "https://github.com/sigstore/cosign"));
+  assert.ok(walk(cosign).some(n => attrs(n).href === "/talks/kubecon-na-2024/#start-with-the-lab" &&
+    text(n).includes("Verify build provenance")));
   for (const slug of ["security", "kubernetes", "supply-chain-security", "ci-cd", "mcp", "aws", "dev", "ai-ml"])
     assert.ok(radarPage.nodes.some((node) => attrs(node).href === `/github-stars/${slug}/`), `Radar is missing ${slug}`);
   assert.ok(radarPage.nodes.some((node) => node.tagName === "button" && "data-command-palette-open" in attrs(node)));
   assert.match(radarPage.html, /⌘ K/);
+});
+
+test("Repository search contains one name per bookmark and its topics, outside the page HTML", async () => {
+  const { groups, total_repos } = JSON.parse(await load("data/starred-groups.json"));
+  const index = JSON.parse(await load("data/repositories.json"));
+  const memberships = new Map();
+  for (const { repos } of groups) {
+    for (const { full_name, html_url } of repos) {
+      assert.equal(html_url, `https://github.com/${full_name}`);
+      memberships.set(full_name, (memberships.get(full_name) ?? 0) + 1);
+    }
+  }
+  assert.equal(index.length, total_repos);
+  assert.deepEqual(new Set(index.map(item => item.title)), new Set(memberships.keys()));
+  for (const item of index) {
+    assert.deepEqual(Object.keys(item).sort(), ["tags", "title"]);
+    assert.equal(new Set(item.tags).size, memberships.get(item.title), item.title);
+    assert.ok(item.tags.every(tag => tag.trim()));
+  }
+  for (const pageOutput of [home, await page("search/index.html")])
+    assert.doesNotMatch(pageOutput.html, /derailed\/k9s|aquasecurity\/trivy/);
+});
+
+test("Unsorted bookmarks group GitHub topics without changing saved lists", async () => {
+  const { groups } = JSON.parse(await load("data/starred-groups.json"));
+  const group = groups.find(g => g.slug === "to-classify");
+  const radar = await page("radar/index.html");
+  assert.ok(radar.nodes.some(n => attrs(n).href === "/github-stars/to-classify/" &&
+    text(n).includes(`Unsorted bookmarks (${group.repos.length})`)));
+  const directory = await page("github-stars/to-classify/index.html");
+  const select = directory.nodes.find(n => "data-radar-topic" in attrs(n));
+  const options = walk(select).filter(n => n.tagName === "option" && attrs(n).value);
+  const tags = new Set(options.filter(n => "data-topic" in attrs(n)).map(n => attrs(n).value));
+  assert.ok(tags.has("kubernetes") && tags.has("security"));
+  const covered = new Set();
+  for (const option of options) {
+    const tag = attrs(option).value;
+    const matches = group.repos.filter(({ topics }) => tag === "_none" ? !topics.length
+      : tag === "_other" ? topics.length && !topics.some(t => tags.has(t)) : topics.includes(tag));
+    assert.ok(text(option).endsWith(`(${matches.length})`), tag);
+    for (const repo of matches) covered.add(repo.id);
+  }
+  assert.equal(covered.size, group.repos.length);
 });
 
 test("Generated pages have no Once UI assets or markup", async () => {
@@ -285,11 +350,12 @@ test("Blog output and navigation follow the published routes", async () => {
 
 test("Primary navigation is consistent across Home, Blog, and talks", async () => {
   const blog = await page("blog/index.html");
-  const expected = ["Talks", ...(hasPosts ? ["Blog"] : []), "Projects", "Radar", "About"];
+  const expected = ["Talks", ...(hasPosts ? ["Blog"] : []), "Projects", "Radar", "About", "Search"];
   for (const current of [home, blog, talk]) {
     const nav = current.nodes.find((n) => n.tagName === "nav" && attrs(n)["aria-label"] === "Main navigation");
     assert.deepEqual(walk(nav).filter((n) => n.tagName === "a").slice(1).map(text), expected);
     assert.ok(walk(nav).some((n) => n.tagName === "a" && attrs(n).href === "/projects/"));
+    assert.ok(walk(nav).some(n => n.tagName === "a" && attrs(n).href === "/search/" && text(n) === "Search"));
   }
 });
 
@@ -547,15 +613,26 @@ test("All generated pages keep ordered headings, unique IDs, valid fragments, an
 });
 
 test("Review fixes keep the concise Home introduction, talks list, and search state", async () => {
-  assert.match(text(home.nodes[0]), /I'm a Senior Platform Security Engineer at Procurify, based in Vancouver\. Here I share talks, notes, and side projects\./);
+  const intro = home.nodes.find(n => attrs(n)["aria-label"] === "Introduction");
+  assert.match(text(intro), /I'm a Senior Platform Security Engineer at Procurify, based in Vancouver\./);
+  assert.ok(walk(intro).some(n => attrs(n).href === "/talks/kubecon-na-2024/#start-with-the-lab" &&
+    text(n).includes("Try the KubeCon supply chain lab")));
+  assert.ok(talk.nodes.some(n => attrs(n).id === "start-with-the-lab"));
   const archive = await page("talks/index.html");
   assert.equal(archive.nodes.filter(n => n.tagName === "h3").length, 5);
   for (const heading of archive.nodes.filter(n => n.tagName === "h3"))
     assert.equal(walk(heading).filter(n => n.tagName === "a").length, 1);
+  const overview = archive.nodes.find(n => attrs(n).id === "overview");
+  assert.ok(walk(overview).some(n => attrs(n).href === "/topics/"));
+  const formats = archive.nodes.filter(n => attrs(n).class === "talk-formats");
+  assert.equal(formats.length, 5);
+  assert.equal(formats.filter(n => text(n).includes("Video")).length, 3);
+  assert.ok(formats.some(n => /Abstract in English \/ French.*Talk in French/s.test(text(n))));
+  assert.ok(formats.some(n => /Video.*Slides.*Lab.*Talk in English/s.test(text(n))));
   const search = await page("search/index.html");
   assert.equal(search.nodes.filter(n => attrs(n)["aria-pressed"] === "true").length, 1);
   assert.deepEqual(search.nodes.filter(n => "data-search-filter" in attrs(n)).map(n => attrs(n)["data-search-filter"]),
-    ["all", "talk", "project", ...(hasPosts ? ["post"] : []), "topic", "repository", "page"]);
+    ["all", "talk", "project", ...(hasPosts ? ["post"] : []), "topic", "bookmark", "repository", "page"]);
   assert.ok(search.nodes.some(n => attrs(n).role === "status" && attrs(n)["aria-live"] === "polite"));
   for (const current of builtPages.filter(p => p.file.startsWith("talks/") && p.file !== "talks/index.html")) {
     assert.ok(!graph(current.nodes).some(n => n["@type"] === "VideoObject"), "Do not publish recording metadata with an unverified upload date");
@@ -604,17 +681,18 @@ test("both KubeCon China slide links open the original local PDF in the correct 
     ["zh", "Chinese Slides (automatic translation)", "0bf179343bc7f70c42c2408417d478ebe1eb8f91444881c8ec37a3af9f901573"],
   ]) {
     const path = `slides/kubecon-china-2024-${lang}.pdf`;
+    const pdf = await readFile(new URL(path, output));
     for (const section of ["header", "resources"]) {
       const root = china.nodes.find(n => section === "header"
         ? attrs(n)["aria-label"] === "Session resources" : attrs(n).id === "resources");
       const link = walk(root).find(n => n.tagName === "a" && attrs(n).href === `/${path}`);
       assert.ok(link, `Missing ${label} in ${section}`);
       assert.ok(text(link).includes(label));
+      assert.ok(text(link).replace(/\s+/g, " ").includes(`PDF · ${(pdf.length / 1_000_000).toFixed(1)} MB`));
       assert.equal(attrs(link).type, "application/pdf");
       assert.ok("data-astro-reload" in attrs(link));
       assert.equal(attrs(link)["data-astro-prefetch"], "false");
     }
-    const pdf = await readFile(new URL(path, output));
     assert.equal(createHash("sha256").update(pdf).digest("hex"), digest, label);
   }
 });

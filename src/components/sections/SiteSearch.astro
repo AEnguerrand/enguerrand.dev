@@ -24,7 +24,7 @@ const initialIds = initialItems.map(item => item.id);
 const filters = {
   all: "All", talk: "Talks", project: "Projects",
   ...(items.some(item => item.kind === "post") ? { post: "Posts" } : {}),
-  topic: "Talk topics", repository: "Repository topics", page: "Pages",
+  topic: "Talk topics", bookmark: "Repositories", repository: "Repository topics", page: "Pages",
 };
 
 const formatDate = (value?: string) => {
@@ -106,6 +106,11 @@ const getPreview = (item: SearchItem) => {
     Selected talks and projects
   </p>
 
+  <p class="search-fallback" data-search-unavailable hidden>
+    <a href="/github-stars/">Browse repository topics</a> or
+    <button type="button" class="site-inline-link" data-search-retry>retry repository search</button>.
+  </p>
+
   <ul class="search-results" data-search-results>
     {initialItems.map((item) => (
       <li class="site-list-row">
@@ -140,6 +145,10 @@ const getPreview = (item: SearchItem) => {
     ))}
   </ul>
 
+  <div data-search-more hidden>
+    <button type="button" class="site-action site-action-secondary mt-4">Show more</button>
+  </div>
+
   <div
     data-search-empty
     class="search-empty hidden"
@@ -148,25 +157,37 @@ const getPreview = (item: SearchItem) => {
   </div>
 </div>
 
-<script is:inline data-astro-rerun define:vars={{ componentId, items, searchLabels, initialIds }}>
-  (() => {
-    const root = document.getElementById(componentId);
-    if (!root) {
-      return;
-    }
+<script id="site-search-data" type="application/json" set:html={JSON.stringify({ items, searchLabels, initialIds }).replace(/</g, "\\u003c")} />
+<script>
+  import { createSearchIndex, type Result } from "@/lib/search-ranking";
+  import type { SearchItem } from "@/lib/site-search";
 
-    const input = root.querySelector("[data-search-input]");
-    const controls = root.querySelector("[data-search-controls]");
-    const fallback = root.querySelector("[data-search-fallback]");
-    const typeSelect = root.querySelector("[data-search-type]");
+  function initializeSearch() {
+    const root = document.getElementById("site-search-root");
+    const data = document.getElementById("site-search-data");
+    if (!root || !data || root.dataset.ready) return;
+    const { items, searchLabels, initialIds }: {
+      items: SearchItem[];
+      searchLabels: Record<string, string>;
+      initialIds: string[];
+    } = JSON.parse(data.textContent ?? "");
+
+    const input = root.querySelector<HTMLInputElement>("[data-search-input]");
+    const controls = root.querySelector<HTMLElement>("[data-search-controls]");
+    const fallback = root.querySelector<HTMLElement>("[data-search-fallback]");
+    const typeSelect = root.querySelector<HTMLSelectElement>("[data-search-type]");
     const count = root.querySelector("[data-search-count]");
     const results = root.querySelector("[data-search-results]");
     const empty = root.querySelector("[data-search-empty]");
-    const filterButtons = Array.from(root.querySelectorAll("[data-search-filter]"));
+    const more = root.querySelector<HTMLElement>("[data-search-more]");
+    const moreButton = more?.querySelector("button");
+    const unavailable = root.querySelector<HTMLElement>("[data-search-unavailable]");
+    const retry = root.querySelector("[data-search-retry]");
+    const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-search-filter]"));
 
-    if (!input || !typeSelect || !controls || !fallback || !count || !results || !empty) {
-      return;
-    }
+    if (!input || !typeSelect || !controls || !fallback || !count || !results || !empty ||
+        !more || !moreButton || !unavailable || !retry) return;
+    root.dataset.ready = "true";
 
     // Each route visit owns its listeners; remove them before the next swap.
     const controller = new AbortController();
@@ -178,23 +199,7 @@ const getPreview = (item: SearchItem) => {
       filter: "all",
     };
 
-    const stripAccents = (value) => {
-      try {
-        return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      } catch {
-        return value;
-      }
-    };
-
-    const normalize = (value) => stripAccents(String(value ?? "").toLowerCase().trim());
-
-    const compareByDate = (a, b) => {
-      const aTime = a ? new Date(a).getTime() : 0;
-      const bTime = b ? new Date(b).getTime() : 0;
-      return bTime - aTime;
-    };
-
-    const formatDate = (value) => {
+    const formatDate = (value?: string) => {
       if (!value) {
         return null;
       }
@@ -208,48 +213,8 @@ const getPreview = (item: SearchItem) => {
         year: "numeric",
         month: "short",
         day: "numeric",
-      timeZone: "UTC",
+        timeZone: "UTC",
       });
-    };
-
-    const scoreItem = (item, tokens) => {
-      const title = normalize(item.title);
-      const summary = normalize(item.summary);
-      const content = normalize(item.content);
-      const tags = (item.tags ?? []).map((tag) => normalize(tag));
-      const event = normalize(item.event);
-      const text = `${title} ${summary} ${tags.join(" ")} ${event} ${content} ${normalize(item.keywords)}`;
-
-      let score = 0;
-      for (const token of tokens) {
-        if (!text.includes(token)) {
-          return -1;
-        }
-
-        if (title.startsWith(token)) {
-          score += 8;
-        } else if (title.includes(token)) {
-          score += 6;
-        }
-
-        if (tags.some((tag) => tag.includes(token))) {
-          score += 4;
-        }
-
-        if (event.includes(token)) {
-          score += 3;
-        }
-
-        if (summary.includes(token)) {
-          score += 2;
-        }
-
-        if (content.includes(token)) {
-          score += 1;
-        }
-      }
-
-      return score;
     };
 
     const setFilterButtonStyles = () => {
@@ -269,7 +234,7 @@ const getPreview = (item: SearchItem) => {
       }
     };
 
-    const createTag = (name, className, text) => {
+    const createTag = <T extends keyof HTMLElementTagNameMap>(name: T, className: string, text?: string) => {
       const el = document.createElement(name);
       if (className) {
         el.className = className;
@@ -280,7 +245,7 @@ const getPreview = (item: SearchItem) => {
       return el;
     };
 
-    const createResultItem = (item) => {
+    const createResultItem = (item: Result) => {
       const li = document.createElement("li");
       li.className = "site-list-row";
       const link = createTag(
@@ -338,53 +303,65 @@ const getPreview = (item: SearchItem) => {
       return li;
     };
 
+    const index = createSearchIndex(items, () => {
+      if (!signal.aborted && results.getAttribute("aria-busy") === "true") render();
+    });
+    const initial = initialIds.flatMap(id => items.filter(item => item.id === id));
+    const batchSize = 24;
+    let matches: Result[] = [];
+
+    const showBatch = () => {
+      const offset = results.childElementCount;
+      const batch = matches.slice(offset, offset + batchSize);
+      results.append(...batch.map(createResultItem));
+      const remaining = matches.length - results.childElementCount;
+      more.hidden = remaining === 0;
+      moreButton.textContent = `Show ${Math.min(batchSize, remaining)} more`;
+      if (offset > 0) results.children[offset]?.querySelector("a")?.focus();
+    };
+
     const render = () => {
-      const tokens = normalize(state.query)
-        .split(/\s+/)
-        .map((token) => token.trim())
-        .filter(Boolean);
+      const query = state.query.trim();
+      const selected = !query && state.filter === "all";
+      const { matches: rows, loading, failed } = selected
+        ? { matches: initial, loading: false, failed: false }
+        : index.search(query, state.filter);
+      matches = rows;
+      const total = rows.length;
+      const focused = results.contains(document.activeElement) ? document.activeElement?.getAttribute("href") : null;
+      results.setAttribute("aria-busy", String(loading));
+      results.replaceChildren();
+      showBatch();
+      results.classList.toggle("hidden", !total);
+      if (focused) Array.from(results.querySelectorAll("a")).find(link => link.getAttribute("href") === focused)?.focus();
 
-      const selectedItems = items.filter(
-        (item) => state.filter === "all" || item.kind === state.filter
-      );
-
-      let renderedItems;
-      if (tokens.length === 0) {
-        renderedItems = state.filter === "all"
-          ? initialIds.map(id => items.find(item => item.id === id)).filter(Boolean)
-          : selectedItems.slice().sort((a, b) => compareByDate(a.date, b.date) || a.title.localeCompare(b.title));
-      } else {
-        renderedItems = selectedItems
-          .map((item) => ({ item, score: scoreItem(item, tokens) }))
-          .filter((entry) => entry.score >= 0)
-          .sort(
-            (a, b) =>
-              b.score - a.score ||
-              compareByDate(a.item.date, b.item.date) ||
-              a.item.title.localeCompare(b.item.title)
-          )
-          .map((entry) => entry.item);
-      }
-
-      if (tokens.length > 0) {
-        const matchCount = renderedItems.length;
-        count.textContent = `${matchCount} result${matchCount === 1 ? "" : "s"}`;
-      } else {
-        count.textContent = state.filter === "all" ? "Selected talks and projects" : `Showing ${renderedItems.length} of ${selectedItems.length} entries`;
-      }
-
-      results.replaceChildren(...renderedItems.map((item) => createResultItem(item)));
+      count.textContent = selected ? "Selected talks and projects"
+        : loading ? "Searching repositories…"
+        : failed && !total ? "Repository search is unavailable."
+        : failed ? `${total} site result${total === 1 ? "" : "s"}. Repository search is unavailable.`
+        : query ? `${total} result${total === 1 ? "" : "s"}`
+        : `Showing ${results.childElementCount} of ${total} entries`;
+      unavailable.hidden = !failed;
       empty.textContent = state.filter === "all"
         ? "No matches found. Try another word."
         : "No matches found. Try another word or choose All.";
-      empty.classList.toggle("hidden", renderedItems.length > 0);
-      results.classList.toggle("hidden", renderedItems.length === 0);
+      empty.classList.toggle("hidden", loading || failed || total > 0);
       setFilterButtonStyles();
     };
 
+    moreButton.addEventListener("click", () => {
+      showBatch();
+      count.textContent = `Showing ${results.childElementCount} of ${matches.length} entries`;
+    }, { signal });
+    retry.addEventListener("click", () => {
+      index.retry();
+      render();
+      input.focus();
+    }, { signal });
+
     // Update the results on every keystroke, but write only settled queries to history.
     const pathname = location.pathname;
-    let pendingUrl;
+    let pendingUrl: ReturnType<typeof setTimeout> | undefined;
     const cancelUrl = () => clearTimeout(pendingUrl);
     signal.addEventListener("abort", cancelUrl, { once: true });
     const syncUrl = () => {
@@ -401,7 +378,7 @@ const getPreview = (item: SearchItem) => {
       try {
         window.history.replaceState(window.history.state, "", url);
       } catch (error) {
-        if (error.name !== "SecurityError") throw error;
+        if (!(error instanceof DOMException && error.name === "SecurityError")) throw error;
       }
     };
 
@@ -420,8 +397,8 @@ const getPreview = (item: SearchItem) => {
       render();
     }, { signal });
 
-    input.addEventListener("input", (event) => {
-      state.query = event.currentTarget?.value ?? "";
+    input.addEventListener("input", () => {
+      state.query = input.value;
       cancelUrl();
       pendingUrl = setTimeout(syncUrl, 350);
       render();
@@ -452,7 +429,10 @@ const getPreview = (item: SearchItem) => {
     render();
     controls.hidden = false;
     fallback.hidden = true;
-  })();
+  }
+
+  document.addEventListener("astro:page-load", initializeSearch);
+  initializeSearch();
 </script>
 
 <style>

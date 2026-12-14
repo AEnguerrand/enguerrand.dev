@@ -1,11 +1,12 @@
 ---
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
-import commandPaletteUrl from "@/scripts/command-palette.js?url";
 
 type CommandItem = {
   title: string;
   href: string;
   kind: string;
+  tags?: string[];
+  date?: string;
   keywords?: string;
 };
 
@@ -23,7 +24,7 @@ const initialItems = items.slice(0, 8);
         data-command-input
         type="search"
         autocomplete="off"
-        placeholder="Search talks, projects, topics, and pages"
+        placeholder="Search this site"
         role="combobox"
         aria-autocomplete="list"
         aria-controls="command-dialog-results"
@@ -59,10 +60,10 @@ const initialItems = items.slice(0, 8);
         </li>
       ))}
     </ul>
-    <a class="command-dialog-more site-text-link" data-command-more hidden href="/search/">Search all pages →</a>
+    <a class="command-dialog-more site-text-link" data-command-more hidden href="/search/">View all results →</a>
     <p class="command-dialog-help"><span>↑↓ Navigate</span><span>↵ Open</span><span>Esc Close</span></p>
   </div>
 </dialog>
 
 <script id="site-command-data" type="application/json" set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
-<script is:inline type="module" src={commandPaletteUrl}></script>
+<script src="../scripts/command-palette.js"></script>

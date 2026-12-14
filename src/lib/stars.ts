@@ -10,6 +10,22 @@ export type StarredDataset = {username: string; generated_at: string; total_repo
 export const starsDataset: StarredDataset = data;
 export const starsGroups = starsDataset.groups.filter(group => group.repos.length > 0);
 export const starsPageSize = 36;
+export const unsortedGroup = starsGroups.find(group => group.slug === "to-classify");
+
+// GitHub topics are supplied by repository owners. Keep them separate from
+// the saved lists, and keep the menu short enough to scan on a phone.
+export function groupByGitHubTopic(repos: StarredRepository[]) {
+  const counts = new Map<string, number>();
+  for (const { topics } of repos) {
+    for (const topic of new Set(topics)) counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  }
+  const minimum = 5;
+  const common = [...counts].filter(([, count]) => count >= minimum)
+    .sort(([a], [b]) => a.localeCompare(b));
+  const other = repos.filter(({ topics }) => topics.length && topics.every(t => (counts.get(t) ?? 0) < minimum)).length;
+  const untagged = repos.filter(({ topics }) => !topics.length).length;
+  return { common, other, untagged };
+}
 
 type StarredTopic = { label: string; description: string };
 

@@ -54,11 +54,13 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
       </div>
       <Heading class="project-title">{compact ? project.title : <a href={project.url}>{project.title}</a>}</Heading>
       {!compact && <p class="project-description">{project.description}</p>}
-      {illustrated && projectDetails[project.title] && <p class="project-detail">
-        {projectDetails[project.title]}
-        {project.title === "Foliobruma Scanner" && <> <a class="site-inline-link" href={`${project.url}/blob/main/Resources/Brand/review-demo.gif`}>Watch the page review demo</a></>}
-      </p>}
-      <ProjectLink class="project-link" href={project.url} label={project.action} projectName={compact ? project.title : undefined} />
+      {illustrated && projectDetails[project.title] && <p class="project-detail">{projectDetails[project.title]}</p>}
+      <div class="project-actions">
+        {illustrated && project.title === "Foliobruma Scanner" && (
+          <a class="site-text-link" href={`${project.url}/blob/main/Resources/Brand/review-demo.gif`} aria-label="Watch demo of Foliobruma Scanner">Watch demo</a>
+        )}
+        <ProjectLink class="project-link" href={project.url} label={project.action} projectName={project.title} />
+      </div>
     </article>
   </>))}
 </div>
@@ -66,6 +68,7 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
   .project-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:24px;}
   .project-row {display:flex;flex-direction:column;min-width:0;padding:24px 0;border-top:1px solid hsl(var(--border));}
   .project-meta {display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .project-meta .site-eyebrow {text-wrap:balance;}
   .project-icon,.project-symbol {width:40px;height:40px;flex-shrink:0;}
   .project-icon {object-fit:contain;border-radius:8px;}
   .project-symbol {display:flex;align-items:center;justify-content:center;color:hsl(var(--primary));}
@@ -73,7 +76,8 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
   .project-title a {color:hsl(var(--primary));}
   .project-title a:hover {text-decoration:underline;text-underline-offset:4px;}
   .project-description {margin-top:12px;margin-bottom:16px;color:hsl(var(--muted-foreground));font-size:1rem;line-height:1.5rem;}
-  .project-row :global(.project-link) {display:inline-flex;align-self:flex-start;min-height:44px;align-items:center;gap:8px;margin-top:auto;color:hsl(var(--primary));font-size:.875rem;font-weight:500;}
+  .project-actions {display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin-top:auto;}
+  .project-row :global(.project-link) {display:inline-flex;min-height:44px;align-items:center;gap:8px;color:hsl(var(--primary));font-size:.875rem;font-weight:500;}
   .project-row--illustrated {padding-top:8px;}
   .project-illustration {display:flex;align-items:center;justify-content:center;height:188px;margin-bottom:16px;}
   .project-illustration img {width:232px;height:188px;object-fit:contain;transition:transform 240ms var(--motion-curve);}
@@ -89,7 +93,7 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
     .project-row--illustrated .project-meta {grid-column:2;grid-row:1;margin:0 0 8px;min-height:32px;}
     .project-row--illustrated .project-icon,.project-row--illustrated .project-symbol {width:28px;height:28px;}
     .project-row--illustrated .project-title {grid-column:2;grid-row:2;font-size:1.25rem;line-height:1.4;align-self:start;}
-    .project-row--illustrated .project-description,.project-row--illustrated .project-detail,.project-row--illustrated :global(.project-link) {grid-column:1 / -1;}
+    .project-row--illustrated .project-description,.project-row--illustrated .project-detail,.project-row--illustrated .project-actions {grid-column:1 / -1;}
     .project-row--illustrated .project-description {margin-top:16px;}
     .project-row--illustrated .project-detail {margin-bottom:16px;}
   }
@@ -108,7 +112,8 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
   .project-list--compact .project-title {grid-row:1;grid-column:2;align-self:end;font-size:1.19rem;line-height:1.3;overflow-wrap:anywhere;}
   .project-list--compact .project-meta {grid-row:2;grid-column:2;align-self:start;margin:3px 0 0;}
   .project-list--compact .site-eyebrow {font:inherit;color:hsl(var(--muted-foreground));font-size:.8125rem;letter-spacing:0;text-transform:none;}
-  .project-list--compact .project-row :global(.project-link) {grid-row:1 / span 2;grid-column:3;gap:5px;margin:0;align-self:center;font-size:.8125rem;}
+  .project-list--compact .project-actions {grid-row:1 / span 2;grid-column:3;margin:0;}
+  .project-list--compact .project-row :global(.project-link) {gap:5px;font-size:.8125rem;}
   @media(max-width:420px),(min-width:861px) and (max-width:940px) {
     .project-list--compact .project-row {grid-template-columns:62px minmax(0,1fr) auto;column-gap:10px;}
     .project-list--compact .project-illustration {width:100%;}

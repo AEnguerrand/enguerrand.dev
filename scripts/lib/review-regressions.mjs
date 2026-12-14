@@ -218,6 +218,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
     { name: "video-activation-390", width: 390, kind: "video" },
     ...[340, 390].map(width => ({ name: `talk-fonts-${width}`, width, kind: "fonts" })),
     ...[390, 1440].map(width => ({ name: `radar-history-${width}`, width, kind: "radar" })),
+    ...[390, 1440].map(width => ({ name: `unsorted-bookmarks-${width}`, width, kind: "bookmarks" })),
     ...[320, 390, 767].map(width => ({ name: `navigation-${width}`, width, kind: "navigation" })),
     { name: "navigation-motion-390", width: 390, kind: "navigation", motion: "no-preference" },
     ...[390, 1440].map(width => ({ name: `view-guide-${width}`, width, kind: "guide", motion: "no-preference" })),
@@ -268,7 +269,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
       } else if (test.kind === "project-divider") {
         await checkProjectDivider(page, origin, candidate);
       } else if (test.kind === "video") {
-        metrics = await checkVideoActivation(page, origin, navigate);
+        metrics = await checkVideoActivation(page, origin, navigate, candidate);
       } else if (test.kind === "fonts") {
         const fonts = Promise.withResolvers();
         await page.route("**/*.woff2", async route => {
@@ -298,6 +299,32 @@ export async function captureRegressions(browser, origin, output, candidate) {
           await page.locator("[data-radar-clear]").click();
           assert.equal(new URL(page.url()).searchParams.has("q"), false);
         }
+      } else if (test.kind === "bookmarks") {
+        const unsorted = `${origin}/github-stars/to-classify/`;
+        if (candidate) {
+          await page.goto(`${origin}/radar/`, { waitUntil: "networkidle" });
+          await navigate(() => page.locator('main a[href^="/search/?filter=bookmark"]').click(),
+            `${origin}/search/?filter=bookmark&focus=1`);
+          await page.waitForFunction(() => document.activeElement?.id === "site-search-input");
+          assert.equal(await page.locator("[data-search-type]").inputValue(), "bookmark");
+          await page.goto(`${unsorted}?topic=security&q=trivy`, { waitUntil: "networkidle" });
+          const topic = page.locator("[data-radar-topic]");
+          assert.equal(await topic.inputValue(), "security");
+          const results = page.locator("[data-radar-filter-results] a");
+          assert.equal(await results.count(), 1);
+          assert.equal(await results.first().getAttribute("href"), "https://github.com/aquasecurity/trivy");
+          await topic.selectOption("_none");
+          await page.locator(".radar-filter-empty").waitFor();
+          assert.equal(new URL(page.url()).searchParams.get("topic"), "_none");
+          await page.locator("[data-radar-clear]").click();
+          assert.equal(new URL(page.url()).search, "");
+          assert.equal(await topic.inputValue(), "");
+          assert.ok(await page.locator("[data-radar-default]").isVisible());
+        } else {
+          await page.goto(unsorted, { waitUntil: "networkidle" });
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       } else if (test.kind === "navigation") {
         await page.goto(origin, { waitUntil: "networkidle" });
         const toggle = page.locator("[data-site-nav-toggle]");
@@ -322,6 +349,8 @@ export async function captureRegressions(browser, origin, output, candidate) {
           const menu = page.getByRole("dialog", { name: "Site menu", exact: true });
           assert.equal(await menu.evaluate(node => node.matches(":modal")), true, "Navigation must open as a native modal");
           assert.equal(await menu.getByRole("navigation").count(), 1, "Use the shared navigation inside the dialog");
+          assert.equal(await lastNavLink.innerText(), "Search");
+          assert.equal(await lastNavLink.getAttribute("href"), "/search/");
           await page.locator(".site-skip-link").evaluate(link => link.focus());
           assert.equal(await toggle.evaluate(node => node === document.activeElement), true, "Background focus must stay blocked");
         }
@@ -365,7 +394,10 @@ export async function captureRegressions(browser, origin, output, candidate) {
           document.querySelector("[data-site-nav-toggle]").getAttribute("aria-expanded") === "false" &&
           !document.querySelector("[data-site-nav-links]").inert);
         assert.equal(await toggle.isVisible(), false, "Hide the menu button on desktop");
-        assert.equal(await lastNavLink.isVisible(), true, "Show the desktop links");
+        for (const link of await page.locator("[data-site-nav-links] a").all()) {
+          const mobileOnly = await link.getAttribute("href") === "/search/";
+          assert.equal(await link.isVisible(), !mobileOnly, "Show all desktop links and hide the mobile search row");
+        }
         await page.setViewportSize({ width: test.width, height: 900 });
         await page.waitForFunction(() => document.querySelector("[data-site-nav-links]").inert);
         await assertClosed();
@@ -375,25 +407,47 @@ export async function captureRegressions(browser, origin, output, candidate) {
         await assertClosed();
         metrics = { internalLinks: 2, backForward: true, escapeFocus: true, resize: true, homeBrandVisibility: true };
       } else if (test.kind === "search") {
+        let requests = 0;
+        page.on("request", request => { if (new URL(request.url()).pathname === "/data/repositories.json") requests++; });
         await page.goto(`${origin}/search/?q=slsa&filter=talk`, { waitUntil: "networkidle" });
-        const input = page.getByRole("searchbox", { name: candidate ? "Search this site" : "Query", exact: true });
-        const allResultCount = candidate ? 5 : 4;
+        const input = page.getByRole("searchbox", { name: "Search this site", exact: true });
+        const hasBookmarks = candidate || await page.locator('[data-search-filter="bookmark"]').count() > 0;
+        const allResultCount = hasBookmarks ? 7 : 5;
         const expectCount = count => page.waitForFunction(expected =>
           document.querySelector("[data-search-count]")?.textContent === `${expected} results`, count);
         await expectCount(2);
         const footer = page.getByRole("navigation", { name: "Footer navigation" });
         await navigate(() => footer.getByRole("link", { name: "Talks", exact: true }).click(), `${origin}/talks/`);
         await navigate(() => footer.getByRole("link", { name: "Search", exact: true }).click(), `${origin}/search/`);
+        assert.equal(requests, 0, "The initial page and Talks filter do not need repository names");
         await input.fill("slsa");
         await expectCount(allResultCount);
-        if (candidate) assert.equal(await page.locator('[data-search-results] a[href="/resume/"]').count(), 1, "Complete résumé text adds the SLSA result");
+        for (const href of ["/resume/", "/topics/kubecon/", "/topics/software-supply-chain-security/",
+          "/talks/kubecon-na-2024/", "/talks/kubecon-china-2024/"])
+          assert.equal(await page.locator(`[data-search-results] a[href="${href}"]`).count(), 1, `SLSA result ${href}`);
         const filter = async value => {
           if (test.width < 768) await page.getByLabel("Content type").selectOption(value);
           else await page.locator(`[data-search-filter="${value}"]`).click();
         };
         if (candidate) {
+          const links = page.locator("[data-search-results] a");
+          for (const [query, href] of [
+            ["AI", "/github-stars/ai-ml/"], ["k9s", "https://github.com/derailed/k9s"],
+            ["Trivy", "https://github.com/aquasecurity/trivy"], ["Cilium", "https://github.com/cilium/cilium"],
+          ]) {
+            await input.fill(query);
+            assert.equal(await links.first().getAttribute("href"), href, query);
+            assert.equal(await page.locator(`[data-search-results] a[href="${href}"]`).count(), 1, query);
+          }
           await checkQueryHistory(page, input, "github cli");
           await input.fill("");
+          await filter("bookmark");
+          assert.equal(await links.count(), 24);
+          const more = page.getByRole("button", { name: "Show 24 more" });
+          await more.press("Enter");
+          assert.equal(await links.count(), 48);
+          assert.ok(await links.nth(24).evaluate(link => link === document.activeElement), "Focus the first added repository");
+          assert.equal(requests, 1, "Reuse the same small index for queries and filters");
           await filter("repository");
           const topics = await page.locator("[data-search-results] a").count();
           assert.ok(topics > 0);
