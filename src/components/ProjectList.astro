@@ -33,7 +33,8 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
 };
 ---
 <div class:list={["project-list", { "project-list--illustrated": illustrated, "project-list--compact": compact }]}>
-  {projects.map((project, index) => (
+  {projects.map((project, index) => (<>
+    {compact && <hr class="project-divider" aria-hidden="true" />}
     <article class:list={["project-row", { "project-row--illustrated": illustrated }]} data-reveal-item>
       {(illustrated || compact) && illustrations[project.title] && (
         <div class="project-illustration" aria-hidden="true">
@@ -59,7 +60,7 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
       </p>}
       <ProjectLink class="project-link" href={project.url} label={project.action} projectName={compact ? project.title : undefined} />
     </article>
-  ))}
+  </>))}
 </div>
 <style>
   .project-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:24px;}
@@ -93,7 +94,9 @@ const illustrations: Record<string, ReturnType<typeof illustration>> = {
     .project-row--illustrated .project-detail {margin-bottom:16px;}
   }
   .project-list--compact {grid-template-columns:minmax(0,1fr);gap:0;margin-top:18px;}
-  .project-list--compact .project-row {position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:14px 0;}
+  /* Give the divider its own grid row, outside both the link and the moving artwork. */
+  .project-divider {margin:0;border:0;border-top:1px solid hsl(var(--border));}
+  .project-list--compact .project-row {position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:14px 0;border-top:0;}
   .project-list--compact .project-illustration {grid-row:1 / span 2;width:74px;height:64px;margin:0;}
   .project-list--compact .project-illustration img {width:100%;height:100%;}
   .project-list--compact .project-row:is(:hover,:focus-within) img {transform:translateY(-3px) rotate(-3deg);}

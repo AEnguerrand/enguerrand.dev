@@ -4,6 +4,36 @@ import { checkTextScaling } from "./review-text-scaling.mjs";
 import { checkVideoActivation } from "./review-video.mjs";
 import { checkGlobeLabelBounds } from "./review-globe-labels.mjs";
 
+async function checkProjectDivider(page, origin, candidate) {
+  await page.goto(origin, { waitUntil: "networkidle" });
+  const scanner = page.locator("#projects .project-row").first();
+  await scanner.evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
+  // The target revision uses side-by-side project cards.
+  if (!candidate) {
+    await scanner.hover();
+    return;
+  }
+
+  const divider = page.locator("#projects .project-row + .project-divider").first();
+  const box = await divider.boundingBox();
+  const row = await scanner.boundingBox();
+  assert.equal(box?.height, 1, "The first two projects need a one-pixel divider");
+  assert.equal(box.width, row.width);
+  assert.equal(box.y, row.y + row.height);
+  const strip = offset => page.screenshot({
+    clip: { x: Math.round(box.x), y: Math.round(box.y) + offset, width: Math.floor(box.width), height: 1 },
+  });
+  const before = await strip(0);
+  assert.ok(!before.equals(await strip(-2)), "The divider must differ from the surrounding background");
+  await scanner.hover();
+  // The reported disappearance happens several seconds after the illustration moves.
+  for (let second = 1; second <= 4; second++) {
+    await page.waitForTimeout(1000);
+    assert.ok(await scanner.evaluate(element => element.matches(":hover")));
+    assert.ok(before.equals(await strip(0)), `The divider must stay painted after ${second} s of hovering`);
+  }
+}
+
 async function checkFirstGlobeDrag(page, globe) {
   const sphere = globe.locator(".talk-globe-visual");
   const poster = globe.locator(".globe-poster");
@@ -191,6 +221,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
     ...[320, 390, 767].map(width => ({ name: `navigation-${width}`, width, kind: "navigation" })),
     { name: "navigation-motion-390", width: 390, kind: "navigation", motion: "no-preference" },
     ...[390, 1440].map(width => ({ name: `view-guide-${width}`, width, kind: "guide", motion: "no-preference" })),
+    { name: "project-divider-1440", width: 1440, kind: "project-divider", motion: "no-preference" },
     ...[390, 1440].map(width => ({ name: `search-return-${width}`, width, kind: "search" })),
     ...[320, 390, 768, 916, 1440, 3440].map(width => ({ name: `talk-globe-${width}`, width, kind: "globe" })),
     { name: "scenery-home-motion-3440", width: 3440, kind: "scenery", page: "home", motion: "no-preference" },
@@ -234,6 +265,8 @@ export async function captureRegressions(browser, origin, output, candidate) {
         metrics = await checkTextScaling(page, origin);
       } else if (test.kind === "guide") {
         metrics = await checkViewGuide(page, origin);
+      } else if (test.kind === "project-divider") {
+        await checkProjectDivider(page, origin, candidate);
       } else if (test.kind === "video") {
         metrics = await checkVideoActivation(page, origin, navigate);
       } else if (test.kind === "fonts") {
