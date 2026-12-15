@@ -116,10 +116,10 @@ const jsonLd = {
 const searchItems = await getSearchItems();
 const showBlog = searchItems.some(item => item.kind === "post");
 const commandItems = searchItems.map(item => ({
-  title: item.title, href: item.href, kind: searchLabels[item.kind],
+  title: item.title, href: item.href, kind: searchLabels[item.kind], tags: item.tags, date: item.date,
   // Topic titles already contain their search term. Keep long descriptions in full search.
   keywords: item.kind === "topic" ? undefined :
-    [item.summary, item.fullTitle, item.event, item.keywords, ...(item.tags ?? []),
+    [item.summary, item.fullTitle, item.event, item.keywords,
       item.id === "page-resume" ? [...new Set((item.content ?? "").toLowerCase().match(/[a-z0-9+#-]{3,}/g) ?? [])].join(" ") : undefined].filter(Boolean).join(" "),
 }));
 ---
@@ -192,6 +192,7 @@ const commandItems = searchItems.map(item => ({
             <a href="/projects/" aria-current={Astro.url.pathname.startsWith("/projects/") ? "page" : undefined}>Projects</a>
             <a href="/radar/" aria-current={Astro.url.pathname.startsWith("/radar/") || Astro.url.pathname.startsWith("/github-stars/") ? "page" : undefined}>Radar</a>
             <a href="/about/" aria-current={Astro.url.pathname.startsWith("/about/") || Astro.url.pathname.startsWith("/resume/") ? "page" : undefined}>About</a>
+            <a class="site-nav-search" href="/search/" aria-current={Astro.url.pathname === "/search/" ? "page" : undefined}>Search</a>
           </div>
         </nav>
         <dialog class="site-menu site-shell" aria-label="Site menu" data-site-menu></dialog>

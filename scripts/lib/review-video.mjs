@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 // Provider playback is outside this deterministic test; requests are stubbed by the caller.
-export async function checkVideoActivation(page, origin, navigate) {
+export async function checkVideoActivation(page, origin, navigate, candidate) {
   const providerRequests = [];
   const record = request => {
     if (/youtube|vimeo/.test(new URL(request.url()).hostname)) providerRequests.push(request.url());
@@ -20,7 +20,14 @@ export async function checkVideoActivation(page, origin, navigate) {
         await navigate(() => page.locator('[data-review-video-link]').click(), url);
       }
       const video = page.locator('talk-video');
-      const button = video.getByRole('button', {name:'Load video', exact:true});
+      const jump = page.getByRole('link', {name:'Go to video ↓', exact:true});
+      const explicitPlayer = candidate || await jump.count() > 0;
+      if (explicitPlayer) {
+        assert.equal(await jump.getAttribute('href'), '#video');
+        await jump.click();
+        await page.waitForURL(url + '#video');
+      }
+      const button = video.getByRole('button', {name:explicitPlayer ? 'Load YouTube player' : 'Load video', exact:true});
       await button.waitFor({state:'visible'});
       const before = providerRequests.length;
       assert.equal(await video.locator('iframe').count(), 0, 'The player waits for activation');

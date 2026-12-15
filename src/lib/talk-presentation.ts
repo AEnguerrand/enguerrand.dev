@@ -2,6 +2,10 @@ import type { CollectionEntry } from "astro:content";
 import { socialImagePath } from "./seo";
 import { topicTitle } from "./topics";
 
+export function talkTextLabel(id: string) {
+  return id === "aws-summit-paris-2025" ? "Abstract" : "Notes";
+}
+
 export function getTalkPresentation(
   talk: CollectionEntry<"talks">,
   site: URL = new URL("https://enguerrand.dev"),

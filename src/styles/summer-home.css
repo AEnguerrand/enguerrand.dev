@@ -85,19 +85,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.home-talk-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px 14px;
-  color: hsl(var(--muted-foreground));
-  font-size: 0.75rem;
-  line-height: 1.55;
-  list-style: none;
-}
-.home-talk-meta li:first-child {
-  color: hsl(var(--primary-emphasis));
-  font-weight: 500;
-}
 .home-blog {
   margin-bottom: var(--section-space);
 }

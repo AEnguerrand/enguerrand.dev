@@ -7,7 +7,7 @@ import { resumeSearchText } from "@/data/resume";
 
 export const searchLabels = {
   page: "Page", talk: "Talk", project: "Project", post: "Post",
-  repository: "Repository topic", topic: "Talk topic",
+  repository: "Repository topic", bookmark: "GitHub repository", topic: "Talk topic",
 };
 
 export interface SearchItem {

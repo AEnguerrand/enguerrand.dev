@@ -341,6 +341,7 @@
 .site-nav-links a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
 .site-nav-links a:hover, .site-nav-links a[aria-current="page"] { color: hsl(var(--primary)); }
 @media (min-width:768px) {
+  .site-nav-links .site-nav-search {display:none;}
   .site-nav-links a[aria-current="page"] { position:relative; }
   .site-nav-links a[aria-current="page"]::after { content:""; position:absolute; bottom:0; left:50%; width:24px; height:2px; transform:translateX(-50%); background:currentColor; border-radius:2px; }
 }
@@ -388,7 +389,7 @@
 .command-dialog-status { padding: 12px 16px 8px; color: hsl(var(--muted-foreground)); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
 .command-dialog-results { min-height: 0; overflow-y: auto; margin: 0; padding: 4px 8px 10px; list-style: none; overscroll-behavior: contain; }
 .command-dialog-result { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 24px; padding: 8px 12px; border-radius: var(--radius-lg); }
-.command-dialog-result > span:first-child { min-width: 0; font-weight: 600; }
+.command-dialog-result > span:first-child { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .command-dialog-result > span:last-child { flex: 0 0 auto; color: hsl(var(--muted-foreground)); font-size: 12px; letter-spacing: .02em; }
 .command-dialog-result:hover,
 .command-dialog-result[data-active] { background: hsl(var(--primary) / .085); color: hsl(var(--primary-emphasis)); }

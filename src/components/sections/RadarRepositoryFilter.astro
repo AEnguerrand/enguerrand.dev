@@ -1,12 +1,15 @@
 ---
+import type { groupByGitHubTopic } from "@/lib/stars";
+
 interface Props {
   languages: string[];
+  topics?: ReturnType<typeof groupByGitHubTopic>;
   pageNumber: number;
   slug: string;
   total: number;
 }
 
-const { languages, pageNumber, slug, total } = Astro.props;
+const { languages, topics, pageNumber, slug, total } = Astro.props;
 ---
 
 <div class="radar-filter" data-radar-filter={slug} data-radar-total={total} data-radar-page={pageNumber}>
@@ -37,6 +40,17 @@ const { languages, pageNumber, slug, total } = Astro.props;
         <option value="archived">Archived</option>
       </select>
     </label>
+    {topics && (
+      <label class="radar-filter-field radar-filter-topic">
+        <span>GitHub topic</span>
+        <select name="topic" data-radar-topic>
+          <option value="">Any topic</option>
+          {topics.common.map(([name, count]) => <option value={name} data-topic>{name} ({count})</option>)}
+          {topics.other > 0 && <option value="_other">Other topics ({topics.other})</option>}
+          {topics.untagged > 0 && <option value="_none">No topics ({topics.untagged})</option>}
+        </select>
+      </label>
+    )}
     <button type="button" class="site-action site-action-secondary radar-filter-clear" data-radar-clear>
       Clear
     </button>
@@ -67,6 +81,8 @@ const { languages, pageNumber, slug, total } = Astro.props;
     const queryInput = root?.querySelector("[data-radar-query]");
     const languageSelect = root?.querySelector("[data-radar-language]");
     const statusSelect = root?.querySelector("[data-radar-status]");
+    const topicSelect = root.querySelector("[data-radar-topic]");
+    const commonTopics = new Set(Array.from(root.querySelectorAll("option[data-topic]"), option => option.value));
     const clearButton = root?.querySelector("[data-radar-clear]");
     const summary = root?.querySelector("[data-radar-filter-summary]");
     const results = document.querySelector("[data-radar-filter-results]");
@@ -145,7 +161,11 @@ const { languages, pageNumber, slug, total } = Astro.props;
       if (repository.topics?.length) {
         const topics = document.createElement("p");
         topics.className = "radar-result-topics";
-        topics.textContent = repository.topics.slice(0, 2).join(" · ");
+        const selected = topicSelect?.value;
+        const labels = commonTopics.has(selected)
+          ? [selected, ...repository.topics.filter(topic => topic !== selected)]
+          : repository.topics;
+        topics.textContent = labels.slice(0, 2).join(" · ");
         article.append(topics);
       }
 
@@ -160,6 +180,7 @@ const { languages, pageNumber, slug, total } = Astro.props;
       if (!isCurrentRoute()) return;
       const url = new URL(window.location.href);
       const values = { q: queryInput.value.trim(), language: languageSelect.value, status: statusSelect.value };
+      if (topicSelect) values.topic = topicSelect.value;
       for (const [key, value] of Object.entries(values)) {
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
@@ -179,7 +200,8 @@ const { languages, pageNumber, slug, total } = Astro.props;
       const query = normalize(queryInput.value);
       const language = languageSelect.value;
       const status = statusSelect.value;
-      const isFiltering = Boolean(query || language || status);
+      const topic = topicSelect?.value;
+      const isFiltering = Boolean(query || language || status || topic);
 
       defaultList.hidden = isFiltering;
       if (pagination instanceof HTMLElement) pagination.hidden = isFiltering;
@@ -204,8 +226,22 @@ const { languages, pageNumber, slug, total } = Astro.props;
           const matchesQuery = !query || query.split(/\s+/).every((token) => searchable.includes(token));
           const matchesLanguage = !language || repository.language === language;
           const matchesStatus = !status || (status === "archived" ? repository.archived : !repository.archived);
-          return matchesQuery && matchesLanguage && matchesStatus;
+          const tags = repository.topics ?? [];
+          const matchesTopic = !topic || (topic === "_none" ? !tags.length
+            : topic === "_other" ? tags.length && tags.every(tag => !commonTopics.has(tag))
+            : tags.includes(topic));
+          return matchesQuery && matchesLanguage && matchesStatus && matchesTopic;
         });
+
+        // A description can mention another tool. Keep the tool itself first
+        // and preserve the saved order of all other matching repositories.
+        if (query) {
+          const exactName = repository => {
+            const name = normalize(repository.full_name);
+            return name === query || name.endsWith("/" + query);
+          };
+          matches.sort((a, b) => Number(exactName(b)) - Number(exactName(a)));
+        }
 
         results.replaceChildren(...matches.map(renderRepository));
         if (!matches.length) {
@@ -231,6 +267,7 @@ const { languages, pageNumber, slug, total } = Astro.props;
       queryInput.value = parameters.get("q") ?? "";
       languageSelect.value = parameters.get("language") ?? "";
       statusSelect.value = parameters.get("status") ?? "";
+      if (topicSelect) topicSelect.value = parameters.get("topic") ?? "";
     };
     readUrl();
     // History updates the URL before Astro replaces the old page. Only read this
@@ -274,6 +311,12 @@ const { languages, pageNumber, slug, total } = Astro.props;
 <style>
   .radar-filter {padding:0 0 20px;border-bottom:0;}
   .radar-filter-grid {gap:12px;}
+  @media(min-width:960px) {
+    .radar-filter-grid:has(.radar-filter-topic) {grid-template-columns:1.7fr 1fr 1fr 1.35fr auto;}
+  }
+  @media(min-width:768px) and (max-width:959px) {
+    .radar-filter-grid:has(.radar-filter-topic) .radar-filter-query {grid-column:1 / -1;}
+  }
   .radar-filter-grid[hidden] {display:none;}
   .radar-filter-field {gap:8px;font-weight:400;}
   .radar-filter-field input,.radar-filter-field select {min-height:44px;border-radius:var(--radius-md);background:hsl(var(--background));font-weight:400;}

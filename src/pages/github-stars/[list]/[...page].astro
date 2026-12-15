@@ -3,7 +3,10 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
 import { RepoCard } from "@/components/sections/GitHubStars";
 import RadarRepositoryFilter from "@/components/sections/RadarRepositoryFilter.astro";
-import { starsDataset, starsGroups, starsDate, starsListName, starsListDescription, starsListHref, starsPageSize, type StarredGroup } from "@/lib/stars";
+import {
+  groupByGitHubTopic, unsortedGroup, starsDataset, starsGroups, starsDate,
+  starsListName, starsListDescription, starsListHref, starsPageSize, type StarredGroup,
+} from "@/lib/stars";
 
 export function getStaticPaths() {
   return starsGroups.flatMap(group => {
@@ -21,6 +24,7 @@ const repositoryCount = `${group.repos.length} ${group.repos.length === 1 ? "rep
 const repos = group.repos.slice((pageNumber-1)*starsPageSize,pageNumber*starsPageSize);
 const suffix = pageNumber > 1 ? ` — Page ${pageNumber}` : "";
 const languages = [...new Set(group.repos.map((repo) => repo.language).filter((language): language is string => Boolean(language)))].sort((a, b) => a.localeCompare(b));
+const topics = group.slug === unsortedGroup?.slug ? groupByGitHubTopic(group.repos) : undefined;
 ---
 <BaseLayout title={`${name} bookmarks${suffix}`} description={`${description} Page ${pageNumber} of ${pageCount}; ${repositoryCount} saved in this topic.`}>
   <PageIntro scene="lookout" title={name} description={description}>
@@ -33,7 +37,7 @@ const languages = [...new Set(group.repos.map((repo) => repo.language).filter((l
   </PageIntro>
   <section aria-labelledby="repos-heading">
     <h2 id="repos-heading" class="sr-only">Repositories</h2>
-    <RadarRepositoryFilter languages={languages} pageNumber={pageNumber} slug={group.slug} total={group.repos.length} />
+    <RadarRepositoryFilter languages={languages} topics={topics} pageNumber={pageNumber} slug={group.slug} total={group.repos.length} />
     <div class="repository-list grid gap-x-10 md:grid-cols-2" data-radar-default>{repos.map(repo => <RepoCard repo={repo}/>)}</div>
   </section>
   {pageCount > 1 && <nav aria-label="Repository pages" class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm" data-radar-pagination>

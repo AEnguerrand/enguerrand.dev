@@ -23,6 +23,8 @@
     "src/lib/topics.ts",
     "src/lib/seo.ts",
     "src/lib/site-search.ts",
+    "src/lib/search-ranking.ts",
+    "src/pages/data/repositories.json.ts",
     "src/lib/stars.ts",
     "src/components/sections/GitHubStars.tsx",
     "src/scripts/geographic-globe.ts"

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import TalkFormats from "./TalkFormats.astro";
 import TalkGlobe from "./TalkGlobe.astro";
 import { talkPlaces } from "@/lib/talk-globe";
 import SummerScene from "./SummerScene.astro";
@@ -14,7 +15,7 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 <div class="talk-journey">
   <header id="overview" class="journey-intro" data-reveal>
     <h1 class="site-page-title">Talks & workshops</h1>
-    <p class="site-lead">Cloud security, software supply chains, and reliability.</p>
+    <p class="site-lead" id="resources">Cloud security, software supply chains, and reliability. <a id="tags" class="site-inline-link" href="/topics/">Browse topics →</a></p>
     <SummerScene scene="inlet" />
   </header>
   <div class="journey-globe">
@@ -33,6 +34,7 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
                 <p class="journey-meta"><time datetime={talk.data.date}>{new Date(talk.data.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</time> · {place?.label ?? talk.data.location} {place && <span aria-hidden="true">{place.flag}</span>}</p>
                 <h3><a href={`/talks/${talk.id}/`}>{talk.data.displayTitle ?? talk.data.title}</a></h3>
                 {talk.data.event && <p class="journey-event">{eventLabel(talk.data.event)}</p>}
+                <TalkFormats talk={talk} />
               </article>
             </li>;
           })}
@@ -40,7 +42,6 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
       </section>
     ))}
   </div>
-  <p id="resources" class="journey-resources">Videos, slides, and resources are on each talk page. <a id="tags" href="/topics/">Browse topics →</a></p>
 </div>
 <style>
 /* Keep the page within the same content grid and type scale as Home. */
@@ -79,8 +80,8 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 .journey-year h3 a {color:hsl(var(--primary));text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color 180ms ease;}
 .journey-year h3 a:hover,.journey-year h3 a:focus-visible {text-decoration-color:currentColor;}
 .journey-year h3 a:focus-visible,.journey-year article:focus-visible {outline:2px solid hsl(var(--ring));outline-offset:5px;}
-.journey-resources {grid-column:1;grid-row:3;position:relative;margin:28px 0 0;max-width:45em;font-size:.8125rem;line-height:1.6;color:hsl(var(--muted-foreground));}
-.journey-resources a {color:hsl(var(--primary));white-space:nowrap;text-decoration:underline;text-underline-offset:3px;}
+.journey-intro a {white-space:nowrap;}
+.journey-year article :global(.talk-formats) {margin-top:6px;}
 @media(max-width:850px){
   .talk-journey{display:block;}
   .journey-intro{display:grid;grid-template-columns:minmax(0,1fr) var(--scene-width);align-items:center;column-gap:var(--scene-gap);padding:0;}

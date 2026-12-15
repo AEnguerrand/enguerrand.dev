@@ -20,6 +20,57 @@ function loadSource(path, dependencies = {}) {
 }
 
 const topics = loadSource("src/lib/topics.ts");
+
+test("Search ranks names, title words and tags ahead of fragments and ignores accents", () => {
+  const { indexItem, rankResults } = loadSource("src/lib/search-ranking.ts");
+  const titles = (query) => rankResults([
+    { title: "Supply chain security" },
+    { title: "Cloud tools", tags: ["AI"] },
+    { title: "AI and machine learning" },
+    { title: "Tools for AI" },
+    { title: "Kubernetes" },
+    { title: "Résumé", content: "Kubernetes clusters" },
+    { title: "My K9s notes" },
+    { title: "derailed/k9s", kind: "bookmark", tags: ["Kubernetes"] },
+  ].map(indexItem), query).map(item => item.title);
+  assert.deepEqual(titles("ai"), ["AI and machine learning", "Tools for AI", "Cloud tools"]);
+  assert.deepEqual(titles("K9s"), ["derailed/k9s", "My K9s notes"]);
+  assert.deepEqual(titles("  resume    kube  "), ["Résumé"]);
+  assert.deepEqual(titles("Kube").sort(), ["Kubernetes", "Résumé", "derailed/k9s"]);
+});
+
+test("Search shares the on-demand index, keeps local results after a failure and supports retry", async t => {
+  const { createSearchIndex } = loadSource("src/lib/search-ranking.ts");
+  const request = t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url, "/data/repositories.json");
+    return Response.json([{ title: "derailed/k9s", tags: ["Kubernetes"] }]);
+  });
+  request.mock.mockImplementationOnce(async () => new Response(null, { status: 503 }));
+  const items = [{ kind: "talk", title: "Supply chain security", href: "/talks/" }];
+  const failure = Promise.withResolvers();
+  const recovery = Promise.withResolvers();
+  const shared = Promise.withResolvers();
+  let attempts = 0;
+  const full = createSearchIndex(items, () => (attempts++ ? recovery : failure).resolve());
+  const quick = createSearchIndex(items, shared.resolve);
+  full.search("");
+  full.search("security", "talk");
+  assert.equal(request.mock.callCount(), 0);
+  assert.equal(full.search("security").loading, true);
+  assert.equal(quick.search("k9s").loading, true);
+  await Promise.all([failure.promise, shared.promise]);
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(full.search("security").failed, true);
+  assert.deepEqual(full.search("security").matches, items);
+  assert.equal(full.search("security", "talk").failed, false);
+  full.retry();
+  full.search("", "bookmark");
+  await recovery.promise;
+  assert.equal(full.search("k9s").matches[0].href, "https://github.com/derailed/k9s");
+  assert.equal(full.search("k9s", "talk").matches.length, 0);
+  assert.equal(request.mock.callCount(), 2);
+});
+
 const seo = loadSource("src/lib/seo.ts", { "./topics": topics });
 const { getTalkPresentation } = loadSource("src/lib/talk-presentation.ts", { "./topics": topics, "./seo": seo });
 const schema = loadSource("src/content.config.ts", {

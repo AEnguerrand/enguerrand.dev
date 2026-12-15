@@ -130,6 +130,11 @@ export async function captureBrowser(dist, output, candidate) {
             await page.locator('#command-dialog-results a[href="/talks/kubecon-na-2024/"]').waitFor({ state: "visible" });
             if (candidate) {
               const input = page.locator("#command-dialog-input");
+              await input.fill("k9s");
+              await page.locator('#command-dialog-results a[href="https://github.com/derailed/k9s"][aria-selected="true"]').waitFor();
+              await input.fill("AI");
+              if (await page.locator("#command-dialog-results a").first().getAttribute("href") !== "/github-stars/ai-ml/")
+                errors.push("Quick search must rank the AI topic first");
               await input.fill("cosign");
               await page.locator('#command-dialog-results a[href="/talks/kubecon-na-2024/"]').waitFor();
               await page.locator('#command-dialog-results a[href="/talks/kubecon-china-2024/"]').waitFor();

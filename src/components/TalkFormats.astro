@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { talkTextLabel } from "@/lib/talk-presentation";
+
+interface Props { talk: CollectionEntry<"talks"> }
+const { talk } = Astro.props;
+const { resources = [], notesLanguages = [], sessionLanguages = [] } = talk.data;
+const notes = talkTextLabel(talk.id);
+const formats = [
+  notesLanguages.length ? `${notes} in ${notesLanguages.join(" / ")}` : notes,
+  resources.some(r => /video|recording/i.test(r.label)) && "Video",
+  resources.some(r => /slides|presentation/i.test(r.label)) && "Slides",
+  resources.some(r => /lab/i.test(r.label)) && "Lab",
+  sessionLanguages.length > 0 && `Talk in ${sessionLanguages.join(" / ")}`,
+].filter(Boolean);
+---
+<ul class="talk-formats">
+  {formats.map(label => <li>{label}</li>)}
+</ul>
+<style>
+  .talk-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 14px;
+    color: hsl(var(--muted-foreground));
+    font-size: .75rem;
+    line-height: 1.55;
+    list-style: none;
+  }
+  .talk-formats li:first-child {color:hsl(var(--primary-emphasis));font-weight:500;}
+</style>

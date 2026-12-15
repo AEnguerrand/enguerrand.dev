@@ -5,6 +5,7 @@ const signalDefinitions = [
     fullName: "sigstore/cosign",
     category: "Software supply chain",
     note: "A practical standard for signing and verifying software artifacts.",
+    workshop: { title: "Verify build provenance", href: "/talks/kubecon-na-2024/#start-with-the-lab" },
   },
   {
     fullName: "microsoft/playwright-mcp",
@@ -24,6 +25,7 @@ export const signals = signalDefinitions.flatMap((definition) => {
     category: definition.category,
     href: repository.html_url,
     note: definition.note,
+    workshop: definition.workshop,
     title: repository.full_name,
   }] : [];
 });
