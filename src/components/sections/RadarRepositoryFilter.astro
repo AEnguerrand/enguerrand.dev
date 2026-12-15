@@ -233,6 +233,16 @@ const { languages, topics, pageNumber, slug, total } = Astro.props;
           return matchesQuery && matchesLanguage && matchesStatus && matchesTopic;
         });
 
+        // A description can mention another tool. Keep the tool itself first
+        // and preserve the saved order of all other matching repositories.
+        if (query) {
+          const exactName = repository => {
+            const name = normalize(repository.full_name);
+            return name === query || name.endsWith("/" + query);
+          };
+          matches.sort((a, b) => Number(exactName(b)) - Number(exactName(a)));
+        }
+
         results.replaceChildren(...matches.map(renderRepository));
         if (!matches.length) {
           const empty = document.createElement("p");

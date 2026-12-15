@@ -311,6 +311,13 @@ export async function captureRegressions(browser, origin, output, candidate) {
           const topic = page.locator("[data-radar-topic]");
           assert.equal(await topic.inputValue(), "security");
           const results = page.locator("[data-radar-filter-results] a");
+          assert.deepEqual(await results.evaluateAll(links => links.map(link => link.href)), [
+            "https://github.com/aquasecurity/trivy",
+            "https://github.com/aquasecurity/tfsec",
+          ], "The exact Trivy name must rank before a mention in the tfsec description");
+          await page.locator("[data-radar-query]").fill("aquasecurity/trivy");
+          await page.waitForFunction(() =>
+            document.querySelector("[data-radar-filter-summary]")?.textContent === "1 repository found.");
           assert.equal(await results.count(), 1);
           assert.equal(await results.first().getAttribute("href"), "https://github.com/aquasecurity/trivy");
           await topic.selectOption("_none");
