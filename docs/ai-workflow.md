@@ -18,7 +18,7 @@ A draft stays `draft: true` until the author requests publication. Publication a
 
 ## Generate review evidence
 
-Use Node.js 22.12 or later and npm:
+Use Node.js 22.23.4 or later and npm.
 
 ```bash
 npm ci
@@ -65,7 +65,7 @@ External requests, including video embeds, are replaced with empty responses. Li
 
 ## CI and approval
 
-The `Site review` workflow covers PRs targeting any branch, including stacked PRs. It checks the exact PR head against its event's base commit. A manual run requires an explicit base branch, tag ref or full commit SHA; it rejects a self-comparison and records both resolved revisions before running project code. It uses Node.js 22, read-only repository permissions, and no saved checkout credentials. It uploads evidence for 14 days even after failure. It does not publish a preview, post comments, merge, or deploy. Existing Cloudflare deployment behavior is unchanged.
+The `Site review` workflow covers PRs targeting any branch, including stacked PRs. It checks the exact PR head against its event's base commit. A manual run requires an explicit base branch, tag ref or full commit SHA; it rejects a self-comparison and records both resolved revisions before running project code. It uses a Node.js 22 release that meets the project minimum. It has read-only repository permissions and does not save checkout credentials. It uploads evidence for 14 days even after failure. It does not publish a preview, post comments, merge, or deploy. Existing Cloudflare deployment behavior is unchanged.
 
 After the workflow has run, the repository owner can make `Site checks and review evidence` a required branch check and set a human merge rule that fits the account setup. Adding this workflow does not configure GitHub branch protection. Rerun against the new target revision if the base changes. CI results and checks are review evidence; author approval remains separate.
 

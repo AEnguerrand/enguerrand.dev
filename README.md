@@ -6,6 +6,8 @@ It is built with [Astro](https://astro.build) and Tailwind CSS, then deployed as
 
 ## Local development
 
+Use Node.js 22.23.4 or later and npm.
+
 ```bash
 npm install
 npm run dev
