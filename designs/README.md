@@ -1,6 +1,6 @@
 # Local design gallery
 
-Run these commands from the repository root with Node.js 22.12 or later.
+Run these commands from the repository root with Node.js 22.23.4 or later.
 
 ```sh
 npm ci

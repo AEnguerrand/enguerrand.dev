@@ -6,7 +6,7 @@ Use ASD-STE100 Simplified Technical English (STE) by default.
 
 - This is the personal website at https://enguerrand.dev.
 - Keep Astro and static output. Content lives in `src/content/`; its schema is `src/content.config.ts`.
-- Use Node.js 22.12 or later and npm. Commit `package-lock.json` with dependency changes.
+- Use Node.js 22.23.4 or later and npm. Commit `package-lock.json` with dependency changes.
 - Build output is `dist/`. Cloudflare Workers serves it as static assets. Do not deploy or merge unless the user requests it.
 - Preserve unrelated work. Use a scoped branch. After validation, commit, push, and create or update a pull request. Use Conventional Commits. Do not force-push.
 
