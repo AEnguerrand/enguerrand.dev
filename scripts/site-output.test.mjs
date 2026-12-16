@@ -59,7 +59,9 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.deepEqual(walk(home.nodes.find((n) => n.tagName === "main")).filter((n) => n.tagName === "h2").map(text), ["Talks", "Projects", ...(hasPosts ? ["Blog"] : []), "What I'm exploring now"]);
   assert.equal(text(home.nodes.find((n) => n.tagName === "h1")), "Hi, I'm Enguerrand.");
   const contact = home.nodes.find((n) => attrs(n).id === "contact");
-  assert.equal(walk(contact).filter((n) => n.tagName === "a").length, 3);
+  const contactLinks = walk(contact).filter((n) => n.tagName === "a");
+  assert.equal(contactLinks.length, 3);
+  assert.ok(contactLinks.some(n => attrs(n).href === "mailto:hello@enguerrand.dev" && text(n).trim() === "hello@enguerrand.dev"));
   assert.ok(home.nodes.some((n) => "data-hero-motion" in attrs(n)), "Home must keep its one-time hero choreography");
   assert.equal(home.nodes.some((n) => attrs(n).class?.split(" ").includes("home-work-index")), false);
   assert.match(text(selected), /November 2024/);
@@ -93,6 +95,9 @@ test("Home shows talks first, clear titles, and real content states", () => {
   const exploration = home.nodes.find(n => n.tagName === "exploration-list");
   const explorationItems = walk(exploration).filter(n => n.tagName === "article");
   assert.equal(explorationItems.length, 4);
+  const automation = walk(exploration).find(n => n.tagName === "h3" && text(n) === "Security automation in delivery platforms");
+  assert.ok(automation);
+  assert.equal(walk(automation).some(n => n.tagName === "a"), false);
   assert.equal(walk(exploration).filter(n => n.tagName === "details" || n.tagName === "summary").length, 0, "Exploration content must remain open");
   const homeMain = home.nodes.find(n => n.tagName === "main");
   assert.ok(!walk(homeMain).some(n => n.tagName === "a" && ["/radar/", "/github-stars/"].includes(attrs(n).href)), "Home content must omit the Radar preview and links");
@@ -615,8 +620,8 @@ test("All generated pages keep ordered headings, unique IDs, valid fragments, an
 test("Review fixes keep the concise Home introduction, talks list, and search state", async () => {
   const intro = home.nodes.find(n => attrs(n)["aria-label"] === "Introduction");
   assert.match(text(intro), /I'm a Senior Platform Security Engineer at Procurify, based in Vancouver\./);
-  assert.ok(walk(intro).some(n => attrs(n).href === "/talks/kubecon-na-2024/#start-with-the-lab" &&
-    text(n).includes("Try the KubeCon supply chain lab")));
+  assert.doesNotMatch(text(intro), /Try the (?:KubeCon supply chain )?lab/i);
+  assert.equal(home.nodes.some(n => attrs(n).href?.endsWith("#start-with-the-lab")), false);
   assert.ok(talk.nodes.some(n => attrs(n).id === "start-with-the-lab"));
   const archive = await page("talks/index.html");
   assert.equal(archive.nodes.filter(n => n.tagName === "h3").length, 5);
