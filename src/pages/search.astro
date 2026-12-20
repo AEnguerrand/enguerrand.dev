@@ -75,14 +75,15 @@ const searchItems = (await getSearchItems()).map(item => {
   return { ...item, content: toSearchText(content, item.id === "page-resume" ? Infinity : 4500) };
 });
 const placeholder = page.data.placeholder ?? "Search this site";
+const description = "Find talks, projects, repositories, and topics.";
 
 const hasBodyContent = (page.body ?? "").trim().length > 0;
 const renderedPage = hasBodyContent ? await render(page) : null;
 const PageContent = renderedPage?.Content;
 ---
 
-<BaseLayout title={page.data.title ?? "Search"} noindex={true}>
-  <PageIntro scene="lookout" title={page.data.title ?? "Search"} description="Find talks, projects, repositories, and topics." />
+<BaseLayout title={page.data.title ?? "Search"} description={description} noindex={true}>
+  <PageIntro scene="lookout" title={page.data.title ?? "Search"} description={description} />
 
   <SiteSearch items={searchItems} placeholder={placeholder} />
 

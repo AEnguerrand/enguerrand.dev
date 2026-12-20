@@ -39,6 +39,17 @@ test("Search ranks names, title words and tags ahead of fragments and ignores ac
   assert.deepEqual(titles("Kube").sort(), ["Kubernetes", "Résumé", "derailed/k9s"]);
 });
 
+test("An exact repository name beats a page alias, which beats a partial repository match", () => {
+  const { indexItem, rankResults } = loadSource("src/lib/search-ranking.ts");
+  const items = [
+    { title: "group/example-workshop", kind: "bookmark" },
+    { title: "Verify a build", kind: "talk", aliases: ["workshop"] },
+    { title: "group/workshop", kind: "bookmark" },
+  ].map(indexItem);
+  assert.deepEqual(rankResults(items, "workshop").map(item => item.title),
+    ["group/workshop", "Verify a build", "group/example-workshop"]);
+});
+
 test("Search shares the on-demand index, keeps local results after a failure and supports retry", async t => {
   const { createSearchIndex } = loadSource("src/lib/search-ranking.ts");
   const request = t.mock.method(globalThis, "fetch", async url => {

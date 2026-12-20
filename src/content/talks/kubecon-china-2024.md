@@ -10,7 +10,8 @@ language: ["English", "Chinese"]
 sessionLanguages: ["English"]
 notesLanguages: ["English"]
 sessionType: "Conference talk"
-summary: "An introduction to SLSA supply chain security, from build pipelines to Kubernetes policy enforcement."
+listSummary: "Watch the overview or read the English and Chinese slides."
+summary: "An introduction to SLSA, artifact signing and policy checks in Kubernetes, with English and Chinese slides."
 tags:
   ["kubecon", "cloudnativecon", "security", "software supply chain security"]
 resources:

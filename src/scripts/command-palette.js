@@ -133,7 +133,10 @@ function initializeCommandPalette() {
     }
   }, { signal: controller.signal });
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    // A fragment link can stay on this page. Release focus before the browser follows it.
+    if (event.target === dialog || (event.target instanceof Element && event.target.closest("a[href]"))) {
+      dialog.close();
+    }
   }, { signal: controller.signal });
   dialog.addEventListener("close", () => {
     input.setAttribute("aria-expanded", "false");

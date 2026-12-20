@@ -1,11 +1,16 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
-import { countTopics, topicDescription, topicGroups, topicHref, topicKind, topicTitle } from "@/lib/topics";
+import { canonicalTopics, countTopics, topicDescription, topicGroups, topicHref, topicKind, topicTitle } from "@/lib/topics";
 import { getCollection } from "astro:content";
 
 const talks = await getCollection("talks");
-const topics = countTopics(talks);
+const topics = countTopics(talks).map(topic => ({
+  ...topic,
+  single: topic.count === 1
+    ? talks.find(talk => canonicalTopics(talk.data.tags ?? []).includes(topic.name))
+    : undefined,
+}));
 const groups = topicGroups.map((group) => ({
   ...group,
   topics: topics.filter((topic) => topicKind(topic.name) === group.kind),
@@ -46,7 +51,12 @@ const structuredData = {
         <article class="site-list-row topic-row">
           <div class="topic-heading">
             <h3><a href={topicHref(topic.name)}>{topicTitle(topic.name)}</a></h3>
-            <span class="topic-count">{topic.count} {topic.count === 1 ? "talk" : "talks"}</span>
+            {topic.single ? (
+              <a class="topic-count site-inline-link" href={`/talks/${topic.single.id}/`}
+                aria-label={`1 talk · ${topic.single.data.displayTitle ?? topic.single.data.title}`}>
+                1 talk <span aria-hidden="true">→</span>
+              </a>
+            ) : <span class="topic-count">{topic.count} talks</span>}
           </div>
           <p>{topicDescription(topic.name)}</p>
         </article>
@@ -64,6 +74,7 @@ const structuredData = {
   .topic-heading h3 {color:hsl(var(--primary));font-size:20px;font-weight:500;line-height:1.4;}
   .topic-heading a:hover {text-decoration:underline;text-underline-offset:4px;}
   .topic-count {color:hsl(var(--muted-foreground));font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  a.topic-count {display:inline-flex;align-items:center;gap:4px;min-height:32px;color:hsl(var(--primary-emphasis));}
   .topic-row p {max-width:65ch;margin-top:10px;color:hsl(var(--muted-foreground));font-size:16px;line-height:1.6;}
   @media(max-width:767px){.topic-list {grid-template-columns:1fr;}.topic-row {padding:20px 0;}}
 </style>

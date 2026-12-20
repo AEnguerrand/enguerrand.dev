@@ -29,6 +29,10 @@ resources:
     url: "https://www.wiz.io/blog/shai-hulud-npm-supply-chain-attack"
   - label: "GitHub: Plan for a more secure npm supply chain"
     url: "https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/"
+  - label: "GitHub: npm classic token revocation (9 December 2025)"
+    url: "https://blog.github.com/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/"
+  - label: "npm documentation for package-lock.json"
+    url: "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/"
   - label: "Lockfile guide for package-lock.json"
     url: "https://medium.com/pavesoft/package-lock-json-the-complete-guide-2ae40175ebdd"
 ---
@@ -75,13 +79,19 @@ wrap-ansi@9.0.1 • supports-hyperlinks@4.1.1 • strip-ansi@7.1.1
 - Linked maintainer compromises to malicious changes in repositories
 - Wiz analysis of the Shai-Hulud npm supply chain attack
 
-## GitHub response (9 October 2025)
+<h2 id="github-response-9-october-2025">GitHub’s response</h2>
 
-- Strengthened 2FA: migration toward FIDO security keys and tighter TOTP flows
-- Removal of all 2FA bypass paths for publishing packages
-- Sunset of legacy automation tokens in favor of 90-day *fine-grained* tokens
-- Expansion of **Trusted Publishing** via OIDC to sign releases automatically
-- Public roadmap for a more secure npm supply chain
+### At the time of the talk
+
+GitHub published its [npm security plan](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/) on 22 September 2025. The plan included these changes.
+
+- Move from time-based codes to FIDO security keys for two-factor authentication (2FA).
+- Require 2FA for local publishing and limit the lifetime of tokens with write access.
+- Support more providers for trusted publishing with OpenID Connect (OIDC).
+
+### Update after the talk
+
+On 9 December 2025, GitHub [revoked all npm classic tokens](https://blog.github.com/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/). GitHub also confirmed a maximum lifetime of 90 days for granular tokens with write access.
 
 ## How to protect your pipelines
 

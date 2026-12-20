@@ -9,11 +9,12 @@ interface Props {
 }
 
 const { href, label, projectName, class: className } = Astro.props;
+const accessibleName = projectName && !label.includes(projectName) ? `${label} for ${projectName}` : undefined;
 const isGitHub = new URL(href).hostname === "github.com";
 const Icon = isGitHub ? GithubLogo : GlobeHemisphereWest;
 ---
 
-<a class={className} href={href} aria-label={projectName ? `${label} for ${projectName}` : undefined}>
+<a class={className} href={href} aria-label={accessibleName}>
   <Icon size={18} weight="regular" aria-hidden="true" />
   <span>{label}</span>
 </a>

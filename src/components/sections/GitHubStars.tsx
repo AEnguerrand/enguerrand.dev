@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock, GitFork, Star } from "@phosphor-icons/react";
 import { TopicIcon } from "@/components/TopicIcon";
-import { type StarredRepository, type StarredDataset, starsListHref, starsListName, starsListDescription } from "@/lib/stars";
+import { type StarredRepository, type StarredDataset, compareTopicNames, starsListHref, starsListName, starsListDescription } from "@/lib/stars";
 
 const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 const formatDate = (value: string) => new Date(value).toLocaleDateString("en-US", {year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
@@ -72,7 +72,7 @@ export function RepoCard({ repo }: { repo: StarredRepository }) {
 
 export function GitHubStars({dataset}: {dataset: StarredDataset | null}) {
   if (!dataset) return <p>Repository data is unavailable. <a href="https://github.com/AEnguerrand?tab=stars" className="site-link">Browse my starred repositories</a></p>;
-  const groups = dataset.groups.filter(group => group.repos.length > 0);
+  const groups = dataset.groups.filter(group => group.repos.length > 0).sort(compareTopicNames);
   return (
     <section aria-labelledby="stars-topics-heading">
       <h2 id="stars-topics-heading" className="sr-only">Topics</h2>

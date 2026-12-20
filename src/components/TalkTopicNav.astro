@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { canonicalTopics, topicHref } from "@/lib/topics";
+
+interface Props {
+  talks: CollectionEntry<"talks">[];
+  active?: string;
+}
+const { talks, active = "all" } = Astro.props;
+// Use the existing static topic lists. A single match can open the talk directly.
+const subjects = [
+  ["cloud security", "Cloud security"],
+  ["software supply chain security", "Supply chain"],
+  ["kubecon", "KubeCon"],
+];
+const filters = subjects.flatMap(([name, label]) => {
+  const matches = talks.filter(talk => canonicalTopics(talk.data.tags ?? []).includes(name));
+  if (!matches.length || matches.length === talks.length) return [];
+  const href = matches.length === 1 ? `/talks/${matches[0].id}/` : topicHref(name);
+  return [{ name, label, href }];
+});
+const links = [{ name: "all", label: "All talks", href: "/talks/" }, ...filters];
+---
+{filters.length > 0 && (
+  <nav aria-label="Filter talks by topic" class="talk-filters">
+    {links.map(({ name, label, href }) => active === name
+      ? <span aria-current="page">{label}</span>
+      : <a href={href}>{label}</a>)}
+  </nav>
+)}
+
+<style>
+  .talk-filters {display:flex;flex-wrap:wrap;gap:0 18px;font-size:.875rem;color:hsl(var(--primary-emphasis));}
+  .talk-filters :is(a,span) {display:inline-flex;align-items:center;min-height:40px;text-underline-offset:5px;}
+  .talk-filters a:hover,.talk-filters [aria-current] {text-decoration:underline;}
+  .talk-filters [aria-current] {color:hsl(var(--foreground));font-weight:600;text-decoration-thickness:2px;}
+</style>
