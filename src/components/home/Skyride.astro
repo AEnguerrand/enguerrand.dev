@@ -3,12 +3,13 @@ import { hash } from "node:crypto";
 import CabinFaces from "./CabinFaces.astro";
 import firs from "@/assets/summer/grouse-firs.webp";
 import { cabinFaces, faces, legSeconds, skyrideMotion, startPhase, tracks, travel } from "@/lib/skyride";
+import { inletFlight } from "@/lib/inlet-motion";
 import BlueGrouse from "./BlueGrouse.astro";
 import SkyrideBase from "./SkyrideBase.astro";
 import SkyrideTower from "./SkyrideTower.astro";
 
-// Keep the lazy stylesheet in sync with the cabin panels on the page.
-const motionVersion = hash("sha256", skyrideMotion()).slice(0, 12);
+// Keep the lazy stylesheet in sync with the cabin panels and the plane views.
+const motionVersion = hash("sha256", skyrideMotion() + inletFlight.css).slice(0, 12);
 ---
 
 <link rel="stylesheet" data-motion-href={`/styles/skyride.css?v=${motionVersion}`} />

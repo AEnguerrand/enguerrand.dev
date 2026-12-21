@@ -16,5 +16,5 @@ const rows = Math.ceil(poses.length / views.columns);
     animation-timing-function:steps(1,end);animation-iteration-count:infinite;
     animation-fill-mode:both;animation-play-state:paused;
   }
-  :global([data-motion-active]) .views {animation-play-state:running;}
+  :global([data-motion-active]) .views {animation-play-state:var(--ride-state, running);}
 </style>

@@ -52,6 +52,35 @@ for (const [name, { html, nodes }] of [
   });
 }
 
+test("Home defers the sky artwork and the plane leaves a wake only after touchdown", async () => {
+  const inlet = home.nodes.find(n => attrs(n).class?.split(" ").includes("inlet"));
+  assert.equal(attrs(inlet)["aria-hidden"], "true");
+  const artwork = walk(inlet).filter(n => n.tagName === "image").map(attrs);
+  assert.deepEqual(artwork.map(image => image["data-motion-src"]), [
+    "/images/scenic/cirrus.webp", "/images/scenic/floatplane-inlet-red.webp",
+  ]);
+  for (const image of artwork) {
+    assert.equal(image.href, undefined);
+    const bytes = await readFile(new URL("." + image["data-motion-src"], output));
+    const { hasAlpha } = await sharp(bytes).metadata();
+    assert.ok(hasAlpha, "The painting must remain visible behind the artwork");
+  }
+
+  const css = await load("styles/skyride.css");
+  const frames = part => css.split(`@keyframes inlet-plane-${part}{`)[1].split("}}")[0];
+  const path = [...frames("move").matchAll(/([\d.]+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\)/g)]
+    .map(([, time, x, y]) => ({ time: +time, x: +x, y: +y }));
+  const contact = path.findIndex(({ y }) => y === 292);
+  assert.ok(contact > 0 && contact < path.length - 1, "Flight includes a glide and a water run");
+  assert.equal(path[contact].x, 1080, "The floats touch down in the open channel");
+  assert.ok(path.slice(contact).every(({ y }) => y === 292));
+  assert.ok(path.every(({ x }, i) => !i || x < path[i - 1].x), "Flight and taxi move in the same direction");
+  const spray = [...frames("wake").matchAll(/([\d.]+)%\{transform:scaleX\(([\d.]+)\)/g)];
+  assert.equal(+spray[0][1], path[contact].time);
+  assert.equal(+spray[0][2], 0);
+  assert.ok(+spray[1][2] > 0);
+});
+
 test("Home shows talks first, clear titles, and real content states", () => {
   const selected = home.nodes.find((n) => attrs(n).id === "selected-talks");
   const links = walk(selected).filter((n) => n.tagName === "a").map((n) => attrs(n).href);

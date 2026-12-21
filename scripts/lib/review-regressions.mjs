@@ -173,13 +173,21 @@ async function checkViewGuide(page, origin) {
   const toggle = page.getByRole("checkbox", { name: "Pause Skyride animation" });
   const scene = page.locator(".lift");
   const control = page.locator(".ride-switch");
+  const checkStory = async expected => {
+    const loops = await page.locator(".forest").evaluate(async node => {
+      const animations = node.getAnimations({ subtree: true })
+        .filter(a => a.effect.getTiming().iterations === Infinity);
+      // The compositor finishes a pending pause or resume on the next frame.
+      await Promise.all(animations.map(a => a.ready));
+      return animations.map(a => [a.animationName, a.playState]);
+    });
+    assert.ok(loops.length > 0, "The mountain scene has continuous movement");
+    for (const [name, state] of loops) assert.equal(state, expected, `${name} must be ${expected}`);
+  };
   await control.waitFor({ state: "visible" });
   await toggle.press("Space");
   assert.equal(await toggle.isChecked(), true);
-  // The compositor finishes the pending pause on the next animation frame.
-  await scene.evaluate(async node => {
-    await Promise.all(node.getAnimations({ subtree: true }).map(a => a.ready));
-  });
+  await checkStory("paused");
   const bounds = await scene.boundingBox();
   const button = await control.boundingBox();
   assert.equal(await scene.locator(".car").count(), 2);
@@ -206,6 +214,7 @@ async function checkViewGuide(page, origin) {
   await credits.press("Enter");
   await toggle.press("Space");
   assert.equal(await toggle.isChecked(), false);
+  await checkStory("running");
   assert.ok((await playStates()).every(state => state === "running"), "Both lifts resume with the guide open");
   return { landmarks: 3, scene: bounds, pause: button };
 }

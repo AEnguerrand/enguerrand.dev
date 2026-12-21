@@ -1,78 +1,148 @@
 ---
-// Coordinates follow the central crop of the Grouse painting, including on wide screens.
-const glints = [
-  [505, 153, 5], [528, 158, 8], [556, 152, 4], [566, 155, 7], [544, 161, 4],
-  [720, 146, 7], [739, 150, 4], [727, 156, 10], [766, 143, 6], [810, 134, 5],
-  [766, 228, 6], [796, 232, 10], [813, 226, 5], [825, 235, 8],
+import { inletFlight } from "@/lib/inlet-motion";
+import Floatplane from "../Floatplane.astro";
+
+// Broken bands of light under the towers, the anchored ships and on Capilano Lake.
+const reflections = [
+  [987, 282, 0.6], [1065, 283, 0.8], [1081, 287, 0.72], [1092, 280, 0.48], [1073, 300, 0.56],
+  [1276, 253, 0.5], [1338, 259, 0.72], [1444, 246, 0.45], [1474, 266, 0.86],
+  [1381, 283, 0.7], [1410, 275, 0.45], [1358, 295, 0.58], [1538, 251, 0.58],
+  [1427, 429, 0.67], [1466, 436, 0.96], [1500, 446, 1.1], [1521, 441, 0.76], [1556, 452, 0.68],
+  [1647, 435, 0.79], [1673, 446, 1.2], [1692, 453, 0.75],
 ];
 ---
 
-<svg viewBox="0 0 850 329" aria-hidden="true" focusable="false">
-  <g class="clouds" fill="white">
-    <path d="M375 65q38-7 54-14t32-3q24-17 50-8l42-5q-41 10-62 11-36 14-116 19Z" />
-    <path d="M588 80q30-10 50-9 25-13 43-6l54-4q-71 15-147 19Z" />
-  </g>
-  <path class="clouds high" fill="white" d="M641 49q53-12 75-23 21-9 42-4l76-8q-42 10-61 10-59 22-132 25Z" />
-  {glints.map(([x, y, width], i) => (
-    <g transform={`translate(${x} ${y})`}>
-      <path class="glint" fill="#fffce3" d={`M0 0l${width} -.8 -1 1.3Z M-2 2h4l-3 1Z`}
-        style={{ animationDelay: `-${i * 1.37}s`, animationDuration: `${3 + (i % 5) * 0.63}s` }} />
+<div class="inlet" aria-hidden="true">
+  <svg class="inlet-layer" viewBox="0 0 1600 620" focusable="false">
+    <defs>
+      <image id="cirrus" width="480" height="180" data-motion-src="/images/scenic/cirrus.webp" />
+    </defs>
+    <g class="cloud">
+      <svg x="923" y="23" width="525" height="120" viewBox="0 0 480 109"><use href="#cirrus" /></svg>
     </g>
+    <g class="cloud low">
+      <svg x="861" y="109" width="432" height="61" viewBox="0 112 480 68"><use href="#cirrus" /></svg>
+    </g>
+    <g class="cloud wisp">
+      <svg x="1370" y="72" width="350" height="78" viewBox="0 0 480 109"><use href="#cirrus" /></svg>
+    </g>
+  </svg>
+
+  {/* Centre each small layer on the water so a glint can move without repainting the panorama. */}
+  {reflections.map(([x, y, scale], index) => (
+    <span class="ripple" style={{
+      left: (x - 22 * scale) / 16 + "%",
+      top: (y - 10 * scale) / 6.2 + "%",
+      width: 44 * scale / 16 + "%",
+      "--period": (3.8 + (index % 5) * 0.47).toFixed(2) + "s",
+      "--phase": (-index * 1.23).toFixed(2) + "s",
+    }}></span>
   ))}
 
-  <g class="plane" fill="#fff8df" stroke="#294661" stroke-width="0.9" stroke-linejoin="round">
-    <path d="M-12 3l3 8M4 3l-5 8M-5 3l3 6M9 3l-4 6" fill="none" />
-    <path d="M-13 8H9l-3 2h-16ZM-18 10H5l-4 3h-15Z" />
-    <path d="M-18 0l6-1 4-5H4l13 4 4-8h4l-1 11L3 5h-17l-4-2Z" />
-    <path fill="#ce5033" stroke="none" d="M-17 1h27l13-2L6 3h-22ZM18-2l3.5-7.5h3L24-3Z" />
-    <path fill="#294661" d="M-11-1l3-4h2v4ZM-3-4H0v3h-3ZM3-4h3v3H3Z" />
-    <path d="M-10-5l-6-4h6l17 4 10 6-6 1-14-6Z" />
-    <ellipse cx="-19" cy="1" rx="1" ry="7" opacity=".45" />
-  </g>
-</svg>
+  <svg class="inlet-layer" viewBox="0 0 1600 620" focusable="false">
+    <defs>
+      <linearGradient id="inlet-foam" gradientUnits="userSpaceOnUse" x1="14" x2="117">
+        <stop stop-color="#fffae4" />
+        <stop offset=".4" stop-color="#e4f6fd" stop-opacity=".84" />
+        <stop offset="1" stop-color="#d6efff" stop-opacity="0" />
+      </linearGradient>
+      {/* Follow the fir branches at the near edge of the harbour. */}
+      <clipPath id="inlet-shore">
+        <path d="M896 0H2400V320H930L913 299 912 294 905 292 912 288 905 286 911 284 907 281 911 277 904 276 905 272 896 264Z" />
+      </clipPath>
+    </defs>
+    <g clip-path="url(#inlet-shore)" style={{ "--flight-duration": `${inletFlight.duration}s`, "--flight-delay": `${inletFlight.delay}s` }}>
+      <g class="flight">
+        <g class="water">
+          <ellipse cx="0" cy="1.5" rx="25" ry="4" fill="#26445f" opacity=".42" />
+          <g class="wake" stroke="url(#inlet-foam)" fill="none" stroke-linecap="round">
+            <path d="M14-1Q46-2 69-5T116-10M14 1Q42 4 70 5T116 11" stroke-width="3.2" />
+            <path d="M16 0H53M32-4L59-5M44 5L85 8M60 0H79M83-3L103-5" stroke-width="2" opacity=".6" />
+          </g>
+        </g>
+        <Floatplane scene="inlet" color="red" animation={inletFlight.name} poses={inletFlight.poses} />
+      </g>
+    </g>
+  </svg>
+</div>
 
 <style>
-  svg {
+  .inlet, .inlet-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    mask-image: linear-gradient(transparent, black 22%);
+    overflow: visible;
   }
-  .clouds {
-    filter: blur(3px);
-    animation: inlet-drift 90s linear -25s infinite;
+  .cloud {
+    animation: inlet-breeze 78s linear -32s infinite;
   }
-  .high {
-    animation-duration: 64s;
-    animation-delay: -38s;
+  .low {
+    animation-duration: 108s;
+    animation-delay: -71s;
   }
-  .glint {
-    animation: inlet-shimmer ease-in-out infinite;
+  .wisp {
+    animation-duration: 65s;
+    animation-delay: -16s;
   }
-  .plane {
-    animation: inlet-approach 55s linear infinite;
+  .ripple {
+    position: absolute;
+    aspect-ratio: 44 / 20;
   }
-  .clouds, .glint, .plane {
+  .ripple::before, .ripple:nth-of-type(even)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .ripple::before {
+    background: url("../../assets/summer/wavelets.svg") center / 100% 100% no-repeat;
+    animation: inlet-ripple var(--period) ease-in-out var(--phase) infinite;
+  }
+  .ripple:nth-of-type(even)::after {
+    background: #fffbe5;
+    clip-path: polygon(25% 50%, 47% 44%, 50% 20%, 53% 44%, 75% 50%, 53% 56%, 50% 80%, 47% 56%);
+    animation: inlet-glimmer var(--period) ease-in-out var(--phase) infinite;
+  }
+  .flight, .water, .wake {
+    animation-duration: var(--flight-duration);
+    animation-delay: var(--flight-delay);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .flight {
+    animation-name: inlet-plane-move;
+  }
+  .water {
+    animation-name: inlet-plane-water;
+  }
+  .wake {
+    transform-origin: 14px 0;
+    animation-name: inlet-plane-wake;
+  }
+  .cloud, .ripple::before, .ripple:nth-of-type(even)::after, .flight, .water, .wake {
     animation-play-state: var(--ride-state, paused);
   }
-  @keyframes inlet-drift {
-    0% { transform: translateX(-90px); opacity: 0; }
-    20%, 75% { opacity: .52; }
-    100% { transform: translateX(96px); opacity: 0; }
+  @keyframes inlet-breeze {
+    0% { transform: translate(-272px, 3px); opacity: 0; }
+    18%, 78% { opacity: .72; }
+    100% { transform: translate(310px, -6px); opacity: 0; }
   }
-  @keyframes inlet-shimmer {
-    0%, 35%, 100% { opacity: 0; transform: scaleX(.2); }
-    63% { opacity: .94; transform: scaleX(1); }
+  @keyframes inlet-ripple {
+    0% { opacity: 0; transform: translate(-12%, -6%) scaleX(.35); }
+    32% { opacity: .42; }
+    46% { opacity: .18; }
+    68% { opacity: .86; transform: translate(2%, 6%) scaleX(1); }
+    89% { opacity: .23; }
+    100% { opacity: 0; transform: translate(14%, 12%) scaleX(.65); }
   }
-  @keyframes inlet-approach {
-    0%, 16% { transform: translate(875px, 60px) scale(.95); opacity: 0; }
-    22% { opacity: 1; }
-    30% { transform: translate(769px, 111px) scale(.55); opacity: 1; }
-    39% { transform: translate(721px, 139px) scale(.26); opacity: .85; }
-    43%, 100% { transform: translate(708px, 147px) scale(.16); opacity: 0; }
+  @keyframes inlet-glimmer {
+    0%, 57%, 88%, 100% { opacity: 0; transform: scale(.3); }
+    69% { opacity: .96; transform: translate(2%, 6%) scale(1); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    svg { display: none; }
+  :global(body[data-motion="static"]) .inlet {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    .inlet { display: none; }
   }
 </style>
