@@ -1,4 +1,5 @@
 {
   "width": 96, "height": 60, "pivotX": 48, "pivotY": 40, "columns": 10,
-  "harbour": { "elevation": 16, "airElevation": 4, "heightAtEntry": 85, "yawStep": 3, "density": 1 }
+  "harbour": { "elevation": 16, "airElevation": 4, "heightAtEntry": 85, "yawStep": 3, "density": 1 },
+  "inlet": { "elevation": 0, "airElevation": -4, "heightAtEntry": 44, "yawStep": 1.5, "density": 1.25 }
 }

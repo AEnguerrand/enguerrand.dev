@@ -3,12 +3,14 @@ import { hash } from "node:crypto";
 import CabinFaces from "./CabinFaces.astro";
 import firs from "@/assets/summer/grouse-firs.webp";
 import { cabinFaces, faces, legSeconds, skyrideMotion, startPhase, tracks, travel } from "@/lib/skyride";
+import { inletFlight } from "@/lib/inlet-motion";
 import BlueGrouse from "./BlueGrouse.astro";
 import SkyrideBase from "./SkyrideBase.astro";
 import SkyrideTower from "./SkyrideTower.astro";
+import WindFirs from "./WindFirs.astro";
 
-// Keep the lazy stylesheet in sync with the cabin panels on the page.
-const motionVersion = hash("sha256", skyrideMotion()).slice(0, 12);
+// Keep the lazy stylesheet in sync with the cabin panels and the plane views.
+const motionVersion = hash("sha256", skyrideMotion() + inletFlight.css).slice(0, 12);
 ---
 
 <link rel="stylesheet" data-motion-href={`/styles/skyride.css?v=${motionVersion}`} />
@@ -36,7 +38,11 @@ const motionVersion = hash("sha256", skyrideMotion()).slice(0, 12);
       <rect width="300" height="100" fill="url(#fir-sides)" />
       <rect width="300" height="100" fill="url(#fir-bottom)" />
     </mask>
-    <image id="fir-stand" href={firs.src} width="300" height="100" mask="url(#fir-blend)" />
+    <image id="fir-paint" href={firs.src} width="300" height="100" />
+    <use id="fir-stand" href="#fir-paint" mask="url(#fir-blend)" />
+    <clipPath id="fir-roots">
+      <path d="M0 0H34V61.5H256V0H300V100H0Z" />
+    </clipPath>
     <linearGradient id="red-strands" gradientUnits="userSpaceOnUse" x1="1120" x2="1490">
       <stop stop-color="#223d50" />
       <stop offset="1" stop-color="#223d50" stop-opacity="0" />
@@ -110,7 +116,7 @@ const motionVersion = hash("sha256", skyrideMotion()).slice(0, 12);
         );
       })
     }
-    <use href="#fir-stand" transform="translate(670 385) scale(1.72 2.68)" />
+    <WindFirs x={670} y={385} scaleX={1.72} scaleY={2.68} />
     <use href="#fir-stand" transform="translate(1451 490) scale(.32 .68)" />
   </g>
 </svg>

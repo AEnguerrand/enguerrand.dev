@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 480 180">
+  <!-- Two banks of cirrus. Bake the broken edges into the transparent texture once. -->
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#fffcf3"/>
+      <stop offset=".58" stop-color="#f7fbff"/>
+      <stop offset="1" stop-color="#b7d3f1" stop-opacity=".4"/>
+    </linearGradient>
+    <filter id="bristle" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".06 .21" numOctaves="3" seed="29" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.3 .55"/>
+    </filter>
+    <filter id="mist">
+      <feGaussianBlur stdDeviation="6 3"/>
+    </filter>
+  </defs>
+  <g fill="white">
+    <path filter="url(#mist)" opacity=".48" d="M24 94Q92 69 177 55T316 34L435 13Q341 57 283 58L115 82Z"/>
+    <g filter="url(#bristle)">
+      <path fill="url(#wash)" opacity=".83" d="M33 90L95 75 77 74 145 64Q169 53 205 55L254 41 246 39 285 36Q310 23 345 26L404 16 375 27 415 21 332 43 340 43 290 57 246 58 186 70 192 72 139 75Z"/>
+      <path opacity=".75" d="M88 76L174 57 160 56Q206 54 233 44L216 50 254 48 176 63 195 58ZM217 51L277 37 270 34 302 33 324 24 322 28 362 20 324 34 301 35 307 37Z"/>
+      <path opacity=".64" d="M149 73L216 58 191 66 240 54 216 62ZM263 50L351 32 342 36 392 23 319 45 309 43ZM340 26L434 9 381 22 387 19Z"/>
+      <path opacity=".45" d="M14 83L129 60 74 74ZM58 95L214 67 138 84 127 82ZM173 51L222 38 206 45 277 28 221 45ZM233 68L370 42 317 55ZM346 45L467 13 421 29Z"/>
+      <path fill="none" stroke="white" stroke-width="1.4" opacity=".76" d="M57 76L133 61M127 68L237 43M242 56L322 35M313 32L372 17M283 57L372 37"/>
+    </g>
+    <path filter="url(#mist)" opacity=".42" d="M23 166Q168 142 213 142L378 120 462 119Q343 145 226 151L86 161Z"/>
+    <g filter="url(#bristle)">
+      <path fill="url(#wash)" opacity=".88" d="M26 162L81 153 75 151 134 149 160 140 168 143 216 134 212 137 279 131 330 125 300 134 363 129 287 143 238 144 177 154 151 152 84 161Z"/>
+      <path opacity=".84" d="M67 156L161 143 141 148 211 136 194 142 242 136 157 150 165 146ZM220 141L272 131 266 135 312 127 299 132 360 122 273 139 283 134Z"/>
+      <path opacity=".55" d="M15 169L179 152 139 160ZM147 139L278 121 228 131 205 130ZM201 156L323 139 245 152ZM284 141L405 119 376 127 461 115 361 134Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+---
+import { breezeDelay } from "@/lib/skyride";
+
+interface Props {
+  x: number;
+  y: number;
+  scaleX: number;
+  scaleY: number;
+}
+const { x, y, scaleX, scaleY } = Astro.props;
+
+// Valleys between the crowns in the 300 × 100 fir painting. The lower
+// branches stay planted, including the parts that conceal the cable ends.
+const edges = [34, 88, 151, 189, 256];
+const crowns = edges.slice(1).map((right, i) => {
+  const left = edges[i];
+  const centre = x + (left + right) / 2 * scaleX;
+  // A gust travels across the slope. Correct for the mirrored stand so
+  // both sides of the clearing lean in the same direction.
+  return {
+    left,
+    width: right - left,
+    tall: left === 34 || left === 189,
+    delay: breezeDelay(centre),
+    lean: (-6 * scaleY / scaleX).toFixed(2) + "deg",
+  };
+});
+---
+
+<g transform={`translate(${x} ${y}) scale(${scaleX} ${scaleY})`}>
+  <use class="still" href="#fir-stand" />
+  <g class="wind">
+    <use href="#fir-stand" clip-path="url(#fir-roots)" />
+    {crowns.map(({ left, width, tall, delay, lean }) => (
+      <g class="crown" style={{ "--phase": delay, "--lean": lean }}>
+        <svg x={left} y={tall ? 48 : 30} width={width} height={tall ? 15 : 33}
+          viewBox={`${left} ${tall ? 48 : 30} ${width} ${tall ? 15 : 33}`} overflow="hidden">
+          <use href="#fir-paint" />
+        </svg>
+        {tall && (
+          <g class="tip">
+            <svg x={left} y="30" width={width} height="19" viewBox={`${left} 30 ${width} 19`} overflow="hidden">
+              <use href="#fir-paint" />
+            </svg>
+          </g>
+        )}
+      </g>
+    ))}
+  </g>
+</g>
+
+<style>
+  .wind { display: none; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.forest[data-motion-ready]) .still { display: none; }
+    :global(.forest[data-motion-ready]) .wind { display: inline; }
+    .crown, .tip {
+      transform-origin: 0 62px;
+      animation: fir-breeze var(--breeze-period) ease-in-out var(--phase) infinite;
+      animation-play-state: var(--ride-state, paused);
+    }
+    .tip {
+      transform-origin: 0 48px;
+      animation-delay: calc(var(--phase) + .22s);
+    }
+  }
+  @keyframes fir-breeze {
+    0%, 100% { transform: skewX(0); }
+    11% { transform: skewX(calc(var(--lean) * .36)); }
+    19% { transform: skewX(calc(var(--lean) * -.15)); }
+    36% { transform: skewX(var(--lean)); }
+    43% { transform: skewX(calc(var(--lean) * .61)); }
+    51% { transform: skewX(calc(var(--lean) * .87)); }
+    65% { transform: skewX(calc(var(--lean) * -.23)); }
+    77% { transform: skewX(calc(var(--lean) * .38)); }
+    87% { transform: skewX(calc(var(--lean) * -.13)); }
+  }
+</style>

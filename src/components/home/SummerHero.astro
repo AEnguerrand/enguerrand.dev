@@ -14,6 +14,8 @@ import extended from "@/assets/summer/grouse-wide.webp";
 import { sights } from "@/lib/skyride";
 import data from "@/data/skyride.json";
 import Skyride from "./Skyride.astro";
+import InletMotion from "./InletMotion.astro";
+import RidgeBreeze from "./RidgeBreeze.astro";
 import Flight from "../Flight.astro";
 ---
 
@@ -55,6 +57,8 @@ import Flight from "../Flight.astro";
               fetchpriority="high"
             />
           </picture>
+          <RidgeBreeze />
+          <InletMotion />
           <div class="markers" aria-hidden="true">
             {
               sights.map(({ x, y }, i) => (
@@ -64,7 +68,7 @@ import Flight from "../Flight.astro";
               ))
             }
           </div>
-          <div class="lift"><Flight delay={-8} /><Skyride /></div>
+          <div class="lift"><Flight delay={-7.5} /><Skyride /></div>
         </div>
       </div>
     </div>
@@ -207,6 +211,7 @@ import Flight from "../Flight.astro";
   }
   /* One north-side view for the map, landmark pins and both lifts. */
   .panorama {
+    --breeze-period: 9.6s;
     position: absolute;
     right: 0;
     top: 50%;

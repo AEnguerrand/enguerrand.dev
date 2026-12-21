@@ -52,6 +52,36 @@ for (const [name, { html, nodes }] of [
   });
 }
 
+test("Home defers the sky artwork and the seaplane crosses the inlet without landing", async () => {
+  const inlet = home.nodes.find(n => attrs(n).class?.split(" ").includes("inlet"));
+  assert.equal(attrs(inlet)["aria-hidden"], "true");
+  const artwork = walk(inlet).filter(n => n.tagName === "image").map(attrs);
+  assert.deepEqual(artwork.map(image => image["data-motion-src"]), [
+    "/images/scenic/cirrus.webp", "/images/scenic/floatplane-inlet-red.webp",
+  ]);
+  for (const image of artwork) {
+    assert.equal(image.href, undefined);
+    const bytes = await readFile(new URL("." + image["data-motion-src"], output));
+    const { hasAlpha } = await sharp(bytes).metadata();
+    assert.ok(hasAlpha, "The painting must remain visible behind the artwork");
+  }
+
+  const css = await load("styles/skyride.css");
+  assert.doesNotMatch(css, /inlet-plane-(wake|water)/);
+  const move = css.split("@keyframes inlet-plane-move{")[1].split("}}")[0];
+  const path = [...move.matchAll(/([\d.]+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\) scale\(([\d.]+)\);opacity:([\d.]+)/g)]
+    .map(([, time, x, y, scale, opacity]) => ({ time: +time, x: +x, y: +y, scale: +scale, opacity: +opacity }));
+  assert.equal(path[0].time, 0);
+  assert.equal(path.at(-1).time, 100);
+  assert.equal(path[0].opacity, 0, "Reset out of sight");
+  assert.ok(path[0].x + 48 * path[0].scale < 416, "The first pose is behind the eastern trees");
+  assert.ok(path.at(-1).x > 2400 && path.at(-1).opacity === 0, "Exit beyond the wide crop before looping");
+  assert.ok(path.every(({ x, y }, i) => y < 169 && (!i || x > path[i - 1].x)), "Keep moving west above the horizon");
+  const near = path.find(({ x }) => x >= 1260);
+  assert.equal(near.opacity, 1);
+  assert.ok(near.scale > path[0].scale && near.scale > path.at(-1).scale, "The plane passes the camera");
+});
+
 test("Home shows talks first, clear titles, and real content states", () => {
   const selected = home.nodes.find((n) => attrs(n).id === "selected-talks");
   const links = walk(selected).filter((n) => n.tagName === "a").map((n) => attrs(n).href);

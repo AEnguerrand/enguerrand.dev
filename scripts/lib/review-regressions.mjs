@@ -166,20 +166,34 @@ export async function checkRadarHistory(page, origin, navigate) {
   return { crossTopicHistory: true, paginatedHistory: true, queryHistory: true, clear: true, states };
 }
 
-async function checkViewGuide(page, origin) {
+async function checkViewGuide(page, origin, candidate) {
   await page.goto(origin, { waitUntil: "networkidle" });
   const guide = page.locator(".view-guide > summary");
   assert.equal(await guide.count(), 1, "Home has a landmark guide");
   const toggle = page.getByRole("checkbox", { name: "Pause Skyride animation" });
   const scene = page.locator(".lift");
   const control = page.locator(".ride-switch");
+  const checkStory = async expected => {
+    const loops = await page.locator(".forest").evaluate(async node => {
+      const animations = node.getAnimations({ subtree: true })
+        .filter(a => a.effect.getTiming().iterations === Infinity);
+      // The compositor finishes a pending pause or resume on the next frame.
+      await Promise.all(animations.map(a => a.ready));
+      return animations.map(a => [a.animationName, a.playState]);
+    });
+    assert.ok(loops.length > 0, "The mountain scene has continuous movement");
+    if (candidate) {
+      const names = new Set(loops.map(([name]) => name));
+      for (const name of ["inlet-plane-move", "inlet-plane-view", "ridge-breeze", "fir-breeze"]) {
+        assert.ok(names.has(name), `Missing Home animation: ${name}`);
+      }
+    }
+    for (const [name, state] of loops) assert.equal(state, expected, `${name} must be ${expected}`);
+  };
   await control.waitFor({ state: "visible" });
   await toggle.press("Space");
   assert.equal(await toggle.isChecked(), true);
-  // The compositor finishes the pending pause on the next animation frame.
-  await scene.evaluate(async node => {
-    await Promise.all(node.getAnimations({ subtree: true }).map(a => a.ready));
-  });
+  await checkStory("paused");
   const bounds = await scene.boundingBox();
   const button = await control.boundingBox();
   assert.equal(await scene.locator(".car").count(), 2);
@@ -206,6 +220,7 @@ async function checkViewGuide(page, origin) {
   await credits.press("Enter");
   await toggle.press("Space");
   assert.equal(await toggle.isChecked(), false);
+  await checkStory("running");
   assert.ok((await playStates()).every(state => state === "running"), "Both lifts resume with the guide open");
   return { landmarks: 3, scene: bounds, pause: button };
 }
@@ -265,7 +280,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
       if (test.kind === "text") {
         metrics = await checkTextScaling(page, origin);
       } else if (test.kind === "guide") {
-        metrics = await checkViewGuide(page, origin);
+        metrics = await checkViewGuide(page, origin, candidate);
       } else if (test.kind === "project-divider") {
         await checkProjectDivider(page, origin, candidate);
       } else if (test.kind === "video") {
