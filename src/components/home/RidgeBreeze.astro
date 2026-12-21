@@ -66,7 +66,12 @@ const crowns = [
       calc((var(--left) + var(--offset)) * 100% / (var(--source-width) - var(--w)))
       calc(var(--top) * 100% / (620 - var(--h)));
     background-repeat: no-repeat;
-    mask-image: radial-gradient(ellipse closest-side, black 52%, transparent);
+    /* Taper toward the tip. Feather the sides and base into the still branches. */
+    mask-image:
+      linear-gradient(transparent, black 22% 64%, transparent),
+      linear-gradient(96deg, transparent 20%, black 36%),
+      linear-gradient(264deg, transparent 20%, black 36%);
+    mask-composite: intersect;
     transform-origin: 50% 100%;
     animation: ridge-breeze 11.8s ease-in-out var(--lag) infinite;
     animation-play-state: var(--ride-state, paused);
