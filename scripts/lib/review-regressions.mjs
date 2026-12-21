@@ -166,7 +166,7 @@ export async function checkRadarHistory(page, origin, navigate) {
   return { crossTopicHistory: true, paginatedHistory: true, queryHistory: true, clear: true, states };
 }
 
-async function checkViewGuide(page, origin) {
+async function checkViewGuide(page, origin, candidate) {
   await page.goto(origin, { waitUntil: "networkidle" });
   const guide = page.locator(".view-guide > summary");
   assert.equal(await guide.count(), 1, "Home has a landmark guide");
@@ -182,6 +182,12 @@ async function checkViewGuide(page, origin) {
       return animations.map(a => [a.animationName, a.playState]);
     });
     assert.ok(loops.length > 0, "The mountain scene has continuous movement");
+    if (candidate) {
+      const names = new Set(loops.map(([name]) => name));
+      for (const name of ["inlet-plane-move", "inlet-plane-view", "ridge-breeze", "fir-breeze"]) {
+        assert.ok(names.has(name), `Missing Home animation: ${name}`);
+      }
+    }
     for (const [name, state] of loops) assert.equal(state, expected, `${name} must be ${expected}`);
   };
   await control.waitFor({ state: "visible" });
@@ -274,7 +280,7 @@ export async function captureRegressions(browser, origin, output, candidate) {
       if (test.kind === "text") {
         metrics = await checkTextScaling(page, origin);
       } else if (test.kind === "guide") {
-        metrics = await checkViewGuide(page, origin);
+        metrics = await checkViewGuide(page, origin, candidate);
       } else if (test.kind === "project-divider") {
         await checkProjectDivider(page, origin, candidate);
       } else if (test.kind === "video") {

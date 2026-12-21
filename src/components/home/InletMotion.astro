@@ -41,25 +41,13 @@ const reflections = [
 
   <svg class="inlet-layer" viewBox="0 0 1600 620" focusable="false">
     <defs>
-      <linearGradient id="inlet-foam" gradientUnits="userSpaceOnUse" x1="14" x2="117">
-        <stop stop-color="#fffae4" />
-        <stop offset=".4" stop-color="#e4f6fd" stop-opacity=".84" />
-        <stop offset="1" stop-color="#d6efff" stop-opacity="0" />
-      </linearGradient>
-      {/* Follow the fir branches at the near edge of the harbour. */}
-      <clipPath id="inlet-shore">
-        <path d="M896 0H2400V320H930L913 299 912 294 905 292 912 288 905 286 911 284 907 281 911 277 904 276 905 272 896 264Z" />
+      {/* The plane emerges behind the eastern firs before crossing the open sky. */}
+      <clipPath id="inlet-sky">
+        <path d="M416 0H2400V170H610L606 165 601 152 595 168 493 170 486 156 477 170 469 162 460 143 454 150 448 143 440 142 434 135 426 138 416 147Z" />
       </clipPath>
     </defs>
-    <g clip-path="url(#inlet-shore)" style={{ "--flight-duration": `${inletFlight.duration}s`, "--flight-delay": `${inletFlight.delay}s` }}>
+    <g clip-path="url(#inlet-sky)" style={{ "--flight-duration": `${inletFlight.duration}s`, "--flight-delay": `${inletFlight.delay}s` }}>
       <g class="flight">
-        <g class="water">
-          <ellipse cx="0" cy="1.5" rx="25" ry="4" fill="#26445f" opacity=".42" />
-          <g class="wake" stroke="url(#inlet-foam)" fill="none" stroke-linecap="round">
-            <path d="M14-1Q46-2 69-5T116-10M14 1Q42 4 70 5T116 11" stroke-width="3.2" />
-            <path d="M16 0H53M32-4L59-5M44 5L85 8M60 0H79M83-3L103-5" stroke-width="2" opacity=".6" />
-          </g>
-        </g>
         <Floatplane scene="inlet" color="red" animation={inletFlight.name} poses={inletFlight.poses} />
       </g>
     </g>
@@ -103,23 +91,10 @@ const reflections = [
     clip-path: polygon(25% 50%, 47% 44%, 50% 20%, 53% 44%, 75% 50%, 53% 56%, 50% 80%, 47% 56%);
     animation: inlet-glimmer var(--period) ease-in-out var(--phase) infinite;
   }
-  .flight, .water, .wake {
-    animation-duration: var(--flight-duration);
-    animation-delay: var(--flight-delay);
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-  }
   .flight {
-    animation-name: inlet-plane-move;
+    animation: inlet-plane-move var(--flight-duration) linear var(--flight-delay) infinite;
   }
-  .water {
-    animation-name: inlet-plane-water;
-  }
-  .wake {
-    transform-origin: 14px 0;
-    animation-name: inlet-plane-wake;
-  }
-  .cloud, .ripple::before, .ripple:nth-of-type(even)::after, .flight, .water, .wake {
+  .cloud, .ripple::before, .ripple:nth-of-type(even)::after, .flight {
     animation-play-state: var(--ride-state, paused);
   }
   @keyframes inlet-breeze {

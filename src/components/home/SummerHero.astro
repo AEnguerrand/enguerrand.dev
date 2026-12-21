@@ -15,6 +15,7 @@ import { sights } from "@/lib/skyride";
 import data from "@/data/skyride.json";
 import Skyride from "./Skyride.astro";
 import InletMotion from "./InletMotion.astro";
+import RidgeBreeze from "./RidgeBreeze.astro";
 import Flight from "../Flight.astro";
 ---
 
@@ -56,6 +57,7 @@ import Flight from "../Flight.astro";
               fetchpriority="high"
             />
           </picture>
+          <RidgeBreeze />
           <InletMotion />
           <div class="markers" aria-hidden="true">
             {
@@ -66,7 +68,7 @@ import Flight from "../Flight.astro";
               ))
             }
           </div>
-          <div class="lift"><Flight /><Skyride /></div>
+          <div class="lift"><Flight delay={-7.5} /><Skyride /></div>
         </div>
       </div>
     </div>

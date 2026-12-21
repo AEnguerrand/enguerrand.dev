@@ -55,7 +55,7 @@ function airframe(accent: string, close: boolean) {
     const upper=lower.map(([x,y,z])=>[x,y,z+1.1]);
     loft([lower,upper],outline.map(()=> close ? '#506e87' : '#94a8ac'),face);
     if (close) {
-      // On the inbound path the camera stays above the wings. Omit the
+      // The westbound bank exposes the upper wing surface. Omit the
       // hidden underside and far brace so neither paints over the upper face.
       const seam=[-1,36*side,upper[1][2]];
       face('#fff7df',[upper[0],upper[1],seam,upper[6]]);
@@ -63,7 +63,7 @@ function airframe(accent: string, close: boolean) {
     } else {
       face('#e4e7df',upper); face('#8499a3',lower);
     }
-    if (!close || side < 0) line('#6c8188',.75,[[3,side*4,10.2],[5.3,side*23,19.7]]);
+    if (!close || side > 0) line('#6c8188',.75,[[3,side*4,10.2],[5.3,side*23,19.7]]);
     face('#d1dcda',[[-20,0,14],[-22,12*side,14.5],[-26,13*side,14.5],[-27,0,14]]);
   }
   face(accent,[[-17,0,15],[-23,0,23.5],[-26,0,24.5],[-27.4,0,23.5],[-27.1,0,14.4]]);

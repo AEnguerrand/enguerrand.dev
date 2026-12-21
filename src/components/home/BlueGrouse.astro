@@ -9,6 +9,7 @@ import {
   openingLeft,
   openingRight,
 } from "@/lib/skyride";
+import WindFirs from "./WindFirs.astro";
 
 const width = openingRight - openingLeft;
 ---
@@ -91,12 +92,8 @@ const width = openingRight - openingLeft;
   }
 </g>
 {/* The two ropes and their cabins pass behind the same branches. */}
-{
-  blueFirs.map(({ x, y, scaleX, scaleY }) => (
-    <use href="#fir-stand" transform={`translate(${x} ${y}) scale(${scaleX} ${scaleY})`} />
-  ))
-}
-<use href="#fir-stand" transform="translate(1228 496) scale(.87 .79)" />
+{blueFirs.map(stand => <WindFirs {...stand} />)}
+<WindFirs x={1228} y={496} scaleX={0.87} scaleY={0.79} />
 <style>
   .gondola {
     animation-duration: var(--loop);

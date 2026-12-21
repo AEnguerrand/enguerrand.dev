@@ -52,7 +52,7 @@ for (const [name, { html, nodes }] of [
   });
 }
 
-test("Home defers the sky artwork and the plane leaves a wake only after touchdown", async () => {
+test("Home defers the sky artwork and the seaplane crosses the inlet without landing", async () => {
   const inlet = home.nodes.find(n => attrs(n).class?.split(" ").includes("inlet"));
   assert.equal(attrs(inlet)["aria-hidden"], "true");
   const artwork = walk(inlet).filter(n => n.tagName === "image").map(attrs);
@@ -67,18 +67,19 @@ test("Home defers the sky artwork and the plane leaves a wake only after touchdo
   }
 
   const css = await load("styles/skyride.css");
-  const frames = part => css.split(`@keyframes inlet-plane-${part}{`)[1].split("}}")[0];
-  const path = [...frames("move").matchAll(/([\d.]+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\)/g)]
-    .map(([, time, x, y]) => ({ time: +time, x: +x, y: +y }));
-  const contact = path.findIndex(({ y }) => y === 292);
-  assert.ok(contact > 0 && contact < path.length - 1, "Flight includes a glide and a water run");
-  assert.equal(path[contact].x, 1080, "The floats touch down in the open channel");
-  assert.ok(path.slice(contact).every(({ y }) => y === 292));
-  assert.ok(path.every(({ x }, i) => !i || x < path[i - 1].x), "Flight and taxi move in the same direction");
-  const spray = [...frames("wake").matchAll(/([\d.]+)%\{transform:scaleX\(([\d.]+)\)/g)];
-  assert.equal(+spray[0][1], path[contact].time);
-  assert.equal(+spray[0][2], 0);
-  assert.ok(+spray[1][2] > 0);
+  assert.doesNotMatch(css, /inlet-plane-(wake|water)/);
+  const move = css.split("@keyframes inlet-plane-move{")[1].split("}}")[0];
+  const path = [...move.matchAll(/([\d.]+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\) scale\(([\d.]+)\);opacity:([\d.]+)/g)]
+    .map(([, time, x, y, scale, opacity]) => ({ time: +time, x: +x, y: +y, scale: +scale, opacity: +opacity }));
+  assert.equal(path[0].time, 0);
+  assert.equal(path.at(-1).time, 100);
+  assert.equal(path[0].opacity, 0, "Reset out of sight");
+  assert.ok(path[0].x + 48 * path[0].scale < 416, "The first pose is behind the eastern trees");
+  assert.ok(path.at(-1).x > 2400 && path.at(-1).opacity === 0, "Exit beyond the wide crop before looping");
+  assert.ok(path.every(({ x, y }, i) => y < 169 && (!i || x > path[i - 1].x)), "Keep moving west above the horizon");
+  const near = path.find(({ x }) => x >= 1260);
+  assert.equal(near.opacity, 1);
+  assert.ok(near.scale > path[0].scale && near.scale > path.at(-1).scale, "The plane passes the camera");
 });
 
 test("Home shows talks first, clear titles, and real content states", () => {

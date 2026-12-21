@@ -345,6 +345,7 @@ test("Both Blue Grouse ropes and the passing cabins end behind opaque fir branch
           const v = (y - trees.y) / (100 * trees.scaleY);
           // Stay inside the unfaded area of the 300 × 100 fir-stand mask.
           assert.ok(u >= 0.12 && u <= 0.88 && v >= 0 && v <= 0.82);
+          assert.ok(v >= 0.63, "The cut must stay below the moving crowns");
           const pixel = Math.floor(v * info.height) * info.width + Math.floor(u * info.width);
           assert.ok(alpha[pixel] >= 240, `Exposed lift edge at ${x}, ${y}`);
         }
