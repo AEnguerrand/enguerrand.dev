@@ -14,6 +14,7 @@ import extended from "@/assets/summer/grouse-wide.webp";
 import { sights } from "@/lib/skyride";
 import data from "@/data/skyride.json";
 import Skyride from "./Skyride.astro";
+import InletMotion from "./InletMotion.astro";
 import Flight from "../Flight.astro";
 ---
 
@@ -55,6 +56,7 @@ import Flight from "../Flight.astro";
               fetchpriority="high"
             />
           </picture>
+          <InletMotion />
           <div class="markers" aria-hidden="true">
             {
               sights.map(({ x, y }, i) => (

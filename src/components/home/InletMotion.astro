@@ -1,0 +1,78 @@
+---
+// Coordinates follow the central crop of the Grouse painting, including on wide screens.
+const glints = [
+  [505, 153, 5], [528, 158, 8], [556, 152, 4], [566, 155, 7], [544, 161, 4],
+  [720, 146, 7], [739, 150, 4], [727, 156, 10], [766, 143, 6], [810, 134, 5],
+  [766, 228, 6], [796, 232, 10], [813, 226, 5], [825, 235, 8],
+];
+---
+
+<svg viewBox="0 0 850 329" aria-hidden="true" focusable="false">
+  <g class="clouds" fill="white">
+    <path d="M375 65q38-7 54-14t32-3q24-17 50-8l42-5q-41 10-62 11-36 14-116 19Z" />
+    <path d="M588 80q30-10 50-9 25-13 43-6l54-4q-71 15-147 19Z" />
+  </g>
+  <path class="clouds high" fill="white" d="M641 49q53-12 75-23 21-9 42-4l76-8q-42 10-61 10-59 22-132 25Z" />
+  {glints.map(([x, y, width], i) => (
+    <g transform={`translate(${x} ${y})`}>
+      <path class="glint" fill="#fffce3" d={`M0 0l${width} -.8 -1 1.3Z M-2 2h4l-3 1Z`}
+        style={{ animationDelay: `-${i * 1.37}s`, animationDuration: `${3 + (i % 5) * 0.63}s` }} />
+    </g>
+  ))}
+
+  <g class="plane" fill="#fff8df" stroke="#294661" stroke-width="0.9" stroke-linejoin="round">
+    <path d="M-12 3l3 8M4 3l-5 8M-5 3l3 6M9 3l-4 6" fill="none" />
+    <path d="M-13 8H9l-3 2h-16ZM-18 10H5l-4 3h-15Z" />
+    <path d="M-18 0l6-1 4-5H4l13 4 4-8h4l-1 11L3 5h-17l-4-2Z" />
+    <path fill="#ce5033" stroke="none" d="M-17 1h27l13-2L6 3h-22ZM18-2l3.5-7.5h3L24-3Z" />
+    <path fill="#294661" d="M-11-1l3-4h2v4ZM-3-4H0v3h-3ZM3-4h3v3H3Z" />
+    <path d="M-10-5l-6-4h6l17 4 10 6-6 1-14-6Z" />
+    <ellipse cx="-19" cy="1" rx="1" ry="7" opacity=".45" />
+  </g>
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  .clouds {
+    filter: blur(3px);
+    animation: inlet-drift 90s linear -25s infinite;
+  }
+  .high {
+    animation-duration: 64s;
+    animation-delay: -38s;
+  }
+  .glint {
+    animation: inlet-shimmer ease-in-out infinite;
+  }
+  .plane {
+    animation: inlet-approach 55s linear infinite;
+  }
+  .clouds, .glint, .plane {
+    animation-play-state: var(--ride-state, paused);
+  }
+  @keyframes inlet-drift {
+    0% { transform: translateX(-90px); opacity: 0; }
+    20%, 75% { opacity: .52; }
+    100% { transform: translateX(96px); opacity: 0; }
+  }
+  @keyframes inlet-shimmer {
+    0%, 35%, 100% { opacity: 0; transform: scaleX(.2); }
+    63% { opacity: .94; transform: scaleX(1); }
+  }
+  @keyframes inlet-approach {
+    0%, 16% { transform: translate(875px, 60px) scale(.95); opacity: 0; }
+    22% { opacity: 1; }
+    30% { transform: translate(769px, 111px) scale(.55); opacity: 1; }
+    39% { transform: translate(721px, 139px) scale(.26); opacity: .85; }
+    43%, 100% { transform: translate(708px, 147px) scale(.16); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg { display: none; }
+  }
+</style>
