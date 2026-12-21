@@ -2,16 +2,17 @@
 import regular from "@/assets/summer/grouse.webp";
 import phone from "@/assets/summer/grouse-small.webp";
 import extended from "@/assets/summer/grouse-wide.webp";
+import { breezeDelay } from "@/lib/skyride";
 
 // Centres and sizes of individual crowns in the 1600 × 620 painting.
-// Keep the soft edges inside the forest, clear of the skyline and roads.
+// Keep the moving patches inside the trees, clear of the city and roads.
 const crowns = [
   [-570, 263, 97, 193], [-451, 311, 88, 171], [-316, 224, 73, 165],
   [-241, 228, 96, 202], [-148, 246, 102, 210], [-47, 225, 98, 175],
-  [25, 225, 82, 169], [62, 348, 79, 162],
-  [633, 281, 53, 101], [703, 263, 62, 108], [774, 310, 48, 106],
-  [834, 392, 90, 152], [880, 315, 54, 98], [937, 394, 59, 102],
-  [997, 423, 55, 86], [1061, 472, 80, 134], [1137, 474, 54, 84],
+  [34, 252, 93, 171], [62, 380, 82, 155], [124, 429, 87, 157], [199, 365, 96, 170],
+  [656, 211, 56, 120], [711, 259, 72, 118], [790, 293, 52, 110],
+  [796, 444, 74, 139], [833, 384, 82, 134], [878, 313, 54, 105], [937, 382, 62, 117],
+  [997, 415, 59, 95], [1061, 456, 80, 134], [1137, 464, 58, 96],
 ];
 ---
 
@@ -23,7 +24,7 @@ const crowns = [
   {crowns.map(([x, y, width, height]) => (
     <span class:list={["pine", { outer: x < 0 }]} style={{
       "--left": x - width / 2, "--top": y - height / 2, "--w": width, "--h": height,
-      "--lag": (x / 145 - 12).toFixed(2) + "s",
+      "--lag": breezeDelay(x),
     }}></span>
   ))}
 </div>
@@ -73,18 +74,18 @@ const crowns = [
       linear-gradient(264deg, transparent 20%, black 36%);
     mask-composite: intersect;
     transform-origin: 50% 100%;
-    animation: ridge-breeze 11.8s ease-in-out var(--lag) infinite;
+    animation: ridge-breeze var(--breeze-period) ease-in-out var(--lag) infinite;
     animation-play-state: var(--ride-state, paused);
   }
   @keyframes ridge-breeze {
-    0%, 100% { transform: rotate(0); }
-    12% { transform: rotate(.72deg); }
-    21% { transform: rotate(-.25deg); }
-    35% { transform: rotate(2.2deg); }
-    43% { transform: rotate(1.25deg); }
-    50% { transform: rotate(1.98deg); }
-    64% { transform: rotate(-.36deg); }
-    76% { transform: rotate(.58deg); }
-    88% { transform: rotate(-.19deg); }
+    0%, 100% { transform: skewX(0); }
+    12% { transform: skewX(-1.65deg); }
+    21% { transform: skewX(.65deg); }
+    35% { transform: skewX(-4.4deg); }
+    43% { transform: skewX(-2.25deg); }
+    50% { transform: skewX(-3.65deg); }
+    64% { transform: skewX(1.15deg); }
+    76% { transform: skewX(-1.6deg); }
+    88% { transform: skewX(.52deg); }
   }
 </style>

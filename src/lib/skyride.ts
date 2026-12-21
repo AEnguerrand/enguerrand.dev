@@ -250,6 +250,10 @@ export const blueFirs = [
   { x: openingRight - 34.5, y: 461, scaleX: 0.48, scaleY: 0.88 },
 ];
 
+// Send the gust across both fir layers at 145 painting units per second.
+// Start mid-cycle so it reaches the tower just after the page opens.
+export const breezeDelay = (x: number) => (x / 145 - 17.8).toFixed(2) + "s";
+
 // Five moving cabins per lane span the opening. Estimate their spacing
 // from the published 1,000 seats/hour at eight seats per cabin.
 export const blueSpeed = 5;
