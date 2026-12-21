@@ -4,6 +4,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { parse } from "parse5";
+import { indexItem, rankResults } from "../src/lib/search-ranking.ts";
 
 const output = new URL("../dist/", import.meta.url);
 const load = (path) => readFile(new URL(path, output), "utf8");
@@ -58,10 +59,11 @@ test("Home shows talks first, clear titles, and real content states", () => {
   assert.ok(links.includes("/talks/kubecon-na-2024/"));
   assert.deepEqual(walk(home.nodes.find((n) => n.tagName === "main")).filter((n) => n.tagName === "h2").map(text), ["Talks", "Projects", ...(hasPosts ? ["Blog"] : []), "What I'm exploring now"]);
   assert.equal(text(home.nodes.find((n) => n.tagName === "h1")), "Hi, I'm Enguerrand.");
-  const contact = home.nodes.find((n) => attrs(n).id === "contact");
+  const contact = home.nodes.find((n) => attrs(n).class?.split(" ").includes("home-contact"));
   const contactLinks = walk(contact).filter((n) => n.tagName === "a");
   assert.equal(contactLinks.length, 3);
-  assert.ok(contactLinks.some(n => attrs(n).href === "mailto:hello@enguerrand.dev" && text(n).trim() === "hello@enguerrand.dev"));
+  assert.ok(contactLinks.some(n => attrs(n).id === "contact" &&
+    attrs(n).href === "mailto:hello@enguerrand.dev" && text(n).trim() === "hello@enguerrand.dev"));
   assert.ok(home.nodes.some((n) => "data-hero-motion" in attrs(n)), "Home must keep its one-time hero choreography");
   assert.equal(home.nodes.some((n) => attrs(n).class?.split(" ").includes("home-work-index")), false);
   assert.match(text(selected), /November 2024/);
@@ -72,7 +74,12 @@ test("Home shows talks first, clear titles, and real content states", () => {
   for (const url of ["https://github.com/AEnguerrand/foliobruma-scanner", "https://foliobruma.com", "https://chaudagrospierres.fr"])
     assert.ok(walk(projects).some((n) => n.tagName === "a" && attrs(n).href === url));
   assert.ok(walk(projects).some((n) => n.tagName === "a" && attrs(n).href === "https://github.com/AEnguerrand/foliobruma-scanner" && text(n) === "View source"));
-  assert.ok(walk(projects).some((n) => n.tagName === "a" && attrs(n).href === "https://foliobruma.com" && text(n) === "Website"));
+  for (const nodes of [walk(projects), projectsPage.nodes]) {
+    for (const [href, label] of [
+      ["https://foliobruma.com", "Visit Foliobruma"],
+      ["https://chaudagrospierres.fr", "Compare temperatures"],
+    ]) assert.ok(nodes.some(n => n.tagName === "a" && attrs(n).href === href && text(n) === label), label);
+  }
   assert.ok(walk(projects).some((n) => n.tagName === "a" && attrs(n).href === "/projects/"));
   assert.match(text(selected), /Notes in English.*Talk in French/s);
   assert.match(text(selected), /Video.*Slides.*Lab.*Talk in English/s);
@@ -106,11 +113,12 @@ test("Home shows talks first, clear titles, and real content states", () => {
 
 test("Project rows and the résumé keep descriptive actions beside their content", async () => {
   const projects = home.nodes.find(n => attrs(n).id === "projects");
-  for (const caption of ["Scan paper to PDF · macOS", "Archive family records · Web", "Compare temperatures · Web"])
+  for (const caption of ["Scan paper to PDF · macOS", "Archive family records · Web", "Local weather · Web"])
     assert.ok(text(projects).includes(caption));
   const actions = projectsPage.nodes.find(n => attrs(n).class === "project-actions");
   const links = walk(actions).filter(n => n.tagName === "a");
-  assert.deepEqual(links.map(n => attrs(n)["aria-label"]), ["Watch demo of Foliobruma Scanner", "View source for Foliobruma Scanner"]);
+  assert.deepEqual(links.map(n => attrs(n)["aria-label"]), ["Watch the scanning demo for Foliobruma Scanner", "View source for Foliobruma Scanner"]);
+  assert.equal(text(links[0]), "Watch the scanning demo");
   assert.equal(attrs(links[0]).href, `${attrs(links[1]).href}/blob/main/Resources/Brand/review-demo.gif`);
   const resume = await page("resume/index.html");
   const contact = walk(resume.nodes.find(n => attrs(n).class === "site-action-row"));
@@ -181,6 +189,41 @@ test("Talks serves a transparent globe at both sizes before the first drag", asy
     const frame = await sharp(await readFile(new URL(url.slice(1), output))).metadata();
     assert.deepEqual([frame.width, frame.height, frame.hasAlpha], [width, width, true]);
   }
+});
+
+test("The timeline and topic filters link to the right list or a single session without JavaScript", async () => {
+  const list = await page("talks/index.html");
+  const subject = await page("topics/cloud-security/index.html");
+  const filters = {
+    "All talks": "/talks/", "Cloud security": "/topics/cloud-security/",
+    "Supply chain": "/topics/software-supply-chain-security/", "KubeCon": "/topics/kubecon/",
+  };
+  for (const [current, active] of [[list, "All talks"], [subject, "Cloud security"]]) {
+    const nav = current.nodes.find(n => n.tagName === "nav" && attrs(n)["aria-label"] === "Filter talks by topic");
+    assert.ok(nav, active);
+    const links = walk(nav).filter(n => n.tagName === "a");
+    assert.deepEqual(walk(nav).filter(n => attrs(n)["aria-current"] === "page").map(text), [active]);
+    assert.deepEqual(links.map(n => attrs(n).href), Object.entries(filters)
+      .filter(([label]) => label !== active).map(([, href]) => href));
+  }
+  const topics = await page("topics/index.html");
+  const npm = topics.nodes.find(n => n.tagName === "article" && walk(n).some(l => attrs(l).href === "/topics/npm/"));
+  assert.ok(walk(npm).some(n => attrs(n).href === "/talks/meetup-owasp-france-chapter-10-2025/"));
+  const ledger = await page("topics/ledger/index.html");
+  for (const id of ["aws-summit-paris-2025", "wiz-story"])
+    assert.ok(walk(ledger.nodes.find(n => n.tagName === "main")).some(n => attrs(n).href === `/talks/${id}/`));
+});
+
+test("Workshop notes keep their fragments under the lab and the list distinguishes slide languages", async () => {
+  for (const id of ["what-you-need", "suggested-order", "notes-on-the-2024-example"]) {
+    assert.equal(talk.nodes.find(n => attrs(n).id === id)?.tagName, "h3", id);
+  }
+  const list = await page("talks/index.html");
+  const session = id => list.nodes.find(n => n.tagName === "article" && walk(n).some(l => attrs(l).href === `/talks/${id}/`));
+  assert.match(text(session("kubecon-china-2024")), /English and Chinese slides/);
+  assert.match(text(session("kubecon-na-2024")), /[Vv]erify a build/);
+  const aws = await page("talks/aws-summit-paris-2025/index.html");
+  assert.ok(aws.nodes.some(n => attrs(n).href === "#resources" && text(n).includes("Ledger case study")));
 });
 
 test("Talk keeps source resources, full structured title, and a stable calendar date", async () => {
@@ -277,6 +320,9 @@ test("Stars and Radar use the checked-in dataset in production output", async ()
   assert.ok(radar.includes(`${count} topics`));
   assert.ok(radar.includes("Current signals"));
   const radarPage = await page("radar/index.html");
+  const titles = radarPage.nodes.filter(n => attrs(n).class?.split(" ").includes("radar-topic-title")).map(text);
+  assert.equal(titles.length, 8);
+  assert.deepEqual(titles, titles.toSorted((a, b) => a.localeCompare(b, "en")));
   const search = radarPage.nodes.find(n => attrs(n).href === "/search/?filter=bookmark&focus=1");
   assert.equal(text(search).trim(), `Search ${dataset.total_repos.toLocaleString("en-US")} saved repositories`);
   const cosign = radarPage.nodes.find(n => n.tagName === "article" &&
@@ -287,6 +333,32 @@ test("Stars and Radar use the checked-in dataset in production output", async ()
     assert.ok(radarPage.nodes.some((node) => attrs(node).href === `/github-stars/${slug}/`), `Radar is missing ${slug}`);
   assert.ok(radarPage.nodes.some((node) => node.tagName === "button" && "data-command-palette-open" in attrs(node)));
   assert.match(radarPage.html, /⌘ K/);
+});
+
+test("Bookmark topics sort by display name and expose direct native links to each page", async () => {
+  const directory = await page("github-stars/index.html");
+  const labels = directory.nodes.filter(n => attrs(n).class === "stars-topic-name").map(text);
+  assert.ok(labels.length > 1);
+  assert.deepEqual(labels, labels.toSorted((a, b) => a.localeCompare(b, "en")));
+  const dataset = JSON.parse(await load("data/starred-groups.json"));
+  for (const group of dataset.groups.filter(g => g.repos.length)) {
+    const count = Math.ceil(group.repos.length / 36);
+    const paths = Array.from({length: count}, (_, i) => `/github-stars/${group.slug}/${i ? (i + 1) + "/" : ""}`);
+    for (const path of paths) {
+      const { nodes } = builtPages.find(p => p.file === path.slice(1) + "index.html");
+      assert.doesNotMatch(text(nodes.find(n => n.tagName === "title")), /bookmarks bookmarks/i, path);
+      assert.doesNotMatch(meta(nodes, "description"), /Page 1 of 1\b/, path);
+      const nav = nodes.find(n => attrs(n)["aria-label"] === "Jump to repository page");
+      if (count === 1) {
+        assert.equal(nav, undefined);
+        continue;
+      }
+      assert.ok(nav, path);
+      const links = walk(nav).filter(n => n.tagName === "a");
+      assert.deepEqual(links.map(n => attrs(n).href), paths);
+      assert.deepEqual(links.filter(n => attrs(n)["aria-current"] === "page").map(n => attrs(n).href), [path]);
+    }
+  }
 });
 
 test("Repository search contains one name per bookmark and its topics, outside the page HTML", async () => {
@@ -438,6 +510,39 @@ const builtPages = await Promise.all(builtFiles.filter((f) => f.endsWith(".html"
 const meta = (nodes, name) => attrs(nodes.find((n) => n.tagName === "meta" && (attrs(n).name === name || attrs(n).property === name))).content;
 const canonical = (nodes) => attrs(nodes.find((n) => n.tagName === "link" && attrs(n).rel === "canonical")).href;
 const graph = (nodes) => JSON.parse(text(nodes.find((n) => attrs(n).type === "application/ld+json")))["@graph"];
+
+test("Quick and full search find contact, projects and talk resources by purpose", async () => {
+  const search = await page("search/index.html");
+  const items = (page, id) => JSON.parse(text(page.nodes.find(n => attrs(n).id === id)));
+  const repositories = JSON.parse(await load("data/repositories.json"));
+  const northAmerica = "/talks/kubecon-na-2024/";
+  const china = "/talks/kubecon-china-2024/";
+  for (const [name, entries] of [
+    ["quick", items(home, "site-command-data")],
+    ["full", items(search, "site-search-data").items],
+  ]) {
+    const rows = [
+      ...entries,
+      ...repositories.map(repo => ({ ...repo, kind: "bookmark", href: `https://github.com/${repo.title}` })),
+    ].map(indexItem);
+    const links = query => rankResults(rows, query).map(item => item.href);
+    for (const query of ["contact", "email", "get in touch"]) {
+      assert.equal(links(query)[0], "/#contact", `${name}: ${query}`);
+    }
+    assert.equal(links("projects")[0], "/projects/", name);
+    for (const query of ["Vancouver", "Procurify", "AI development"]) {
+      assert.equal(links(query)[0], "/about/", `${name}: ${query}`);
+    }
+    for (const query of ["weather", "Grospierres", "météo"]) {
+      assert.equal(links(query)[0], "https://chaudagrospierres.fr", `${name}: ${query}`);
+    }
+    assert.deepEqual(links("KubeCon").slice(0, 3), ["/topics/kubecon/", northAmerica, china], name);
+    for (const query of ["slides", "PDF"]) assert.equal(links(query)[0], china, `${name}: ${query}`);
+    assert.ok(links("slides").includes(northAmerica), name);
+    for (const query of ["workshop", "SLSA lab", "slsa"]) assert.equal(links(query)[0], northAmerica, name);
+  }
+  assert.equal(meta(search.nodes, "description"), "Find talks, projects, repositories, and topics.");
+});
 
 test("SEO: every indexed page has unique metadata, a matching canonical, and a sitemap entry", async () => {
   const sitemap = await load("sitemap-0.xml");
@@ -643,6 +748,7 @@ test("Review fixes keep the concise Home introduction, talks list, and search st
     assert.ok(!graph(current.nodes).some(n => n["@type"] === "VideoObject"), "Do not publish recording metadata with an unverified upload date");
     assert.doesNotMatch(current.html, /https:\/\/github.com\/AEnguerrand\/kubecon-cloudnativecon-china-2024-supply-chain-security["<]/);
     const actions = current.nodes.find(n => attrs(n)["aria-label"] === "Session resources");
+    assert.equal(attrs(actions).role, "group", current.file);
     const actionLinks = walk(actions).filter(n => n.tagName === "a");
     assert.ok(actionLinks.length <= 4, "Keep notes, recording, slides, and lab actions compact");
     assert.equal(new Set(actionLinks.map(n => attrs(n).href)).size, actionLinks.length, "Do not repeat a resource in the header");

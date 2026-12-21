@@ -5,8 +5,11 @@ import { GitHubStars } from "@/components/sections/GitHubStars";
 import { starsDataset, starsGroups, starsDate } from "@/lib/stars";
 ---
 <BaseLayout title="Repository topics" description="GitHub bookmarks organized by topic.">
-  <PageIntro scene="lookout" title="Repository topics" eyebrow="Bookmark library" description="GitHub bookmarks saved for reference, grouped by topic. Radar highlights a few selected projects.">
-    <p class="site-page-meta">{starsGroups.length} topics · {starsDataset.total_repos} repositories · Updated {starsDate(starsDataset.generated_at)}</p>
+  <PageIntro scene="lookout" title="Repository topics" eyebrow="Bookmark library" description="Browse saved GitHub repositories by topic. A repository can appear in more than one topic.">
+    <p class="site-page-meta">
+      <span>{starsGroups.length} topics · {starsDataset.total_repos} repositories</span>
+      <span>Updated {starsDate(starsDataset.generated_at)}</span>
+    </p>
   </PageIntro>
   <GitHubStars dataset={starsDataset} />
 </BaseLayout>

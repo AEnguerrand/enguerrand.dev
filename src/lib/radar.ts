@@ -4,18 +4,18 @@ const signalDefinitions = [
   {
     fullName: "sigstore/cosign",
     category: "Software supply chain",
-    note: "A practical standard for signing and verifying software artifacts.",
+    note: "Check who signed a container image before you deploy it.",
     workshop: { title: "Verify build provenance", href: "/talks/kubecon-na-2024/#start-with-the-lab" },
   },
   {
     fullName: "microsoft/playwright-mcp",
     category: "Agent tooling",
-    note: "A useful bridge between agent workflows and real browser behaviour.",
+    note: "An agent can open a page in a browser and find controls by their accessible names.",
   },
   {
     fullName: "astral-sh/uv",
     category: "Developer experience",
-    note: "Fast, focused Python tooling with a simple project workflow.",
+    note: "Use the same Python dependencies on a laptop and in CI with one uv.lock file.",
   },
 ];
 const allRepositories = starsGroups.flatMap((group) => group.repos);

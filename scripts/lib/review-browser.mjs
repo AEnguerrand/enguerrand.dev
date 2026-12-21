@@ -159,6 +159,14 @@ export async function captureBrowser(dist, output, candidate) {
             await page.waitForFunction(() => !document.querySelector("#site-command-dialog").open || document.querySelector("#command-dialog-input").value === "");
             if (!candidate && await page.locator("#site-command-dialog").evaluate((dialog) => dialog.open)) await page.keyboard.press("Escape");
             await page.locator("#site-command-dialog").waitFor({ state: "hidden" });
+            if (candidate) {
+              await page.keyboard.press("ControlOrMeta+k");
+              await page.locator("#command-dialog-input").fill("contact");
+              await page.keyboard.press("Enter");
+              await page.locator("#site-command-dialog").waitFor({ state: "hidden" });
+              await page.locator('a#contact[href="mailto:hello@enguerrand.dev"]:focus').waitFor();
+              if (new URL(page.url()).hash !== "#contact") errors.push("Contact result lost the email fragment");
+            }
           }
         } catch (error) {
           errors.push(error.message);

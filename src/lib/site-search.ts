@@ -18,6 +18,7 @@ export interface SearchItem {
   summary?: string;
   content?: string;
   tags?: string[];
+  aliases?: string[];
   event?: string;
   fullTitle?: string;
   keywords?: string;
@@ -30,13 +31,31 @@ const pages = [
   ["projects", "Side projects", "/projects/", "Side projects and independent software by Enguerrand Allamel."],
   ["radar", "Radar", "/radar/", "Selected technical signals and a library of GitHub bookmarks."],
   ["blog", "Blog", "/blog/", "Articles and field notes on life in Canada, security, and AI."],
-  ["about", "About", "/about/", "About Enguerrand Allamel, his work, biography and public resume."],
+  ["about", "About", "/about/", "Enguerrand Allamel’s work at Procurify in Vancouver, his talks and his family archive project."],
   ["resume", "Resume", "/resume/", "Work experience, skills and CV."],
   ["stars", "Repository topics", "/github-stars/", "GitHub bookmarks organized by topic."],
   ["topics", "Talk topics", "/topics/", "Browse talks by subject and tag."],
   ["search", "Search", "/search/", "Full site search."],
   ["privacy", "Privacy", "/privacy/", "Website analytics and data handling information."],
+  ["contact", "Email Enguerrand", "/#contact", "hello@enguerrand.dev"],
 ];
+
+const pageAliases: Record<string, string[]> = {
+  contact: ["contact", "email", "get in touch"],
+  projects: ["projects"],
+  about: ["AI development"],
+  resume: ["CV"],
+};
+
+function talkAliases(resources: { label: string; url: string }[] = []) {
+  const aliases: string[] = [];
+  // Prefer files we ship. External resource labels remain searchable as keywords.
+  const localPdfs = resources.filter(r => r.url.startsWith("/") && /\.pdf$/i.test(r.url));
+  if (localPdfs.length) aliases.push("pdf");
+  if (localPdfs.some(r => /slides|presentation/i.test(r.label))) aliases.push("slides");
+  if (resources.some(r => /\blab\b/i.test(r.label))) aliases.push("workshop", "lab");
+  return aliases;
+}
 
 export async function getSearchItems(): Promise<SearchItem[]> {
   const [home, talks, posts] = await Promise.all([
@@ -49,7 +68,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
   ))];
   return [
     ...pages.filter(([id]) => id !== "blog" || posts.length > 0).map(([id, title, href, summary]): SearchItem => ({
-      id: `page-${id}`, kind: "page", title, href, summary,
+      id: `page-${id}`, kind: "page", title, href, summary, aliases: pageAliases[id],
       keywords: id === "radar" ? signals.map(signal => signal.title).join(" ") : undefined,
       content: id === "resume" ? resumeSearchText : undefined,
     })),
@@ -60,6 +79,7 @@ export async function getSearchItems(): Promise<SearchItem[]> {
     ...talks.map((talk): SearchItem => ({
       id: `talk-${talk.id}`, kind: "talk", title: talk.data.displayTitle ?? talk.data.title,
       href: `/talks/${talk.id}/`, summary: talk.data.summary, event: talk.data.event,
+      aliases: talkAliases(talk.data.resources),
       fullTitle: talk.data.displayTitle ? talk.data.title : undefined,
       // Keep quick search small. Include resource names and linked tools from the notes.
       keywords: [

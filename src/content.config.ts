@@ -14,6 +14,7 @@ const talks = defineCollection({
       event: z.string().optional(),
       location: z.string().optional(),
       summary: z.string().optional(),
+      listSummary: z.string().trim().min(1).optional(),
       // Keep the legacy field as source metadata, without inferring session language.
       language: z.array(z.string()).optional(),
       sessionLanguages: z.array(z.string().trim().min(1)).optional(),

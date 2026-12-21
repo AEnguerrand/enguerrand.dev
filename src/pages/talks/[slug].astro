@@ -22,7 +22,8 @@ const textLabel = talkTextLabel(talk.id).toLowerCase();
 const contentLabel = `Read ${textLabel}`;
 const slides = resources.find(resource => /slides/i.test(resource.label));
 const primary = videoEmbedUrl ? {url:"#video",label:"Go to video ↓"} : slides ? {url:slides.url,label:"View slides"} : {url:"#content",label:contentLabel};
-const secondary = primary.url !== "#content" ? {url:"#content",label:`${contentLabel} ↓`} : resources.length ? {url:"#resources",label:"View sources ↓"} : null;
+const sourcesLabel = talk.id === "aws-summit-paris-2025" ? "Ledger case study ↓" : "View sources ↓";
+const secondary = primary.url !== "#content" ? {url:"#content",label:`${contentLabel} ↓`} : resources.length ? {url:"#resources",label:sourcesLabel} : null;
 const quickResources = resources.filter(resource => /slides|presentation|lab/i.test(resource.label) && resource.url !== primary.url);
 // The slide files are copied unchanged from public/. Use their build-time sizes.
 const pdfSizes = new Map(resources.filter(r => r.url.startsWith("/slides/")).map(({url}) => {
@@ -47,7 +48,7 @@ const sectionClass = "site-article-section site-section-divider talk-section scr
       {talk.data.summary}
       {labGuide && <> <a class="site-inline-link" href={`#${labGuide.slug}`}>{labGuide.text}</a></>}
     </p>}
-    <div class="site-action-row" aria-label="Session resources">
+    <div class="site-action-row" role="group" aria-label="Session resources">
       <a href={primary.url} {...slideAttributes(primary.url)} class="site-action site-action-primary h-auto min-h-10 max-w-full whitespace-normal text-center">{resourceLabel(primary.label, primary.url)}</a>
       {secondary && <a href={secondary.url} class="site-text-link text-sm font-medium">{secondary.label}</a>}
       {quickResources.map(resource => <a href={resource.url} {...slideAttributes(resource.url)} class="site-text-link font-medium">

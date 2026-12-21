@@ -122,6 +122,8 @@ const topicDetails: Record<string, StarredTopic> = {
 };
 const topicKey = (name: string) => name.replace(/componements/gi, "components").replace(/^[^A-Za-z0-9]+/u, "").trim();
 export const starsListName = (name: string) => topicDetails[topicKey(name)]?.label ?? topicKey(name);
+export const compareTopicNames = (a: StarredGroup, b: StarredGroup) =>
+  starsListName(a.name).localeCompare(starsListName(b.name), "en");
 export const starsListDescription = (group: Pick<StarredGroup, "name" | "description">) =>
   topicDetails[topicKey(group.name)]?.description ?? (group.description?.trim() || "Saved repositories in this topic.");
 export function starsListHref(slug: string, page = 1): string {

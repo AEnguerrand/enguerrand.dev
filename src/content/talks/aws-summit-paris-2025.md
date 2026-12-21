@@ -11,7 +11,7 @@ sessionLanguages: ["French"]
 notesLanguages: ["English", "French"]
 sessionType: "Conference talk"
 summary: "How Ledger used Wiz to connect code scanning, cloud risk management, and runtime protection."
-tags: ["aws", "aws-summit", "security", "cloud security", "wiz"]
+tags: ["aws", "aws-summit", "security", "cloud security", "wiz", "ledger"]
 resources:
   - label: "Wiz Customer Story: Protecting Ledger's infrastructure"
     url: "https://www.wiz.io/customers/ledger"

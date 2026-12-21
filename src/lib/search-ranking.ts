@@ -1,6 +1,6 @@
 import type { SearchItem } from "./site-search";
 
-export type Result = Pick<SearchItem, "title" | "href" | "tags" | "summary" | "keywords" | "event" | "content" | "date"> & { kind: string };
+export type Result = Pick<SearchItem, "title" | "href" | "tags" | "aliases" | "summary" | "keywords" | "event" | "content" | "date"> & { kind: string };
 
 export function normalize(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -12,12 +12,16 @@ const words = (value: string) => value.split(/[^\p{L}\p{N}]+/u);
 export function indexItem<T extends Result>(item: T) {
   const title = normalize(item.title);
   const tags = normalize(item.tags?.join(" ") ?? "");
+  const aliases = item.aliases?.map(normalize);
   const other = normalize([item.event, item.keywords, item.summary, item.content].join(" "));
-  const text = [title, tags, other].join(" ");
-  return { item, title, text, titleWords: words(title), tagWords: words(tags), terms: words(text) };
+  const text = [title, tags, aliases?.join(" "), other].join(" ");
+  return { item, title, text, aliases, titleWords: words(title), tagWords: words(tags), terms: words(text) };
 }
 
-function score(row: ReturnType<typeof indexItem>, tokens: string[]) {
+function score(row: ReturnType<typeof indexItem>, query: string, tokens: string[]) {
+  if (row.title === query) return 100 * tokens.length;
+  // A known destination outranks a partial name, while an exact repository still wins.
+  if (row.aliases?.includes(query)) return 80 * tokens.length;
   let points = 0;
   for (const token of tokens) {
     if (!row.text.includes(token)) return -1;
@@ -26,7 +30,7 @@ function score(row: ReturnType<typeof indexItem>, tokens: string[]) {
     if (row.title === token) points += 100;
     else if (row.item.kind === "bookmark" && row.title.endsWith("/" + token)) points += 85;
     else if (row.title.startsWith(token + " ")) points += 70;
-    else if (row.titleWords.includes(token)) points += 55;
+    else if (row.titleWords.includes(token)) points += row.item.kind === "bookmark" ? 30 : 55;
     else if (row.tagWords.includes(token)) points += 40;
     else if (row.titleWords.some(word => word.startsWith(token))) points += 25;
     else if (row.title.includes(token)) points += 15;
@@ -38,7 +42,8 @@ function score(row: ReturnType<typeof indexItem>, tokens: string[]) {
 
 export function rankResults<T extends Result>(rows: ReturnType<typeof indexItem<T>>[], query: string) {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  return rows.map(row => ({ item: row.item, score: score(row, tokens) }))
+  const phrase = tokens.join(" ");
+  return rows.map(row => ({ item: row.item, score: score(row, phrase, tokens) }))
     .filter(entry => entry.score >= 0)
     .sort((a, b) => b.score - a.score || (b.item.date ?? "").localeCompare(a.item.date ?? "") ||
       a.item.title.localeCompare(b.item.title))

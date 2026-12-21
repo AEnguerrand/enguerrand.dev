@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import TalkFormats from "./TalkFormats.astro";
 import TalkGlobe from "./TalkGlobe.astro";
+import TalkTopicNav from "./TalkTopicNav.astro";
 import { talkPlaces } from "@/lib/talk-globe";
 import SummerScene from "./SummerScene.astro";
 interface Props { talks: CollectionEntry<"talks">[] }
@@ -20,9 +21,10 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
   </header>
   <div class="journey-globe">
     <TalkGlobe journey talks={talks.map(talk => ({ id: talk.id, title: talk.data.displayTitle ?? talk.data.title, location: talk.data.location, event: talk.data.event }))} />
-    <p class="journey-map-note">Choose a city to find a talk.</p>
+    <p class="journey-map-note">Choose a city on the globe or browse all talks by year.</p>
   </div>
   <div id="by-year" class="journey-years">
+    <TalkTopicNav talks={talks} />
     {years.map((year) => (
       <section class="journey-year" aria-labelledby={`year-${year}`} data-reveal data-reveal-group>
         <h2 id={`year-${year}`}>{year}</h2>
@@ -34,6 +36,7 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
                 <p class="journey-meta"><time datetime={talk.data.date}>{new Date(talk.data.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</time> · {place?.label ?? talk.data.location} {place && <span aria-hidden="true">{place.flag}</span>}</p>
                 <h3><a href={`/talks/${talk.id}/`}>{talk.data.displayTitle ?? talk.data.title}</a></h3>
                 {talk.data.event && <p class="journey-event">{eventLabel(talk.data.event)}</p>}
+                {talk.data.listSummary && <p class="journey-summary">{talk.data.listSummary}</p>}
                 <TalkFormats talk={talk} />
               </article>
             </li>;
@@ -52,9 +55,9 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 .journey-intro p {margin-top:12px;max-width:42ch;font-size:1rem;line-height:1.6;color:hsl(var(--muted-foreground));}
 .journey-globe {position:relative;grid-column:2;grid-row:1 / span 3;align-self:start;width:100%;max-width:480px;margin:0 auto;}
 .journey-map-note {margin:12px 0 0;text-align:center;color:hsl(var(--muted-foreground));font-size:.75rem;line-height:1.6;}
-.journey-years {grid-column:1;grid-row:2;min-width:0;}
+.journey-years {grid-column:1;grid-row:2;min-width:0;margin-top:16px;}
 .journey-year {margin:36px 0 0;}
-.journey-year:first-child {margin-top:28px;}
+.journey-year:first-of-type {margin-top:16px;}
 .journey-year h2 {display:flex;align-items:center;gap:20px;font-size:1.5rem;font-weight:500;line-height:1.25;margin:0 0 20px;}
 .journey-year h2::after {content:"";height:1px;background:hsl(var(--border));flex:1;}
 .journey-year ol {list-style:none;padding:0 0 0 20px;margin:0 0 0 4px;border-left:1px solid hsl(var(--border));}
@@ -76,6 +79,7 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
 }
 .journey-meta {margin:0 0 6px;font-size:.75rem;line-height:1.5;color:hsl(var(--muted-foreground));}
 .journey-event {margin:6px 0 0;font-size:.875rem;line-height:1.5;color:hsl(var(--muted-foreground));}
+.journey-summary {margin:6px 0 0;font-size:.875rem;line-height:1.5;}
 .journey-year h3 {margin:0;font-size:1.25rem;font-weight:500;line-height:1.35;letter-spacing:-.015em;}
 .journey-year h3 a {color:hsl(var(--primary));text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color 180ms ease;}
 .journey-year h3 a:hover,.journey-year h3 a:focus-visible {text-decoration-color:currentColor;}
@@ -88,7 +92,7 @@ const firstInPlace = new Map(talkPlaces.map(place => [place.id, talks.find(talk 
   .journey-intro :global(.summer-scene){width:100%;grid-row:1;grid-column:2;align-self:start;margin:0;}
   .journey-intro p{grid-column:1/-1;}
   .journey-globe{width:min(100%,340px);margin:12px auto 20px;}
-  .journey-year,.journey-year:first-child{margin:28px 0 0;}
+  .journey-year{margin:28px 0 0;}
 }
 @media(max-width:600px){
   .journey-intro h1{font-size:clamp(2rem,7.6vw,2.75rem);}

@@ -10,7 +10,8 @@ language: ["English"]
 sessionLanguages: ["English"]
 notesLanguages: ["English"]
 sessionType: "Conference talk"
-summary: "Practical SLSA supply chain security, from GitHub Actions builds to Kubernetes policy enforcement."
+listSummary: "Verify a build in the hands-on lab."
+summary: "In the SLSA lab, trace a container image or npm package back to the GitHub Actions workflow that built it."
 tags:
   ["kubecon", "cloudnativecon", "security", "software supply chain security"]
 resources:
@@ -42,13 +43,13 @@ The [lab repository](https://github.com/AEnguerrand/kubecon-cloudnativecon-na-20
 
 Start with verification. You do not need to publish a package or run a Kubernetes cluster for this part. The repository does not include the Kyverno or Kubescape setup discussed in the talk.
 
-## What you need
+### What you need
 
 - **For npm verification:** Node.js and npm, a terminal, and access to the public npm registry. Use a currently supported Node.js LTS release. Work in a new directory to keep the example separate from your projects.
 - **For container verification:** [GitHub CLI](https://github.com/cli/cli#installation), GitHub authentication, and the full digest of the image you want to check. Docker is needed to build or run the image, not for the GitHub CLI verification command.
 - **For the alternative verification steps:** [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/), `curl`, and [jq](https://jqlang.org/download/). These are not required for the npm CLI path.
 
-## Suggested order
+### Suggested order
 
 1. Read the [build workflows](https://github.com/AEnguerrand/kubecon-cloudnativecon-na-2024-supply-chain-security-lab/tree/main/.github/workflows) to see where each attestation is created.
 2. Follow [npm package verification](https://github.com/AEnguerrand/kubecon-cloudnativecon-na-2024-supply-chain-security-lab#npm-package-verification). Use the example version, `0.1.0`, and install it with `--ignore-scripts`. Then run `npm audit signatures`.
@@ -56,7 +57,7 @@ Start with verification. You do not need to publish a package or run a Kubernete
 
 To publish your own artifacts, fork the repository and review the manually triggered workflows first. You need GitHub Actions enabled, permission to publish container images, and an npm package name you control. The original npm workflow uses an `NPMJS_TOKEN` secret; consult the [current npm provenance instructions](https://docs.npmjs.com/generating-provenance-statements/) before configuring publishing.
 
-## Notes on the 2024 example
+### Notes on the 2024 example
 
 The lab is a conference example, not a maintained production template. Its Dockerfile uses Node.js 16, its npm workflow uses Node.js 20, and it has no committed lockfile. Review the runtimes, dependencies, and action versions before reusing the build workflows.
 

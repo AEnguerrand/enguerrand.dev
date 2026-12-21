@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from "@phosphor-icons/react";
 import {
+  compareTopicNames,
   starsDataset,
   starsGroups,
   unsortedGroup,
@@ -37,9 +38,7 @@ const featuredSlugs = [
   "dev",
   "ai-ml",
 ];
-const featuredGroups = featuredSlugs
-  .map((slug) => starsGroups.find((group) => group.slug === slug))
-  .filter((group) => group !== undefined);
+const featuredGroups = starsGroups.filter(group => featuredSlugs.includes(group.slug)).sort(compareTopicNames);
 
 const introduction = signals.length
   ? `Explore ${signals.length} selected ${signals.length === 1 ? "tool" : "tools"} or browse GitHub bookmarks by topic.`

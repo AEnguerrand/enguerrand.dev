@@ -2,6 +2,7 @@
 import { canonicalUrl } from "@/lib/seo";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageIntro from "@/components/PageIntro.astro";
+import TalkTopicNav from "@/components/TalkTopicNav.astro";
 import { canonicalTopic, canonicalTopics, countTopics, topicDescription, topicHref, topicKind, topicRoutes, topicSlug, topicTitle } from "@/lib/topics";
 import { getCollection } from "astro:content";
 
@@ -73,6 +74,7 @@ const structuredData = [
 
   <section aria-labelledby="talks-heading">
     <h2 id="talks-heading" class="site-section-title">Talks</h2>
+    <TalkTopicNav talks={allTalks} active={canonical} />
     <div class="topic-talks">
       {talks.map((talk) => (
         <article class="site-list-row topic-talk">

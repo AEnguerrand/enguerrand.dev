@@ -116,7 +116,7 @@ const jsonLd = {
 const searchItems = await getSearchItems();
 const showBlog = searchItems.some(item => item.kind === "post");
 const commandItems = searchItems.map(item => ({
-  title: item.title, href: item.href, kind: searchLabels[item.kind], tags: item.tags, date: item.date,
+  title: item.title, href: item.href, kind: searchLabels[item.kind], tags: item.tags, date: item.date, aliases: item.aliases,
   // Topic titles already contain their search term. Keep long descriptions in full search.
   keywords: item.kind === "topic" ? undefined :
     [item.summary, item.fullTitle, item.event, item.keywords,

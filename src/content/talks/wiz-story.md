@@ -29,7 +29,7 @@ resources:
 
 ## Talk overview
 
-As Staff Cloud Security Engineer at Ledger, I share how we brought security visibility across AWS, GCP, and Azure into one platform. The session covers the use of Wiz to protect cloud infrastructure and sensitive data while supporting 200+ developers.
+In February 2025, I was a Staff Cloud Security Engineer at Ledger. In this session, I shared how our team used Wiz to monitor AWS, GCP and Azure in one place. The session covers the use of Wiz to protect cloud infrastructure and sensitive data while supporting 200+ developers.
 
 ## Topics covered
 

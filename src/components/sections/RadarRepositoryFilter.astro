@@ -55,7 +55,7 @@ const { languages, topics, pageNumber, slug, total } = Astro.props;
       Clear
     </button>
   </form>
-  <p class="radar-filter-summary" role="status" aria-live="polite" data-radar-filter-summary>
+  <p class="radar-filter-summary sr-only" role="status" aria-live="polite" data-radar-filter-summary>
     {`Page ${pageNumber}. ${total} ${total === 1 ? "repository" : "repositories"} in this topic.`}
   </p>
 </div>
@@ -206,6 +206,8 @@ const { languages, topics, pageNumber, slug, total } = Astro.props;
       defaultList.hidden = isFiltering;
       if (pagination instanceof HTMLElement) pagination.hidden = isFiltering;
       results.hidden = !isFiltering;
+      // The heading already shows the unfiltered count. Announce it again when filters clear.
+      summary.classList.toggle("sr-only", !isFiltering);
 
       if (!isFiltering) {
         results.replaceChildren();
